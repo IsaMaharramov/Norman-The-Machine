@@ -35,6 +35,9 @@ class PythonReactor:
         self.peak_power = float(power)
         self.load = float(power)
 
+    def set_load(self, load: float) -> None:
+        self.load = float(load)
+
     def set_rod_worth_table(self, table) -> None:
         self.params = self.params.replace(rod_worth_table=tuple(float(v) for v in table))
         self.params.validate()

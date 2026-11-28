@@ -58,8 +58,11 @@ Every numerical component is verified against analytic results: the inhour equat
 0.01\%), and the second-order convergence of the eigenvalue (observed
 order 1.999). The task is posed as a constrained Markov decision process with
 separate reward and safety cost, four grid scenarios and three fuel-cycle states. We
-report baselines for a classical rod/boron controller, Soft Actor-Critic, and a
-Simplex-style runtime-assurance shield. The shield removes every reactor trip of the
+report baselines for a classical rod/boron controller, a supervisory model predictive
+controller that plans boron four hours ahead, Soft Actor-Critic, and a Simplex-style
+runtime-assurance shield. By diluting ahead of a fast return to power, the MPC cuts the
+classical controller's worst tracking error from 16.3\% to 3.8\% at middle of cycle.
+The shield removes every reactor trip of the
 learned controller (5 of 36 benchmark days without it,
 0 with it) but does not make it competitive with the classical
 baseline. On the axial task, the classical controller tracks power to within
@@ -112,7 +115,8 @@ properties:
   with grid scenarios, fuel-cycle variation, a reactor trip, and safety costs reported
   separately from reward.
   \item Reference controllers and results (\cref{sec:baselines,sec:results}): a
-  classical rod/boron controller, Soft Actor-Critic, and a runtime-assurance shield,
+  classical rod/boron controller, a temperature controller, a supervisory MPC, Soft
+  Actor-Critic, and a runtime-assurance shield,
   evaluated with a reproducible protocol.
 \end{itemize}
 The model is intended for control research. It is verified, meaning its equations are
@@ -618,6 +622,33 @@ $\Delta\rho = k_T\,\bar\alpha_T\,e_T + k_P\,\bar\alpha_P\,(L - P)$, with a 0.8\,
 on $e_T$, converts the request into a rod displacement exactly as the PID does, and uses
 the same boron loop to keep the bank in its band.
 
+\paragraph{Supervisory model predictive control (MPC).} Rods act within seconds while
+xenon evolves over hours, so we split the problem. The PID (point task) or the
+temperature controller (plant task) keeps moving the rods every minute, and the MPC
+plans only boron. Every five minutes it chooses boron rates
+$\bm u = (u_1,\dots,u_6) \in [-1,1]^6$ for blocks of 5, 10, 15, 30, 60 and
+120\,min, a four-hour horizon. Each candidate is evaluated by simulating the closed loop,
+plant plus rod controller, on a copy of the plant model with 2\,s inner steps, which
+yields a residual vector
+\begin{equation}
+  \bm r(\bm u) = \left(\frac{P_k - P^{dem}_k}{0.01},\;
+  \frac{[\,|\Delta P_k| - 0.045\,]_+}{0.005},\;
+  \frac{[\,\hat P_k - 1.03\,]_+}{0.005},\;
+  \frac{d_{band}(z_k)}{0.02},\;
+  0.3\,u_j\right),
+\end{equation}
+covering tracking, ramp rate, overpower and the rod band. On the plant task the tracking
+term is replaced by the $T_{avg}$ error and the turbine-output error, and a steam
+pressure term is added. The plan minimises $\lVert\bm r\rVert^2$ by two Gauss-Newton
+iterations with finite-difference sensitivities, box constraints and a backtracking
+line search. Demand is known only through the same 60-minute preview the other
+controllers see. The MPC reads the full plant state and uses the plant's own equations
+as its model, so it is an upper-bound reference for model-based control. An earlier
+version that also planned rod positions was badly conditioned: rods saturate at their
+limits and act within seconds, so finite-difference gradients over a four-hour horizon
+were unreliable. Restricting the optimisation to boron removes this problem, and it
+mirrors how load-follow planning is organised in practice.
+
 \paragraph{Soft Actor-Critic (SAC).} A model-free agent with a tanh-squashed Gaussian
 policy, twin critics and automatic entropy tuning~\cite{haarnoja2018}. It is trained
 on randomized demand profiles and cycle states with observation noise. The released
@@ -655,10 +686,15 @@ are counted and reported.
 to within 0.22\% RMS on its best scenario, with no trips. On the fast-ramp
 scenario its error reaches 22.7\% after the return to full power
 (\cref{fig:episode}). By then xenon is high, the rods have run out of withdrawal travel,
-and dilution at 3\,ppm/min is too slow to catch up. A controller that used the dispatch
-preview and the iodine inventory to dilute ahead of the ramp could close this gap.
-Anticipation of this kind is exactly what learned and model-predictive controllers
-should be able to provide.
+and dilution at 3\,ppm/min is too slow to catch up.
+
+The supervisory MPC closes much of this gap by anticipation. On the fast ramp at
+beginning and middle of cycle it dilutes 320--370\,ppm before the return to full power,
+so the rods keep withdrawal margin, and the worst error falls from 12.9\% and 16.3\%
+with the PID to 2.8\% and 3.8\%. At end of cycle almost no boron is left to dilute: the
+MPC uses only 54\,ppm, and the worst error falls only from 22.7\% to 16.3\%. On the
+other scenarios the MPC matches the PID. Its cost is actuator use: it moves three to
+four times more boron than the PID, which in a plant means more water to process.
 
 SAC tracks power far worse than the classical controller and trips the reactor in
 5 of 36 benchmark days. With the shield it trips
@@ -689,6 +725,11 @@ central open problem the benchmark poses.
     PID & EUR daily & 0.22 & 0.6 & 100.0 & 0.0 & 0/9 \\
  & Fast ramp & 1.34 & 17.3 & 94.8 & 1.7 & 0/9 \\
  & Duck curve & 0.23 & 1.0 & 99.9 & 0.0 & 0/9 \\
+ & Frequency & 0.29 & 1.0 & 99.2 & 0.0 & 0/9 \\
+\midrule
+MPC & EUR daily & 0.19 & 0.9 & 99.9 & 0.0 & 0/9 \\
+ & Fast ramp & 0.84 & 7.6 & 96.3 & 1.0 & 0/9 \\
+ & Duck curve & 0.24 & 0.9 & 100.0 & 0.0 & 0/9 \\
  & Frequency & 0.29 & 1.0 & 99.2 & 0.0 & 0/9 \\
 \midrule
 PID + shield & EUR daily & 0.22 & 0.6 & 100.0 & 0.0 & 0/9 \\
@@ -769,7 +810,13 @@ $T_{avg}$ drifts up to 50\,K off its program, and steam pressure swings between 
 9.6\,MPa. A temperature controller holds $T_{avg}$ within 1\,K and steam pressure inside
 its limits on three scenarios. The remaining difficulty is again the fast return to
 power: steam pressure sags to 6.2\,MPa, the turbine valves open fully and $T_{avg}$
-falls by up to 8\,K before the rods catch up.
+falls by up to 8\,K before the rods catch up. Adding boron planning on top of the
+temperature controller (MPC) cuts the fast-ramp output error from 5.1\% to 0.8\% at
+worst and keeps steam pressure above 6.4\,MPa. It is not uniformly better, however: on
+the duck curve its boron moves push $T_{avg}$ up to 6.4\,K off program, where the
+temperature controller alone stays within 1\,K. The MPC weights were not tuned per
+task, and the result is a reminder that an exact model does not by itself guarantee
+better control.
 
 \begin{table}[!htbp]
   \centering
@@ -785,6 +832,11 @@ falls by up to 8\,K before the rods catch up.
      & Fast ramp & 0.21 & 0.82 & 8.3 & 6.21--7.43 & 12.7 \\
      & Duck curve & 0.00 & 0.52 & 1.0 & 6.83--7.35 & 0.0 \\
      & Frequency & 0.00 & 0.42 & 0.8 & 6.85--7.09 & 0.0 \\
+    \midrule
+    MPC & EUR daily & 0.00 & 0.35 & 1.2 & 6.83--7.40 & 0.0 \\
+     & Fast ramp & 0.05 & 0.51 & 5.4 & 6.43--7.45 & 13.0 \\
+     & Duck curve & 0.00 & 0.51 & 6.4 & 6.46--7.39 & 0.2 \\
+     & Frequency & 0.00 & 0.53 & 1.8 & 6.76--7.14 & 0.0 \\
     \midrule
     Temperature & EUR daily & 0.00 & 0.46 & 1.0 & 6.91--7.37 & 0.0 \\
     + shield & Fast ramp & 0.47 & 1.14 & 15.3 & 5.66--7.98 & 1.7 \\
@@ -827,8 +879,8 @@ been validated against plant data. Its main simplifications are:
   \item boron that acts instantly in the core;
   \item representative rather than plant-specific parameters.
 \end{itemize}
-A model-predictive baseline and constrained reinforcement learning baselines are under
-development in the same repository.
+Constrained reinforcement learning baselines are under development in the same
+repository.
 
 \section{Conclusion}
 
@@ -836,8 +888,10 @@ We have presented an open benchmark for PWR load-following control whose plant i
 documented, verified against analytic results and checked by an independent
 implementation. Its axial core reproduces day-long xenon oscillations and an emergent,
 skewed rod worth curve. Its CMDP formulation separates safety from performance. The
-baselines expose two clear gaps: anticipating xenon after fast power changes, and
-controlling the axial power distribution during load following. We hope that a shared,
+baselines expose two gaps. The first, anticipating xenon after fast power changes, is
+largely closed by boron planning except at end of cycle, where the plant has no boron
+left to dilute. The second, controlling the axial power distribution during load
+following, remains open. We hope that a shared,
 checkable plant will help results on learned and classical reactor controllers become
 comparable, and that review by reactor engineers will improve the model further.
 

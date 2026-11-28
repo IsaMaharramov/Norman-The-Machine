@@ -128,6 +128,7 @@ public:
     void set_state(const Vec& y, double rod, double boron, double bias, double time);
     void advance(double duration, double rod_command, double boron_command, double load = -1.0);
     void set_rod_worth_table(const std::vector<double>& table);
+    void set_load(double load) { load_ = load; }
 
     const Params& params() const { return params_; }
     const Vec& state() const { return y_; }

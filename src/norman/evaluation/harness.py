@@ -14,6 +14,10 @@ CYCLES = ("BOC", "MOC", "EOC")
 def make_controller(name: str, checkpoint: str | None = None, boron_control: bool = True):
     if name == "pid":
         return PIDController(boron_control=boron_control)
+    if name == "mpc":
+        from norman.control.mpc import MPCController
+
+        return MPCController(boron_control=boron_control)
     if name == "tavg":
         return TavgController(boron_control=boron_control)
     if name == "hold":
@@ -31,6 +35,8 @@ def make_controller(name: str, checkpoint: str | None = None, boron_control: boo
 
 
 def run_episode(env, controller, seed: int):
+    if hasattr(controller, "bind"):
+        controller.bind(env.unwrapped)
     obs, _ = env.reset(seed=seed)
     controller.reset()
     done = False

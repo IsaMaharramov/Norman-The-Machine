@@ -91,6 +91,7 @@ PYBIND11_MODULE(_core, m) {
         .def_property_readonly("peak_power", &Reactor::peak_power)
         .def_property_readonly("newton_failures", &Reactor::newton_failures)
         .def("set_rod_worth_table", &Reactor::set_rod_worth_table, py::arg("table"))
+        .def("set_load", &Reactor::set_load, py::arg("load"))
         .def("reactivity", &Reactor::reactivity)
         .def("reactivity_components", [](const Reactor& r) { return to_dict(r.reactivity_components()); })
         .def("derivatives", [](const Reactor& r, const norman::Vec& y, double rod, double boron) {

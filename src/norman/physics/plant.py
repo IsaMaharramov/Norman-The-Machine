@@ -61,7 +61,8 @@ class AxialPlant:
         self._peak_power = peak
 
     def _install_rod_worth(self) -> None:
-        self.point.set_rod_worth_table(self.core.rod_worth_curve(ROD_TABLE_POINTS, self.point.boron))
+        self.rod_worth_table = self.core.rod_worth_curve(ROD_TABLE_POINTS, self.point.boron)
+        self.point.set_rod_worth_table(self.rod_worth_table)
         self._synchronize()
 
     def _synchronize(self) -> None:

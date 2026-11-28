@@ -40,6 +40,9 @@ class CppReactor:
     def reset(self, power: float, rod: float, boron: float) -> None:
         self._r.reset(power, rod, boron)
 
+    def set_load(self, load: float) -> None:
+        self._r.set_load(float(load))
+
     def set_rod_worth_table(self, table) -> None:
         self._r.set_rod_worth_table([float(v) for v in table])
 

@@ -41,8 +41,9 @@ plant, task definition and evaluation protocol for that comparison.
 - Constrained task: each step reports a safety cost (overpower, ramp rate, fuel
   temperature, axial offset, steam pressure) separately from the reward. Peak power
   above 109% trips the reactor and ends the episode.
-- Baselines: a PID rod/boron controller, a T_avg controller, Soft Actor-Critic and a
-  one-step Simplex safety shield.
+- Baselines: a PID rod/boron controller, a T_avg controller, a supervisory model
+  predictive controller that plans boron four hours ahead, Soft Actor-Critic and a
+  one-step Simplex safety shield. See [docs/CONTROLLERS.md](docs/CONTROLLERS.md).
 - Evaluation: 4 scenarios × 3 fuel-cycle states × 3 seeds, written to JSON.
 
 ## Quick start
@@ -154,6 +155,10 @@ Mean over 3 cycle states × 3 seeds per scenario. Lower is better except "within
 | | fast_ramp | 1.34 | 17.30 | 94.8% | 1.7 | 0/9 |
 | | duck_curve | 0.23 | 0.97 | 99.9% | 0.0 | 0/9 |
 | | frequency_response | 0.29 | 1.00 | 99.2% | 0.0 | 0/9 |
+| MPC (boron planning) | eur_daily | 0.19 | 0.86 | 99.9% | 0.0 | 0/9 |
+| | fast_ramp | 0.84 | 7.64 | 96.3% | 1.0 | 0/9 |
+| | duck_curve | 0.24 | 0.93 | 100.0% | 0.0 | 0/9 |
+| | frequency_response | 0.29 | 1.01 | 99.2% | 0.0 | 0/9 |
 | PID + safety shield | eur_daily | 0.22 | 0.61 | 100.0% | 0.0 | 0/9 |
 | | fast_ramp | 1.32 | 16.04 | 94.8% | 0.0 | 0/9 |
 | | duck_curve | 0.23 | 0.97 | 99.9% | 0.0 | 0/9 |
@@ -213,6 +218,10 @@ over the 9 days of each scenario.
 | | fast_ramp | 0.21 | 0.82 | 8.3 | 6.21–7.43 | 12.7 | 0/9 |
 | | duck_curve | 0.00 | 0.52 | 1.0 | 6.83–7.35 | 0.0 | 0/9 |
 | | frequency_response | 0.00 | 0.42 | 0.8 | 6.85–7.09 | 0.0 | 0/9 |
+| MPC (boron planning) | eur_daily | 0.00 | 0.35 | 1.2 | 6.83–7.40 | 0.0 | 0/9 |
+| | fast_ramp | 0.05 | 0.51 | 5.4 | 6.43–7.45 | 13.0 | 0/9 |
+| | duck_curve | 0.00 | 0.51 | 6.4 | 6.46–7.39 | 0.2 | 0/9 |
+| | frequency_response | 0.00 | 0.53 | 1.8 | 6.76–7.14 | 0.0 | 0/9 |
 | T_avg + shield | eur_daily | 0.00 | 0.46 | 1.0 | 6.91–7.37 | 0.0 | 0/9 |
 | | fast_ramp | 0.47 | 1.14 | 15.3 | 5.66–7.98 | 1.7 | 0/9 |
 | | duck_curve | 0.00 | 0.52 | 1.0 | 6.83–7.35 | 0.0 | 0/9 |
@@ -252,8 +261,8 @@ than the PID. The checkpoint was trained before the core flux was recalibrated (
 5e13 n/cm²·s, see the [changelog](CHANGELOG.md)), so it now runs on slightly different
 xenon physics than it learned; that is most visible on `fast_ramp`. It will be
 retrained together with the safe-RL baselines. Two lessons follow. Runtime assurance can
-make a learned policy safe to evaluate; it cannot make it good. And model-free RL from scratch is far from solving
-this task, which is exactly why a shared benchmark is useful.
+make a learned policy safe to evaluate; it cannot make it good. And model-free RL from
+scratch is far from solving this task, which is why a shared benchmark is useful.
 
 Reproduce the SAC rows:
 
@@ -262,14 +271,30 @@ norman evaluate --controller sac --checkpoint models/sac_baseline.pt --out resul
 norman evaluate --controller sac --checkpoint models/sac_baseline.pt --shield --out results/sac_shield.json
 ```
 
+### Model predictive control
+
+The MPC keeps the PID (or, on the plant task, the T_avg controller) on the rods and
+plans boron four hours ahead by simulating the closed loop. On `fast_ramp` at
+beginning and middle of cycle it cuts the PID's worst error from 13–16% to 3–4%, by
+diluting 320–370 ppm before the return to full power so the rods keep withdrawal
+margin. At end of cycle there is almost no boron left to dilute (54 ppm used), and the
+worst error only falls from 23% to 16%. Elsewhere it matches the PID. The price is
+boron movement: it dilutes and borates three to four times more than the PID, which
+in a plant means more water to process. On the plant task it cuts the fast-ramp
+output error from 5.1% to 0.8% and keeps steam pressure above 6.4 MPa. On
+`duck_curve`, however, its boron moves push T_avg up to 6.4 K off program, where the
+simpler T_avg controller stays within 1 K. Reproduce with
+`norman evaluate --controller mpc` (add `--plant` for the plant task); a day takes a
+few minutes per process.
+
 ### Open problems
 
-On `fast_ramp` the PID baseline loses up to 17% of
-demand for a while after the return to full power. Xenon is high, the rods run out of
-withdrawal travel, and boron dilution at 3 ppm/min is too slow to catch up. A
-controller that uses the dispatch preview and the iodine inventory to dilute *ahead*
-of the ramp could close that gap. That is the kind of anticipation RL and MPC should
-be able to learn, and the benchmark measures it.
+On `fast_ramp` the PID baseline loses up to 17% of demand for a while after the return
+to full power. Xenon is high, the rods run out of withdrawal travel, and boron dilution
+at 3 ppm/min is too slow to catch up. The MPC recovers about half of that gap with a
+60-minute preview; at end of cycle, with almost no boron left to dilute, the limit is
+physical. Controlling the axial power distribution during load following remains open
+for every controller here.
 
 The PID is a simple, reasonably tuned reference, not an optimized industrial
 controller. A plain proportional rod controller (see
@@ -316,7 +341,8 @@ describe a generic PWR, not a specific plant. See
 - [x] 1-D axial core model with spatial xenon oscillations and axial offset control
 - [x] Research paper ([`paper/`](paper/))
 - [x] Steam generator, turbine and T_avg program, so demand is set at the turbine
-- [ ] MPC and LQR baselines; constrained-RL baselines (Lagrangian SAC/PPO)
+- [x] Model predictive control baseline
+- [ ] Constrained-RL baselines (Lagrangian SAC/PPO)
 - [ ] SMR and microreactor parameter presets
 - [ ] Comparison with published load-follow transients
 - [ ] Pre-built wheels on PyPI (`pip install norman-reactor`)
@@ -346,7 +372,7 @@ Norman-The-Machine/
 ├── src/norman/                 Python package
 │   ├── physics/                parameters, equations, SciPy reference backend
 │   ├── envs/                   Gymnasium environment, demand scenarios, operating limits
-│   ├── control/                PID baseline, Simplex safety shield
+│   ├── control/                PID, T_avg and MPC controllers, safety shield
 │   ├── agents/                 Soft Actor-Critic
 │   ├── evaluation/             benchmark harness and metrics
 │   ├── cli/                    `norman evaluate | run | train`
@@ -358,6 +384,7 @@ Norman-The-Machine/
 ├── docs/
 │   ├── MODEL.md                equations, parameters, sources, verification
 │   ├── BENCHMARK.md            task specification and evaluation protocol
+│   ├── CONTROLLERS.md          reference controllers and how they work
 │   ├── figures/                plots used in this README
 │   └── notes/                  development notes from v0
 ├── legacy/v0/                  original prototype, kept for reference

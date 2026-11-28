@@ -22,6 +22,10 @@
 - T_avg program, steam-pressure limits, plant observations and metrics, and a
   Westinghouse-style T_avg rod controller (`--controller tavg`).
 - `--plant` option for `norman evaluate`, `run` and `train`; plant episode plots.
+- Supervisory model predictive controller (`--controller mpc`): plans boron over a
+  4-hour horizon by Gauss-Newton on closed-loop simulations, with the PID or T_avg
+  controller moving the rods. Controllers can implement `bind(env)` to read the plant.
+- `docs/CONTROLLERS.md` describing every reference controller.
 - Axial-offset (ΔI band) operating limit, four axial observations, and axial metrics
   (ΔI deviation, peaking, xenon offset swing).
 - `--core axial` option for `norman evaluate`, `run` and `train`; axial episode plots
