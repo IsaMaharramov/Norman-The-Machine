@@ -1,108 +1,97 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import json
-import time
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
 
+from norman.agents import ALGORITHMS
 from norman.envs.load_follow import LoadFollowEnv
-from norman.envs.scenarios import BENCHMARK_SCENARIOS
-from norman.evaluation import run_episode
-
-
-def evaluate_agent(agent, seed: int, core: str = "point") -> dict:
-    rmse, cost, trips = [], 0, 0
-    for scenario in BENCHMARK_SCENARIOS:
-        env = LoadFollowEnv(scenario=scenario, cycle="MOC", core=core)
-        _, m = run_episode(env, agent, seed)
-        rmse.append(m["rmse_pct"])
-        cost += m["cost_steps"]
-        trips += int(m["trip"])
-    return {"eval_rmse_pct": float(np.mean(rmse)), "eval_cost_steps": cost, "eval_trips": trips}
+from norman.envs.scenarios import SCENARIOS
+from norman.evaluation import CYCLES
 
 
 def configure(ap: argparse.ArgumentParser) -> None:
-    ap.add_argument("--episodes", type=int, default=300)
-    ap.add_argument("--scenario", default="random")
-    ap.add_argument("--cycle", default="random")
+    ap.add_argument("--algo", default="sac", choices=ALGORITHMS)
+    ap.add_argument("--episodes", type=int, help="training episodes (default 250, PPO 750)")
+    ap.add_argument("--scenario", default="random", choices=sorted(SCENARIOS))
+    ap.add_argument("--cycle", default="random", choices=[*CYCLES, "random"])
     ap.add_argument("--hours", type=float, default=24.0)
     ap.add_argument("--core", default="point", choices=["point", "axial"])
     ap.add_argument("--plant", action="store_true", help="model the steam generators and turbine")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--eval-every", type=int, default=10)
+    ap.add_argument("--eval-every", type=int, help="validate every N episodes (default 10, PPO 50)")
+    ap.add_argument("--eval-hours", type=float, default=24.0)
+    ap.add_argument("--eval-cycles", nargs="+", choices=CYCLES, default=list(CYCLES),
+                    help="cycle states used for validation (default all three)")
     ap.add_argument("--warmup-steps", type=int, default=5000)
     ap.add_argument("--batch-size", type=int, default=256)
-    ap.add_argument("--device")
-    ap.add_argument("--out", default="runs/sac")
+    ap.add_argument("--rollout-steps", type=int, default=5760)
+    ap.add_argument("--hidden", type=int, default=128, help="units per hidden layer")
+    ap.add_argument("--cost-limit", type=float, default=5.0,
+                    help="violation minutes per episode allowed by the Lagrangian agents")
+    ap.add_argument("--threads", type=int, help="number of CPU threads for torch")
+    ap.add_argument("--device", help="torch device (default: GPU if available for SAC, CPU for PPO)")
+    ap.add_argument("--out", help="output directory (default runs/<algo>)")
+    ap.add_argument("--resume", metavar="DIR",
+                    help="continue the run saved in DIR, with the settings in DIR/config.json")
+
+
+def resumed(args: argparse.Namespace) -> argparse.Namespace:
+    out = Path(args.resume)
+    config = out / "config.json"
+    if not config.exists():
+        raise SystemExit(f"{config} not found: nothing to resume")
+    ap = argparse.ArgumentParser()
+    configure(ap)
+    settings = vars(ap.parse_args([]))
+    saved = json.loads(config.read_text())
+    settings.update({k: v for k, v in saved.items() if k in settings})
+    for key in ("episodes", "threads", "device"):
+        if getattr(args, key) is not None:
+            settings[key] = getattr(args, key)
+    settings.update(out=str(out), resume=str(out))
+    return argparse.Namespace(**settings)
 
 
 def main(args: argparse.Namespace) -> None:
     import torch
 
-    from norman.agents.sac import ReplayBuffer, SACAgent, SACConfig
+    from norman.agents import agent_class
+    from norman.agents.training import train_off_policy, train_on_policy
 
-    out = Path(args.out)
+    if args.resume:
+        args = resumed(args)
+    if args.episodes is None:
+        args.episodes = 750 if args.algo.startswith("ppo") else 250
+    if args.threads:
+        torch.set_num_threads(args.threads)
+    out = Path(args.out or f"runs/{args.algo}")
     out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(args.seed)
     torch.manual_seed(args.seed)
 
     env = LoadFollowEnv(scenario=args.scenario, cycle=args.cycle, hours=args.hours, randomize=True,
                         core=args.core, secondary=args.plant, observation_noise=0.002)
+    env.action_space.seed(args.seed)
     obs_dim = env.observation_space.shape[0]
     act_dim = env.action_space.shape[0]
-    cfg = SACConfig(batch_size=args.batch_size, warmup_steps=args.warmup_steps)
-    agent = SACAgent(obs_dim, act_dim, cfg, args.device)
-    buffer = ReplayBuffer(obs_dim, act_dim, cfg.buffer_size)
-    (out / "config.json").write_text(json.dumps(vars(args), indent=2))
+    cls = agent_class(args.algo)
+    on_policy = args.algo.startswith("ppo")
+    if on_policy:
+        cfg = cls.config_class(hidden=args.hidden, rollout_steps=args.rollout_steps,
+                               lagrangian=args.algo == "ppo-lag", cost_limit=args.cost_limit)
+    else:
+        extra = {"cost_limit": args.cost_limit} if args.algo == "sac-lag" else {}
+        cfg = cls.config_class(hidden=args.hidden, batch_size=args.batch_size, warmup_steps=args.warmup_steps,
+                               **extra)
+    agent = cls(obs_dim, act_dim, cfg, args.device or ("cpu" if on_policy else None))
+    settings = {**vars(args), "out": out.as_posix(), "agent": asdict(cfg)}
+    (out / "config.json").write_text(json.dumps(settings, indent=2))
 
-    log_path = out / "train_log.csv"
-    fields = ["episode", "steps", "return", "cost", "trip", "rmse_pct", "alpha", "critic_loss",
-              "eval_rmse_pct", "eval_cost_steps", "eval_trips", "wall_s"]
-    best = float("inf")
-    total_steps = 0
-    start = time.perf_counter()
-    with log_path.open("w", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=fields)
-        writer.writeheader()
-        for ep in range(args.episodes):
-            obs, _ = env.reset(seed=int(rng.integers(0, 2**31 - 1)))
-            done, ep_return, ep_cost, errors, stats = False, 0.0, 0.0, [], {}
-            info = {}
-            while not done:
-                if total_steps < cfg.warmup_steps:
-                    action = env.action_space.sample()
-                else:
-                    action = agent.act(obs, deterministic=False)
-                next_obs, reward, terminated, truncated, info = env.step(action)
-                done = terminated or truncated
-                buffer.add(obs, action, reward, next_obs, float(terminated))
-                obs = next_obs
-                ep_return += reward
-                ep_cost += info["cost"]
-                errors.append(info["error"])
-                total_steps += 1
-                if total_steps >= cfg.warmup_steps:
-                    for _ in range(cfg.updates_per_step):
-                        stats = agent.update(buffer, rng)
-
-            row = {
-                "episode": ep, "steps": total_steps, "return": round(ep_return, 3), "cost": ep_cost,
-                "trip": info.get("trip", False), "rmse_pct": round(float(np.sqrt(np.mean(np.square(errors))) * 100), 3),
-                "alpha": round(stats.get("alpha", agent.alpha), 5),
-                "critic_loss": round(stats.get("critic_loss", 0.0), 5),
-                "wall_s": round(time.perf_counter() - start, 1),
-            }
-            if (ep + 1) % args.eval_every == 0:
-                row.update(evaluate_agent(agent, seed=0, core=args.core))
-                agent.save(str(out / "last.pt"), extra={"episode": ep})
-                score = row["eval_rmse_pct"] + 0.1 * row["eval_cost_steps"] + 10.0 * row["eval_trips"]
-                if score < best:
-                    best = score
-                    agent.save(str(out / "best.pt"), extra={"episode": ep, **row})
-            writer.writerow(row)
-            fh.flush()
-            print(" | ".join(f"{k}={v}" for k, v in row.items()), flush=True)
-
+    eval_every = args.eval_every or (50 if on_policy else 10)
+    train = train_on_policy if on_policy else train_off_policy
+    train(env, agent, out, args.episodes, rng, eval_every, args.core, args.plant, args.eval_hours,
+          resume=bool(args.resume), eval_cycles=tuple(args.eval_cycles))

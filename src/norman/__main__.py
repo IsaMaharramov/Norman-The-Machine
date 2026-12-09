@@ -9,7 +9,7 @@ from norman import __version__
 COMMANDS = {
     "evaluate": ("norman.cli.evaluate", "run the benchmark for a controller"),
     "run": ("norman.cli.run", "run one episode and plot it"),
-    "train": ("norman.cli.train", "train the SAC baseline"),
+    "train": ("norman.cli.train", "train a reinforcement-learning baseline"),
 }
 
 

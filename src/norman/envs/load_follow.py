@@ -28,6 +28,11 @@ AXIAL_OBS = {name: len(OBS_NAMES) + i for i, name in enumerate(AXIAL_OBS_NAMES)}
 SECONDARY_OBS_NAMES = ("electric_output", "tavg_error_5K", "steam_pressure_dev_MPa", "cold_leg_dev_10K")
 
 
+def tracking_penalty(x):
+    a = np.abs(x)
+    return np.where(a <= 1.0, a * a, 1.0 + 2.0 * np.log(np.maximum(a, 1.0)))
+
+
 class LoadFollowEnv(gym.Env):
     metadata = {"render_modes": []}
 
@@ -238,9 +243,9 @@ class LoadFollowEnv(gym.Env):
         error = self._electric(self.reactor) - self.target()
         violations = self._violations(self.reactor, self._prev_power)
         cost = 1.0 if any(violations.values()) else 0.0
-        reward = -min((error / self.error_scale) ** 2, 1.0)
+        reward = -float(tracking_penalty(error / self.error_scale))
         if self.secondary:
-            reward -= self.tavg_weight * min((self._tavg_error(self.reactor) / 5.0) ** 2, 1.0)
+            reward -= self.tavg_weight * float(tracking_penalty(self._tavg_error(self.reactor) / 5.0))
         reward -= self.actuator_penalty * (abs(rod_cmd) + abs(boron_cmd))
 
         trip = safety.is_trip(self.limits, self.reactor.peak_power)
@@ -248,14 +253,17 @@ class LoadFollowEnv(gym.Env):
         if trip:
             self._tripped = True
             terminated = True
-            remaining = self.steps - self.t + 1
-            g = self.reward_gamma
-            reward = -(1.0 - g ** remaining) / (1.0 - g)
+            reward = -self.trip_penalty()
             cost = 1.0
         truncated = self.t >= self.steps
 
         self.history.append(self._snapshot(np.array([rod_cmd, boron_cmd]), reward, cost, violations, trip))
         return self._observation(), float(reward), terminated, truncated, self._info(cost, violations, trip)
+
+    def trip_penalty(self) -> float:
+        demand = self.profile[self.t:self.steps + 1]
+        discount = self.reward_gamma ** np.arange(len(demand))
+        return float(np.sum(discount * tracking_penalty(demand / self.error_scale)))
 
     def _snapshot(self, action, reward, cost, violations, trip=False) -> dict:
         r = self.reactor

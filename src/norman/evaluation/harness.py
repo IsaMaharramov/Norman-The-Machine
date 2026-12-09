@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib
 import time
 
+from norman.agents import ALGORITHMS
 from norman.control.pid import HoldController, PIDController, TavgController
 from norman.control.shield import SafetyShield
 from norman.envs.load_follow import LoadFollowEnv
@@ -22,12 +23,15 @@ def make_controller(name: str, checkpoint: str | None = None, boron_control: boo
         return TavgController(boron_control=boron_control)
     if name == "hold":
         return HoldController()
-    if name == "sac":
+    if name in ALGORITHMS:
         if not checkpoint:
-            raise SystemExit("--checkpoint is required for the sac controller")
-        from norman.agents.sac import SACAgent
+            raise SystemExit(f"--checkpoint is required for the {name} controller")
+        from norman.agents import load_agent
 
-        return SACAgent.load(checkpoint)
+        agent = load_agent(checkpoint)
+        if agent.name != name:
+            raise SystemExit(f"{checkpoint} holds a {agent.name} agent, not {name}")
+        return agent
     if ":" in name:
         module, attr = name.split(":", 1)
         return getattr(importlib.import_module(module), attr)()

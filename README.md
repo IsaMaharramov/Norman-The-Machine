@@ -42,8 +42,10 @@ plant, task definition and evaluation protocol for that comparison.
   temperature, axial offset, steam pressure) separately from the reward. Peak power
   above 109% trips the reactor and ends the episode.
 - Baselines: a PID rod/boron controller, a T_avg controller, a supervisory model
-  predictive controller that plans boron four hours ahead, Soft Actor-Critic and a
-  one-step Simplex safety shield. See [docs/CONTROLLERS.md](docs/CONTROLLERS.md).
+  predictive controller that plans boron four hours ahead, four reinforcement-learning
+  agents (SAC, PPO and their Lagrangian variants, which are trained to keep to a daily
+  budget of violation minutes) and a one-step Simplex safety shield. See
+  [docs/CONTROLLERS.md](docs/CONTROLLERS.md).
 - Evaluation: 4 scenarios × 3 fuel-cycle states × 3 seeds, written to JSON.
 
 ## Quick start
@@ -96,6 +98,16 @@ Benchmark your own controller. Any class with `reset()` and `act(obs)` works:
 norman evaluate --controller my_package.my_module:MyController
 ```
 
+Train a reinforcement-learning agent (`sac`, `sac-lag`, `ppo` or `ppo-lag`) and
+evaluate its best checkpoint. The defaults are the protocol of the published
+baselines, and a run that stops for any reason continues where it left off:
+
+```bash
+norman train --algo sac-lag --threads 1 --out runs/sac-lag
+norman train --resume runs/sac-lag
+norman evaluate --controller sac-lag --checkpoint runs/sac-lag/best.pt
+```
+
 The C++ core needs a C++17 compiler at install time. Without one, Norman falls back
 to a pure-Python SciPy backend that is slower but gives the same results.
 
@@ -145,8 +157,6 @@ between 5.5 and 8.0 MPa.
 
 Mean over 3 cycle states × 3 seeds per scenario. Lower is better except "within 1%".
 
-| Controller | Scenario | RMSE % | Max error % | Within ±1% | Cost steps | Trips |
-|---|---|---|---|---|---|---|
 ### Point task (`Norman/LoadFollow-v1`)
 
 | Controller | Scenario | RMSE % | Max error % | Within ±1% | Cost steps | Trips |
@@ -167,14 +177,8 @@ Mean over 3 cycle states × 3 seeds per scenario. Lower is better except "within
 | | fast_ramp | 20.70 | 50.00 | 82.0% | 0.0 | 0/9 |
 | | duck_curve | 21.28 | 47.68 | 28.8% | 0.0 | 0/9 |
 | | frequency_response | 3.43 | 6.15 | 17.9% | 0.0 | 0/9 |
-| SAC | eur_daily | 2.98 | 29.85 | 33.7% | 6.3 | 0/9 |
-| | fast_ramp | 31.41 | 61.15 | 21.9% | 6.3 | 0/9 |
-| | duck_curve | 34.79 | 50.50 | 24.7% | 4.4 | 3/9 |
-| | frequency_response | 22.64 | 30.82 | 26.3% | 2.6 | 2/9 |
-| SAC + safety shield | eur_daily | 2.79 | 7.43 | 33.8% | 0.0 | 0/9 |
-| | fast_ramp | 31.27 | 50.65 | 22.0% | 0.0 | 0/9 |
-| | duck_curve | 2.12 | 6.14 | 32.7% | 0.0 | 0/9 |
-| | frequency_response | 2.26 | 10.42 | 34.4% | 0.0 | 0/9 |
+
+The learned agents on this task are in [Learned controllers](#learned-controllers).
 
 ### Axial task (`Norman/AxialLoadFollow-v1`)
 
@@ -250,26 +254,105 @@ before the rods catch up.
 Raw per-episode data, including rod travel, boron used and energy deficit, is in
 [`results/`](results/).
 
-### Learned controller
+### Learned controllers
 
-The SAC baseline
-([`models/sac_baseline.pt`](models/sac_baseline.pt)) was trained for 179 simulated
-plant-days on randomized demand and cycle states. On its own it trips the reactor in
-5 of 36 benchmark days. With the safety shield it has zero trips and zero limit
-violations, and its error drops on every task. But it still tracks 10–100 times worse
-than the PID. The checkpoint was trained before the core flux was recalibrated (3e13 →
-5e13 n/cm²·s, see the [changelog](CHANGELOG.md)), so it now runs on slightly different
-xenon physics than it learned; that is most visible on `fast_ramp`. It will be
-retrained together with the safe-RL baselines. Two lessons follow. Runtime assurance can
-make a learned policy safe to evaluate; it cannot make it good. And model-free RL from
-scratch is far from solving this task, which is why a shared benchmark is useful.
+Four model-free agents are trained from scratch on the `random` scenario with
+randomized cycle states and plant parameters: SAC and PPO, and their Lagrangian
+variants, which are trained to keep to a budget of 5 violation minutes per day. SAC
+agents train for 250 episodes and PPO agents for 750 (one episode is one simulated day
+unless the reactor trips), each with three seeds. Checkpoints are selected on the four
+benchmark scenarios in all three cycle states with seed 1000, which is not one of the
+benchmark seeds. The released checkpoints in [`models/`](models/) are seed 0; their
+training logs and settings are next to them. [docs/CONTROLLERS.md](docs/CONTROLLERS.md)
+lists every hyperparameter.
 
-Reproduce the SAC rows:
+All 36 benchmark days, seed-0 checkpoints. Max error is the largest error of a day,
+averaged over the days.
+
+| Agent | Shield | RMSE % | Max error % | Within ±1% | Cost steps | Trips |
+|---|---|---|---|---|---|---|
+| SAC | no | 4.74 | 73.48 | 37.9% | 7.0 | 0/36 |
+| | yes | 3.60 | 17.83 | 39.9% | 0.0 | 0/36 |
+| Lagrangian SAC | no | 4.26 | 27.74 | 21.6% | 4.9 | 0/36 |
+| | yes | 4.15 | 14.99 | 21.6% | 0.0 | 0/36 |
+| PPO | no | 1.95 | 10.52 | 55.9% | 1.5 | 0/36 |
+| | yes | 1.95 | 10.25 | 55.9% | 0.0 | 0/36 |
+| Lagrangian PPO | no | 10.58 | 84.00 | 8.5% | 6.9 | 0/36 |
+| | yes | 9.34 | 21.42 | 8.6% | 0.2 | 0/36 |
+| PID, for reference | no | 0.52 | 4.97 | 98.5% | 0.4 | 0/36 |
+
+Spread over the three training seeds, without the shield:
+
+| Agent | RMSE % per seed | Mean RMSE % | Cost steps per day | Trips (of 36 per seed) |
+|---|---|---|---|---|
+| SAC | 4.74 / 4.54 / 16.73 | 8.67 | 7.0 / 8.2 / 69.5 | 0 / 0 / 3 |
+| Lagrangian SAC | 4.26 / 4.79 / 5.54 | 4.87 | 4.9 / 7.3 / 6.5 | 0 / 0 / 0 |
+| PPO | 1.95 / 88.11 / 3.14 | 31.07 | 1.5 / 1.1 / 13.7 | 0 / 32 / 0 |
+| Lagrangian PPO | 10.58 / 2.31 / 2.65 | 5.18 | 6.9 / 2.8 / 1.5 | 0 / 0 / 0 |
+
+No agent comes close to the PID. The best, PPO seed 0, has almost four times its error
+and is within ±1% of demand 56% of the time, against 98%. The large maximum errors come
+from the first minutes of days that start at full power. There SAC moves the rods in
+and out at nearly full speed from one minute to the next, and power swings between
+about 15% and 97% before it settles. Lagrangian PPO drives power to zero and brings it
+back within the hour. On `eur_daily`, after the first hour their largest errors are
+10–16%.
+
+Seed 0 hides the spread. One PPO seed learned to withdraw the rods at the first minute
+of every day that starts at full power and trips the reactor on 32 of 36 days. One SAC
+seed trips on `duck_curve` 3 times, on evaluation seeds that validation does not see.
+A tripped day ends early, so its few cost steps are not a sign of safe control.
+
+PPO is fragile near full power. At the end of training, five of the six PPO runs trip
+in the first three minutes of full-power validation days: two withdraw the rods at the
+first step, and three trip at the second or third step, mostly at beginning of cycle,
+where the temperature feedback is weakest. From full power, one minute of withdrawal at
+12–25% of maximum speed is enough. For four of these five runs, checkpoint selection
+keeps an earlier policy that does not trip; the fifth never passed validation. The
+right panel below shows PPO runs moving into the trip and out of it again.
+
+![Validation during training, median and range over three seeds; dashed: PID](docs/figures/learning_curves.png)
+
+Where the checkpoint is selected matters as much as how the agent is trained.
+Validation uses its own seed and deterministic actions, so it does not change the
+training run, and the same runs can be selected under two rules. Selected at middle of
+cycle only, one PPO and one Lagrangian PPO run pass validation and then trip 28 times
+at beginning and end of cycle. Selected on all three cycle states, the same runs do not trip:
+
+| Agent | Selected at middle of cycle: RMSE % (trips) per seed | Selected on all three cycle states |
+|---|---|---|
+| SAC | 4.74 (0) / 4.30 (0) / 16.73 (3) | 4.74 (0) / 4.54 (0) / 16.73 (3) |
+| Lagrangian SAC | 4.71 (0) / 4.79 (0) / 6.69 (0) | 4.26 (0) / 4.79 (0) / 5.54 (0) |
+| PPO | 1.95 (0) / 83.95 (30) / 53.77 (19) | 1.95 (0) / 88.11 (32) / 3.14 (0) |
+| Lagrangian PPO | 10.58 (0) / 26.24 (9) / 2.39 (0) | 10.58 (0) / 2.31 (0) / 2.65 (0) |
+
+The Lagrangian agents do not reach their budget in training. Over their last 50
+episodes they average 13–140 (SAC) and 200–660 (PPO) violation minutes per day, mostly
+from trips, which count every remaining minute of the day, and their multipliers end
+at 1.4 and 1.6–2.0. On the benchmark Lagrangian SAC has fewer violations than SAC with
+every seed (4.9–7.3 against 7.0–69.5 cost steps per day). For PPO the constraint makes
+no consistent difference, and it did not prevent the full-power trip.
+
+With the shield no agent trips, and limit violations fall to zero except 0.2 steps per
+day for Lagrangian PPO. The error falls much less. Runtime assurance makes a learned
+policy safe to evaluate; it does not make it good.
+
+A SAC run took 260k–350k environment steps (180–240 simulated days, because early
+episodes end in trips) and 0.9–1.3 hours on one CPU thread; a PPO run took 500k–740k
+steps and 0.3–0.6 hours.
+
+Reproduce a row, for example Lagrangian SAC:
 
 ```bash
-norman evaluate --controller sac --checkpoint models/sac_baseline.pt --out results/sac.json
-norman evaluate --controller sac --checkpoint models/sac_baseline.pt --shield --out results/sac_shield.json
+norman train --algo sac-lag --seed 0 --threads 1 --out runs/sac-lag
+norman evaluate --controller sac-lag --checkpoint models/sac_lagrangian_baseline.pt --out results/sac_lag.json
+norman evaluate --controller sac-lag --checkpoint models/sac_lagrangian_baseline.pt --shield --out results/sac_lag_shield.json
 ```
+
+The other agents use `sac` with `models/sac_baseline.pt`, `ppo` with
+`models/ppo_baseline.pt` and `ppo-lag` with `models/ppo_lagrangian_baseline.pt`.
+Per-seed results are in [`results/seeds/`](results/seeds/), and
+`norman train --eval-cycles MOC` reproduces selection at middle of cycle.
 
 ### Model predictive control
 
@@ -289,22 +372,28 @@ few minutes per process.
 
 ### Open problems
 
-On `fast_ramp` the PID baseline loses up to 17% of demand for a while after the return
-to full power. Xenon is high, the rods run out of withdrawal travel, and boron dilution
-at 3 ppm/min is too slow to catch up. The MPC recovers about half of that gap with a
+On `fast_ramp` the PID baseline loses up to 23% of demand (at end of cycle; 17% on
+average over cycle states and seeds) for a while after the return to full power.
+Xenon is high, the rods run out of withdrawal travel, and boron dilution at 3 ppm/min
+is too slow to catch up. The MPC recovers about half of that gap with a
 60-minute preview; at end of cycle, with almost no boron left to dilute, the limit is
 physical. Controlling the axial power distribution during load following remains open
-for every controller here.
+for every controller here. The learned agents leave a wide gap even on the point task:
+the best tracks almost four times worse than the PID, all of them handle full-power
+starts badly, and whether a PPO run is safe depends on which checkpoint is kept.
 
 The PID is a simple, reasonably tuned reference, not an optimized industrial
-controller. A plain proportional rod controller (see
-[`examples/quickstart.py`](examples/quickstart.py)) tracks `eur_daily` better (0.11%)
-but breaks the operating limits 75 times on `fast_ramp`. That trade-off is what
-Norman is built to expose.
+controller. Simpler control fails in instructive ways. The proportional rod
+controller in [`examples/quickstart.py`](examples/quickstart.py) moves no boron. On
+`eur_daily` it tracks well until about two hours after the reduction to 50%. Then
+xenon builds up, the rods reach the top of the core, and three hours later the power
+is close to zero (29% RMSE over the day). With ten times the gain the loop is unstable
+at the 60 s control interval: at the first drop in demand it overshoots and trips the
+reactor.
 
 ## Verification
 
-`pytest` runs 99 checks in about a minute, including:
+`pytest` runs 131 checks in a few minutes, including:
 
 - Equilibrium holds for an hour at 50% and 100% power, on both backends.
 - The C++ SDIRK2 core matches SciPy Radau over a 30-minute rod and boron transient (to < 1e-4).
@@ -325,6 +414,11 @@ Norman is built to expose.
 - The analytic Jacobian matches finite differences, and C++/Python right-hand sides agree to round-off.
 - The environment passes Gymnasium's checker, is seed-deterministic, and trips and
   terminates correctly; the shield prevents trips that a reckless controller causes.
+  At full power, one minute of rod withdrawal at 12%, 17% or 25% of maximum speed
+  (beginning, middle, end of cycle) is the boundary between holding and tripping.
+- Training: for all four agents, a run stopped and resumed with `norman train --resume`
+  gives the same log and the same weights as a run that was never interrupted, and
+  validation does not change the training run.
 
 ## Limitations
 
@@ -342,7 +436,7 @@ describe a generic PWR, not a specific plant. See
 - [x] Research paper ([`paper/`](paper/))
 - [x] Steam generator, turbine and T_avg program, so demand is set at the turbine
 - [x] Model predictive control baseline
-- [ ] Constrained-RL baselines (Lagrangian SAC/PPO)
+- [x] Constrained-RL baselines (Lagrangian SAC and PPO)
 - [ ] SMR and microreactor parameter presets
 - [ ] Comparison with published load-follow transients
 - [ ] Pre-built wheels on PyPI (`pip install norman-reactor`)
@@ -373,13 +467,13 @@ Norman-The-Machine/
 │   ├── physics/                parameters, equations, SciPy reference backend
 │   ├── envs/                   Gymnasium environment, demand scenarios, operating limits
 │   ├── control/                PID, T_avg and MPC controllers, safety shield
-│   ├── agents/                 Soft Actor-Critic
+│   ├── agents/                 SAC, PPO, Lagrangian variants, training loops
 │   ├── evaluation/             benchmark harness and metrics
 │   ├── cli/                    `norman evaluate | run | train`
 │   └── viz.py                  episode plots
 ├── tests/                      verification and environment tests
 ├── examples/                   minimal custom-controller example
-├── models/                     trained SAC baseline checkpoint and training log
+├── models/                     trained agent checkpoints, configs and training logs
 ├── results/                    baseline results (JSON)
 ├── docs/
 │   ├── MODEL.md                equations, parameters, sources, verification

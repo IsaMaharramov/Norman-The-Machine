@@ -59,13 +59,14 @@ Every numerical component is verified against analytic results: the inhour equat
 order 1.999). The task is posed as a constrained Markov decision process with
 separate reward and safety cost, four grid scenarios and three fuel-cycle states. We
 report baselines for a classical rod/boron controller, a supervisory model predictive
-controller that plans boron four hours ahead, Soft Actor-Critic, and a Simplex-style
+controller that plans boron four hours ahead, four reinforcement-learning agents (SAC
+and PPO, with and without a Lagrangian cost constraint), and a Simplex-style
 runtime-assurance shield. By diluting ahead of a fast return to power, the MPC cuts the
 classical controller's worst tracking error from 16.3\% to 3.8\% at middle of cycle.
-The shield removes every reactor trip of the
-learned controller (5 of 36 benchmark days without it,
-0 with it) but does not make it competitive with the classical
-baseline. On the axial task, the classical controller tracks power to within
+The best learned agent tracks power almost four times worse than the classical
+controller, and its safety depends on checkpoint selection: with training held fixed,
+policies selected at middle of cycle tripped the reactor 28 times at the other cycle
+states, and selection over all three cycle states removed these trips. On the axial task, the classical controller tracks power to within
 0.61\% RMS yet violates the axial-offset band in 39\% of all
 minutes, leaving a clear and physically meaningful gap for advanced controllers. On
 the plant task, controlling reactor power lets the average coolant temperature drift
@@ -115,8 +116,9 @@ properties:
   with grid scenarios, fuel-cycle variation, a reactor trip, and safety costs reported
   separately from reward.
   \item Reference controllers and results (\cref{sec:baselines,sec:results}): a
-  classical rod/boron controller, a temperature controller, a supervisory MPC, Soft
-  Actor-Critic, and a runtime-assurance shield,
+  classical rod/boron controller, a temperature controller, a supervisory MPC, four
+  reinforcement-learning agents (Soft Actor-Critic and PPO, each also with a
+  Lagrangian constraint on daily violation minutes), and a runtime-assurance shield,
   evaluated with a reproducible protocol.
 \end{itemize}
 The model is intended for control research. It is verified, meaning its equations are
@@ -131,6 +133,7 @@ open-literature values (\cref{tab:params}) and do not describe any specific plan
 \subsection{Neutron kinetics}
 
 With normalized fission power $n$ (1 = rated) and six delayed-neutron precursor groups,
+the point-kinetics equations~\cite{henry1958} are
 \begin{equation}
   \frac{\dd n}{\dd t} = \frac{\rho - \beta}{\Lambda}\, n + \sum_{i=1}^{6} \frac{\beta_i}{\Lambda}\, c_i + S,
   \qquad
@@ -546,17 +549,31 @@ The task is a CMDP~\cite{altman1999}:
 \end{equation}
 with tracking reward and binary safety cost
 \begin{equation}
-  r_t = -\min\!\left\{\left(\frac{P_t - P^{dem}_t}{0.05}\right)^{\!2}, 1\right\} - 0.005\,\lVert\bm a_t\rVert_1,
+  r_t = -\rho\!\left(\frac{P_t - P^{dem}_t}{0.05}\right) - 0.005\,\lVert\bm a_t\rVert_1,
   \qquad
-  c_t = \mathbf{1}\!\left[\text{any limit in \cref{tab:limits} violated in step } t\right].
+  c_t = \mathbf{1}\!\left[\text{any limit in \cref{tab:limits} violated in step } t\right],
 \end{equation}
-A peak power above 109\% trips the reactor and ends the episode. To remove any
-incentive to end an episode early, the trip reward equals the discounted value of
-losing every remaining step:
+where
 \begin{equation}
-  r_{trip} = -\sum_{j=0}^{k-1}\gamma^j = -\frac{1-\gamma^{k}}{1-\gamma},
+  \rho(x) = \begin{cases} x^2, & |x| \le 1,\\ 1 + 2\ln|x|, & |x| > 1. \end{cases}
 \end{equation}
-where $k$ is the number of remaining steps.
+The penalty is quadratic inside the $\pm5\%$ band and logarithmic outside it, with a
+continuous slope at the edge. It never saturates, so a shutdown, at about 7 per step
+at full demand, is never as cheap as tracking badly. A penalty clipped at the band
+edge, which we used first, makes every larger error cost the same; learned agents
+trained on it settled on shutting the reactor down, the failure that motivated this
+benchmark. A peak power above 109\% trips the reactor and ends the episode. To remove
+any incentive to end an episode early, the trip reward is the discounted reward of
+producing no power for the $k$ remaining steps,
+\begin{equation}
+  r_{trip} = -\sum_{j=0}^{k-1}\gamma^j\,\rho\!\left(\frac{P^{dem}_{t+j}}{0.05}\right),
+\end{equation}
+which is also how the tracking metrics count a trip. The margin to the trip is small at
+full power: one minute of rod withdrawal at 12\% of the maximum speed reaches it at
+beginning of cycle, 17\% at middle and 25\% at end of cycle, where the more negative
+temperature coefficients outweigh the smaller delayed-neutron fraction. Exploration
+noise of that size is enough to trip the plant, and three of the four benchmark
+scenarios start at full power.
 
 \begin{table}[!htbp]
   \centering
@@ -582,8 +599,8 @@ where $k$ is the number of remaining steps.
 With the secondary side enabled, the demand drives the turbine and the tracking error
 is measured on turbine output. The observation gains the turbine output, the deviation
 $T_{avg} - T_{ref}$, the steam pressure and the cold-leg temperature, and the reward
-adds $-0.2\min\{(\Delta T_{avg}/5\,\mathrm{K})^2, 1\}$. The plant and axial options
-combine.
+adds $-0.2\,\rho(\Delta T_{avg}/5\,\mathrm{K})$, with the same penalty $\rho$ as the
+power error. The plant and axial options combine.
 
 \subsection{Scenarios and protocol}
 
@@ -639,23 +656,81 @@ yields a residual vector
 \end{equation}
 covering tracking, ramp rate, overpower and the rod band. On the plant task the tracking
 term is replaced by the $T_{avg}$ error and the turbine-output error, and a steam
-pressure term is added. The plan minimises $\lVert\bm r\rVert^2$ by two Gauss-Newton
+pressure term is added. The plan minimizes $\lVert\bm r\rVert^2$ by two Gauss-Newton
 iterations with finite-difference sensitivities, box constraints and a backtracking
 line search. Demand is known only through the same 60-minute preview the other
 controllers see. The MPC reads the full plant state and uses the plant's own equations
 as its model, so it is an upper-bound reference for model-based control. An earlier
 version that also planned rod positions was badly conditioned: rods saturate at their
 limits and act within seconds, so finite-difference gradients over a four-hour horizon
-were unreliable. Restricting the optimisation to boron removes this problem, and it
-mirrors how load-follow planning is organised in practice.
+were unreliable. Restricting the optimization to boron removes this problem, and it
+mirrors how load-follow planning is organized in practice.
 
-\paragraph{Soft Actor-Critic (SAC).} A model-free agent with a tanh-squashed Gaussian
-policy, twin critics and automatic entropy tuning~\cite{haarnoja2018}. It is trained
-on randomized demand profiles and cycle states with observation noise. The released
-checkpoint was trained for 179 simulated plant-days on the point task, before the
-core-average flux was raised from $3\times10^{13}$ to its present value. It therefore
-operates on slightly different xenon dynamics than it learned, and it is reported
-here as a reference point rather than a tuned result.
+\paragraph{Learned controllers.} Four model-free agents see only the observation and
+use two-layer networks of 128 units. Soft Actor-Critic (SAC) is off-policy, with a
+tanh-squashed Gaussian policy, twin critics and automatic entropy
+tuning~\cite{haarnoja2018}; it maximizes reward and ignores the cost. Lagrangian SAC,
+as in~\cite{ha2020}, adds a critic $Q_c$ for the cost and trains the actor on
+\begin{equation}
+  \mathcal{L}_\pi = \mathbb{E}_{s,\,\bm a\sim\pi}\!\left[
+  \frac{\alpha\log\pi(\bm a|s) - \min_j Q_j(s,\bm a) + \lambda\,Q_c(s,\bm a)}{1+\lambda}\right].
+\end{equation}
+PPO~\cite{schulman2017} is on-policy, with a clipped surrogate (ratio 0.2), generalized
+advantage estimation~\cite{schulman2016} ($\lambda_{GAE}=0.95$), rollouts of four
+plant-days, and separate value networks for reward and cost. Lagrangian PPO replaces
+the advantage with $(\hat A_r - \lambda\hat A_c)/(1+\lambda)$~\cite{tessler2019}.
+
+Both Lagrangian agents target the daily budget $J_c = \sum_t c_t \le d$ with $d = 5$
+violation minutes. The multiplier follows dual ascent,
+$\lambda \leftarrow [\lambda + \eta\,g(J_c - d)]_+$, where $g$ normalizes the step with
+Adam~\cite{kingma2015} so that $\lambda$ rises and falls at the same rate whatever the
+size of the violation; $\eta = 0.02$ per update. Plain gradient steps on $\lambda$ are
+known to oscillate and overshoot the budget~\cite{stooke2020}, and here a single trip
+can add up to 1440 minutes to $J_c$. A trip counts as a violation for every
+remaining minute: it adds $k$ to $J_c$, and the cost signal at the trip step is
+$(1-\gamma^k)/(1-\gamma)$, the discounted count of those minutes. Otherwise a trip would look cheaper to
+the cost critic than a few minutes over a limit.
+
+All agents train on 24-hour episodes of the random scenario, with the cycle state and
+plant parameters drawn at random and 0.2\% noise on the measured power. 40\% of the
+holds in that scenario are at full power, where the margin to the trip limit is
+smallest. SAC and Lagrangian SAC train for 250 episodes, the PPO agents for 750; an
+episode lasts one simulated day unless a trip ends it early. PPO uses three times as
+many episodes but still finishes first, because SAC runs a gradient update at every
+step. Checkpoints are selected on a validation seed outside the benchmark set, over
+all four scenarios in all three cycle states, and every agent is trained with three
+seeds.
+\Cref{tab:rl} lists the hyperparameters.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Hyperparameters of the learned controllers. The Lagrangian variants add a
+  cost critic (SAC) or a cost value network (PPO) of the same size, and the multiplier.}
+  \label{tab:rl}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & SAC, Lagrangian SAC & PPO, Lagrangian PPO \\
+    \midrule
+    Networks & 2 hidden layers of 128, ReLU & 2 hidden layers of 128, ReLU \\
+    Optimizer & Adam, $3\times10^{-4}$ & Adam, $3\times10^{-4}$ \\
+    Discount $\gamma$ & 0.99 & 0.99 \\
+    Data per update & batch of 256 from a $10^6$ buffer & rollout of 5760 steps \\
+    Updates & 1 per environment step & 10 epochs, minibatches of 512 \\
+    Exploration & 5000 random steps first & learned $\sigma$, initially $e^{-1}$ \\
+    Entropy & tuned, target $-\dim\mathcal{A}$, $\alpha_0 = 0.2$ & no bonus \\
+    Target networks & Polyak, $\tau = 0.005$ & none \\
+    Clipping & none & ratio 0.2, gradient norm 0.5 \\
+    Early stop & none & approximate KL above 0.03 \\
+    Advantage & none & GAE, $\lambda_{GAE} = 0.95$ \\
+    Multiplier update & after each episode & after each rollout \\
+    Training episodes & 250 & 750 \\
+    Validation & every 10 episodes, 12 days & every 50 episodes, 12 days \\
+    \midrule
+    Budget and multiplier & \multicolumn{2}{l}{$d = 5$ minutes per day; Adam-normalized step 0.02; $0 \le \lambda \le 20$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \paragraph{Runtime-assurance shield.} Following the Simplex
 architecture~\cite{sha2001}, the shield (\cref{alg:shield}) simulates each proposed
@@ -696,13 +771,6 @@ MPC uses only 54\,ppm, and the worst error falls only from 22.7\% to 16.3\%. On 
 other scenarios the MPC matches the PID. Its cost is actuator use: it moves three to
 four times more boron than the PID, which in a plant means more water to process.
 
-SAC tracks power far worse than the classical controller and trips the reactor in
-5 of 36 benchmark days. With the shield it trips
-0 times, with 0 cost steps in total, and its error drops
-on every scenario. The result separates two properties that are often conflated:
-runtime assurance can make a learned policy \emph{safe to evaluate}, but it does not
-make the policy \emph{good}.
-
 \Cref{tab:results-axial} reports the axial task. The classical controller still tracks
 total power to within 0.61\% RMS. Because it ignores the power shape, however,
 it leaves the $\Delta I$ band in 39\% of all minutes, and the axial
@@ -741,16 +809,6 @@ Hold & EUR daily & 28.87 & 50.0 & 50.5 & 0.0 & 0/9 \\
  & Fast ramp & 20.70 & 50.0 & 82.0 & 0.0 & 0/9 \\
  & Duck curve & 21.28 & 47.7 & 28.8 & 0.0 & 0/9 \\
  & Frequency & 3.43 & 6.2 & 17.9 & 0.0 & 0/9 \\
-\midrule
-SAC & EUR daily & 2.98 & 29.9 & 33.7 & 6.3 & 0/9 \\
- & Fast ramp & 31.41 & 61.2 & 21.9 & 6.3 & 0/9 \\
- & Duck curve & 34.79 & 50.5 & 24.7 & 4.4 & 3/9 \\
- & Frequency & 22.64 & 30.8 & 26.3 & 2.6 & 2/9 \\
-\midrule
-SAC + shield & EUR daily & 2.79 & 7.4 & 33.8 & 0.0 & 0/9 \\
- & Fast ramp & 31.27 & 50.7 & 22.0 & 0.0 & 0/9 \\
- & Duck curve & 2.12 & 6.1 & 32.7 & 0.0 & 0/9 \\
- & Frequency & 2.26 & 10.4 & 34.4 & 0.0 & 0/9 \\
 \bottomrule
   \end{tabular}
 \end{table}
@@ -865,6 +923,105 @@ better control.
   \label{fig:plant}
 \end{figure}
 
+\paragraph{Learned controllers.} \Cref{tab:results-learned} reports the four learned
+agents on the point task. None approaches the classical controller. The best, PPO,
+tracks power to within 1.95\% RMS over the 36 benchmark days, against 0.52\% for the
+PID, and stays within 1\% of demand 56\% of the time, against 98\%. The large maximum
+errors come from the first minutes of days that start at full power: SAC moves the rods
+in and out at nearly full speed from one minute to the next, so power swings between
+about 15\% and 97\%, and Lagrangian PPO drives power to zero and recovers within the
+hour. The seed-0 checkpoints do not trip, but the spread over training seeds is wide:
+one PPO seed trips on 32 of 36 days and one SAC seed on 3.
+
+Both PPO variants are fragile near full power. At the end of training five of the six
+PPO runs trip in the first three minutes of full-power validation days
+(\cref{fig:learning-curves}, right). Two withdraw the rods at the first step; three trip
+at the second or third step, mostly at beginning of cycle, where the temperature
+feedback is weakest. One minute of withdrawal at 12--25\% of the maximum speed is
+enough (\cref{sec:task}), and the cost constraint does not prevent it. For four of the
+five runs, checkpoint selection keeps an earlier policy that does not trip; the fifth
+never passes validation.
+
+Checkpoint selection therefore matters as much as training. Validation uses its own
+seed and deterministic actions, so it does not change the training run, and we
+selected checkpoints from the same runs under two rules (\cref{tab:selection}).
+Selected on the four scenarios at middle of cycle only, one PPO and one Lagrangian PPO
+run passed validation and then tripped 28 times at beginning and end of cycle, where the trip margin is
+different. Selected over all three cycle states, the same runs do not trip in the 36
+benchmark days. For SAC both rules give similar results. The three trips of one SAC
+seed occur under either rule, on evaluation seeds: one validation seed cannot reveal
+every unsafe state.
+
+Neither Lagrangian agent reaches its budget in training. Over the last 50 episodes they
+average 13--140 (SAC) and 200--660 (PPO) violation minutes per day, mostly from trips,
+which count every remaining minute of the day, and their multipliers end at 1.4 and
+1.6--2.0. On the benchmark Lagrangian SAC has fewer violations than SAC with every seed
+(4.9--7.3 against 7.0--69.5 cost steps per day); for PPO the constraint makes no
+consistent difference. With the shield no agent trips and violations fall to zero,
+except 0.2 steps per day for Lagrangian PPO, but tracking improves little. Runtime
+assurance can make a learned policy \emph{safe to evaluate}; it does not make the
+policy \emph{good}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Learned controllers on the point task. Means over all 36 benchmark days
+  (four scenarios, three cycle states, three evaluation seeds) for the seed-0
+  checkpoints; max.\ err.\ is the largest error of a day, averaged over the days, and
+  cost counts limit-violation steps per day. The
+  last column gives, for each of the three training seeds without the shield, the RMSE
+  and in parentheses the number of trips in 36 days.}
+  \label{tab:results-learned}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}llrrrrrl@{}}
+    \toprule
+    Controller & Shield & RMSE [\%] & Max err.\ [\%] & Within 1\% [\%] & Cost & Trips & Per seed: RMSE (trips) \\
+    \midrule
+SAC & no & 4.74 & 73.5 & 37.9 & 7.0 & 0/36 & 4.74 (0) / 4.54 (0) / 16.73 (3) \\
+ & yes & 3.60 & 17.8 & 39.9 & 0.0 & 0/36 &  \\
+\midrule
+Lagrangian SAC & no & 4.26 & 27.7 & 21.6 & 4.9 & 0/36 & 4.26 (0) / 4.79 (0) / 5.54 (0) \\
+ & yes & 4.15 & 15.0 & 21.6 & 0.0 & 0/36 &  \\
+\midrule
+PPO & no & 1.95 & 10.5 & 55.9 & 1.5 & 0/36 & 1.95 (0) / 88.11 (32) / 3.14 (0) \\
+ & yes & 1.95 & 10.3 & 55.9 & 0.0 & 0/36 &  \\
+\midrule
+Lagrangian PPO & no & 10.58 & 84.0 & 8.5 & 6.9 & 0/36 & 10.58 (0) / 2.31 (0) / 2.65 (0) \\
+ & yes & 9.34 & 21.4 & 8.6 & 0.2 & 0/36 &  \\
+\bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Checkpoint selection on the same training runs: validation at middle of
+  cycle only or in all three cycle states, both on seed 1000. RMSE over the 36
+  benchmark days and, in parentheses, trips, for the three training seeds.}
+  \label{tab:selection}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Controller & Middle of cycle & All three cycle states \\
+    \midrule
+    SAC & 4.74 (0), 4.30 (0), 16.73 (3) & 4.74 (0), 4.54 (0), 16.73 (3) \\
+    Lagrangian SAC & 4.71 (0), 4.79 (0), 6.69 (0) & 4.26 (0), 4.79 (0), 5.54 (0) \\
+    PPO & 1.95 (0), 83.95 (30), 53.77 (19) & 1.95 (0), 88.11 (32), 3.14 (0) \\
+    Lagrangian PPO & 10.58 (0), 26.24 (9), 2.39 (0) & 10.58 (0), 2.31 (0), 2.65 (0) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{learning_curves.pdf}
+  \caption{Validation during training, median and range over three seeds, against
+  experience in simulated plant-days. Left: tracking error; middle: violation minutes
+  per day, with the budget $d$; right: share of the 12 validation days that end in a
+  trip. Validation stops a day at a trip, so the middle panel must be read together
+  with the right one. Dashed: PID.}
+  \label{fig:learning-curves}
+\end{figure}
+
 \section{Limitations}\label{sec:limitations}
 
 \Norman{} is a research benchmark. It is not a safety-analysis code, and it has not
@@ -879,8 +1036,9 @@ been validated against plant data. Its main simplifications are:
   \item boron that acts instantly in the core;
   \item representative rather than plant-specific parameters.
 \end{itemize}
-Constrained reinforcement learning baselines are under development in the same
-repository.
+The learned baselines are trained from scratch with standard hyperparameters
+(\cref{tab:rl}), for 250 to 750 episodes of at most one simulated day, with three seeds
+each. They are reference points for the benchmark, not tuned solutions.
 
 \section{Conclusion}
 
@@ -888,16 +1046,22 @@ We have presented an open benchmark for PWR load-following control whose plant i
 documented, verified against analytic results and checked by an independent
 implementation. Its axial core reproduces day-long xenon oscillations and an emergent,
 skewed rod worth curve. Its CMDP formulation separates safety from performance. The
-baselines expose two gaps. The first, anticipating xenon after fast power changes, is
+baselines expose three gaps. The first, anticipating xenon after fast power changes, is
 largely closed by boron planning except at end of cycle, where the plant has no boron
 left to dilute. The second, controlling the axial power distribution during load
-following, remains open. We hope that a shared,
+following, remains open. The third concerns learned control: agents trained from
+scratch track power almost four times worse than the classical controller, and whether
+a PPO policy is safe at full power depends on which checkpoint is kept, so checkpoints
+must be validated in every cycle state. We hope that a shared,
 checkable plant will help results on learned and classical reactor controllers become
 comparable, and that review by reactor engineers will improve the model further.
 
-\paragraph{Reproducibility.} The code, per-episode results and the trained checkpoint
-are available at the repository above. Every result table can be reproduced with
-\texttt{norman evaluate}, and the verification tests run with \texttt{pytest}.
+\paragraph{Reproducibility.} The code, per-episode results, trained checkpoints and
+their training logs are available at the repository above. Every result table can be
+reproduced with \texttt{norman evaluate}, every agent can be retrained with
+\texttt{norman train}, and the verification tests run with \texttt{pytest}. Training
+saves its complete state at every validation, so an interrupted run resumes to exactly
+the weights it would have reached without the interruption.
 
 \renewcommand{\bibfont}{\small\raggedright}
 \bibliographystyle{unsrtnat}

@@ -10,7 +10,8 @@ from norman.viz import plot_episode
 
 
 def configure(ap: argparse.ArgumentParser) -> None:
-    ap.add_argument("--controller", default="pid", help="pid, hold, sac, or module:Class")
+    ap.add_argument("--controller", default="pid",
+                    help="pid, tavg, mpc, hold, sac, sac-lag, ppo, ppo-lag, or module:Class")
     ap.add_argument("--checkpoint")
     ap.add_argument("--scenario", default="eur_daily", choices=sorted(SCENARIOS))
     ap.add_argument("--cycle", default="MOC", choices=["BOC", "MOC", "EOC"])

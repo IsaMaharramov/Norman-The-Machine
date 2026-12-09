@@ -11,7 +11,8 @@ from norman.evaluation import CYCLES, evaluate, markdown_table
 
 
 def configure(ap: argparse.ArgumentParser) -> None:
-    ap.add_argument("--controller", default="pid", help="pid, hold, sac, or module:Class")
+    ap.add_argument("--controller", default="pid",
+                    help="pid, tavg, mpc, hold, sac, sac-lag, ppo, ppo-lag, or module:Class")
     ap.add_argument("--checkpoint")
     ap.add_argument("--scenarios", nargs="+", default=list(BENCHMARK_SCENARIOS), choices=sorted(SCENARIOS))
     ap.add_argument("--cycles", nargs="+", default=list(CYCLES), choices=list(CYCLES))

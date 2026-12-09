@@ -1,12 +1,37 @@
 {
-  "episodes": 300,
+  "algo": "sac",
+  "episodes": 250,
   "scenario": "random",
   "cycle": "random",
   "hours": 24.0,
+  "core": "point",
+  "plant": false,
   "seed": 0,
-  "eval_every": 10,
+  "eval_every": null,
+  "eval_hours": 24.0,
+  "eval_cycles": [
+    "BOC",
+    "MOC",
+    "EOC"
+  ],
   "warmup_steps": 5000,
   "batch_size": 256,
-  "device": null,
-  "out": "runs/sac"
+  "rollout_steps": 5760,
+  "hidden": 128,
+  "cost_limit": 5.0,
+  "threads": 1,
+  "device": "cpu",
+  "out": "runs/sac",
+  "resume": null,
+  "agent": {
+    "hidden": 128,
+    "gamma": 0.99,
+    "tau": 0.005,
+    "lr": 0.0003,
+    "batch_size": 256,
+    "buffer_size": 1000000,
+    "warmup_steps": 5000,
+    "updates_per_step": 1,
+    "init_alpha": 0.2
+  }
 }

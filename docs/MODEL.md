@@ -358,7 +358,7 @@ with the C++ core, so the agreement between the two is a real check.
 | Plant: self-regulation after a load step with rods frozen | Analytic feedback balance, 1e-4 K |
 | Plant: turbine output limited by steam pressure | Valve equation |
 | Plant: C++ matches SciPy Radau over 30 min of random rod, boron and load moves | Difference < 1e-4 |
-| Plant: load rejection without control lifts steam pressure above 8 MPa | Physical behaviour |
+| Plant: load rejection without control lifts steam pressure above 8 MPa | Physical behavior |
 
 ## Known limitations
 

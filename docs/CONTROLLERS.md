@@ -10,6 +10,9 @@ calls before each episode. Select one with `norman evaluate --controller <name>`
 | `tavg` | `TavgController` | observation only | plant |
 | `mpc` | `MPCController` | full plant state and model | point, plant |
 | `sac` | `SACAgent` | observation only | any |
+| `sac-lag` | `SACLagrangianAgent` | observation only | any |
+| `ppo` | `PPOAgent` | observation only | any |
+| `ppo-lag` | `PPOAgent` (Lagrangian) | observation only | any |
 | `hold` | `HoldController` | nothing | reference |
 
 `--shield` wraps any of them in the one-step safety shield.
@@ -25,7 +28,7 @@ band around 25% insertion, so the rods keep margin in both directions.
 
 ## T_avg control (`tavg`)
 
-Modelled on PWR rod control. The rod demand combines the temperature error
+Modeled on PWR rod control. The rod demand combines the temperature error
 $e_T = T_{ref}(L) - T_{avg}$, with $T_{ref} = 292 + 16\,L$ °C, and the power mismatch
 between turbine load and reactor power:
 
@@ -60,19 +63,137 @@ so it is an upper-bound reference for model-based control, not a deployable desi
 On the axial task it plans with the point model and the current rod worth table; it
 does not predict the power shape.
 
-Planning only boron keeps the optimisation small and smooth (six variables). An
+Planning only boron keeps the optimization small and smooth (six variables). An
 earlier version that planned rod positions as well was badly conditioned. Rods act
 within seconds and saturate at their limits, so finite-difference gradients over a
 4-hour horizon were unreliable. The supervisory structure is also how load-follow
-planning is usually organised in practice: the rods handle the fast response, and
+planning is usually organized in practice: the rods handle the fast response, and
 anticipation is a boron-scheduling problem.
 
-## Soft Actor-Critic (`sac`)
+## Learned controllers
 
-Model-free reinforcement learning with a tanh-squashed Gaussian policy, twin critics
-and automatic entropy tuning (`norman train`). The released checkpoint
-(`models/sac_baseline.pt`) was trained on the point task before the flux
-recalibration and is kept as a reference point.
+Four model-free agents are trained with `norman train --algo <name>` and evaluated
+with `norman evaluate --controller <name> --checkpoint <file>`. All use two-layer
+networks of 128 units and see only the observation.
+
+### Soft Actor-Critic (`sac`)
+
+Off-policy actor-critic with a tanh-squashed Gaussian policy, twin critics and
+automatic entropy tuning. It maximizes reward only; the safety cost is not used.
+
+### Lagrangian SAC (`sac-lag`)
+
+SAC with a cost critic $Q_c(s,a)$ trained on the per-step cost, and an actor that
+minimizes
+
+$$\frac{\alpha \log\pi(a|s) - \min_j Q_j(s,a) + \lambda\, Q_c(s,a)}{1+\lambda}.$$
+
+The multiplier $\lambda \ge 0$ is updated after each episode by gradient ascent on
+$\lambda\,(J_c - d)$, where $J_c$ is the episode cost and $d$ the budget. The step is
+normalized with Adam, so $\lambda$ rises and falls at the same rate whatever the size
+of the violation (learning rate 0.02, upper bound 20).
+
+### PPO (`ppo`) and Lagrangian PPO (`ppo-lag`)
+
+On-policy clipped PPO with a Gaussian policy and a state-independent standard
+deviation. Each update uses a rollout of 5760 steps (four plant-days), generalized
+advantage estimation ($\gamma = 0.99$, $\lambda_{GAE} = 0.95$), 10 epochs of 512-step
+minibatches, clip ratio 0.2, and stops early when the approximate KL divergence
+exceeds 0.03. Separate value networks estimate reward and cost; episodes cut by the
+time limit are bootstrapped with the value of the last state. The Lagrangian variant
+optimizes the advantage $(\hat A_r - \lambda \hat A_c)/(1+\lambda)$, with reward
+advantages standardized and cost advantages centered, and updates $\lambda$ once per
+rollout from the mean cost of the episodes it completed.
+
+### Cost budget and trips
+
+The budget is $d = 5$ violation minutes per day (`--cost-limit`). A trip counts as a
+violation for every remaining minute of the day: it adds the remaining step count to
+$J_c$, and the cost signal at the trip step is the discounted sum
+$(1-\gamma^k)/(1-\gamma)$, the discounted count of those minutes. Without this, a trip would look
+cheaper to the cost critic than a few minutes over a limit.
+
+### Training protocol
+
+- Training episodes are 24 h on the `random` demand scenario, with the cycle state
+  and plant parameters drawn at random (`randomize=True`) and 0.2% noise on the
+  measured power. 40% of the holds in that scenario are at full power, where the
+  margin to the overpower and trip limits is smallest.
+- SAC and Lagrangian SAC train for 250 episodes, the PPO agents for 750. An episode
+  is one simulated day (1440 steps) unless the reactor trips and ends it early, which
+  is frequent early in training: SAC starts with 5000 steps of random actions, and from
+  full power one minute of rod withdrawal at 12-25% of maximum speed trips the reactor
+  (see [BENCHMARK.md](BENCHMARK.md)). PPO uses three times as many episodes but still
+  finishes first. SAC runs a gradient update at every step, so on one CPU thread a SAC
+  run takes two to three times as long as a PPO run.
+- Every 10 episodes (SAC) or 50 episodes (PPO) the agent is validated on the four
+  benchmark scenarios in all three cycle states with seed 1000, which is not one of
+  the benchmark seeds: 12 days. The checkpoint with the lowest
+  `rmse + 0.4 * cost + 10 * trips` is kept, where `rmse` and `cost` (violation steps)
+  are means per day and `trips` counts the days that ended in a trip. `--eval-cycles`
+  chooses the cycle states (`--eval-cycles MOC` validates at middle of cycle only).
+  Validation uses its own seed and deterministic actions, so it decides which
+  checkpoint is kept but does not change the training run. That makes the rule easy to
+  compare: on the same twelve runs, selection at middle of cycle only kept a PPO and a
+  Lagrangian PPO checkpoint that tripped 28 times at beginning or end of cycle, and
+  selection in all three cycle states kept checkpoints that do not trip there.
+- Each algorithm is trained with three seeds. The released checkpoints are seed 0;
+  the README also reports the spread over seeds.
+
+### Hyperparameters
+
+| | SAC, Lagrangian SAC | PPO, Lagrangian PPO |
+|---|---|---|
+| Networks | 2 hidden layers of 128, ReLU | 2 hidden layers of 128, ReLU |
+| Optimizer | Adam, learning rate 3e-4 | Adam, learning rate 3e-4 |
+| Discount (reward and cost) | 0.99 | 0.99 |
+| Data per update | batch of 256 from a 1M buffer | rollout of 5760 steps |
+| Updates | 1 per environment step | 10 epochs, minibatches of 512 |
+| Exploration | 5000 random steps first | Gaussian, initial std e^-1, learned |
+| Entropy | tuned, target minus the number of actions, initial alpha 0.2 | no bonus |
+| Target networks | Polyak, tau 0.005 | none |
+| Clipping | none | ratio 0.2, gradient norm 0.5 |
+| Early stop | none | approximate KL above 0.03 |
+| Advantage | none | GAE, lambda 0.95 |
+| Multiplier update | after each episode | after each rollout |
+| Training episodes | 250 | 750 |
+| Validation | every 10 episodes, 12 days | every 50 episodes, 12 days |
+
+For both Lagrangian agents the budget is 5 violation minutes per day and the
+multiplier takes Adam-normalized steps of 0.02, between 0 and 20. They also add a cost
+critic (SAC) or a cost value network (PPO) of the same size as the reward one.
+
+### Interrupted runs
+
+At every validation the run also writes `resume.pt`. It holds everything the next
+episode depends on:
+
+- the networks and their optimizer states;
+- the replay buffer (SAC) or the partly filled rollout (PPO);
+- the Lagrange multiplier;
+- the random number generator states.
+
+The file is replaced atomically, so a crash or power loss during the write leaves the
+previous one intact.
+
+```bash
+norman train --resume runs/sac-lag_s0                 # continue after a crash or shutdown
+norman train --resume runs/sac-lag_s0 --episodes 400  # train a finished run for longer
+```
+
+The settings come from the run's `config.json`. Log rows written after the last
+`resume.pt` are dropped and the episodes are replayed. The resumed run therefore
+produces the same log and the same weights as one that was never interrupted. The
+test suite checks this for all four agents.
+
+### Several runs on one machine
+
+The networks are small, so one CPU thread per run (`--threads 1`) is enough, and
+seeds are best trained as separate processes. Also set `OMP_NUM_THREADS=1` and
+`OPENBLAS_NUM_THREADS=1` before starting them. Otherwise the BLAS libraries behind
+NumPy and SciPy reserve a buffer for every core when they are imported. On a 32-thread
+laptop this cut each training process from 1.9 GB of committed memory to 0.4 GB, at
+the same speed.
 
 ## Safety shield (`--shield`)
 

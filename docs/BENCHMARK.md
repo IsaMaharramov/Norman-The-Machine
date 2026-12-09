@@ -72,7 +72,7 @@ anticipating the xenon redistribution that arrives hours later.
 
 ## Plant task: `Norman/PlantLoadFollow-v1`
 
-The steam generators and turbine are modelled (`secondary=True`, see
+The steam generators and turbine are modeled (`secondary=True`, see
 [MODEL.md](MODEL.md#steam-generators-and-turbine-secondarytrue)). Grid demand drives
 the turbine, and the reactor follows through temperature feedback. The tracking
 error is therefore measured on turbine output. The controller's real task is
@@ -88,7 +88,7 @@ The observation gains four entries (after the axial ones if both are enabled):
 | `steam_pressure_dev_MPa` | steam pressure minus its full-load value (6.91 MPa) |
 | `cold_leg_dev_10K` | $(T_{cl} - 292)$ in units of 10 K |
 
-The reward adds $-0.2\min((\Delta T_{avg}/5\,\text{K})^2, 1)$, and a `steam_pressure`
+The reward adds $-0.2\,\rho(\Delta T_{avg}/5\,\text{K})$, and a `steam_pressure`
 violation is counted outside 5.5–8.0 MPa. Combine with the axial core through
 `core="axial", secondary=True`.
 
@@ -100,7 +100,16 @@ norman evaluate --plant --controller tavg --out results/plant_tavg.json
 
 Reward per step:
 
-$$r = -\min\left(\left(\frac{P - P_{target}}{0.05}\right)^2, 1\right) - 0.005\,(|a_0| + |a_1|)$$
+$$r = -\rho\left(\frac{P - P_{target}}{0.05}\right) - 0.005\,(|a_0| + |a_1|),
+\qquad
+\rho(x) = \begin{cases} x^2 & |x| \le 1 \\ 1 + 2\ln|x| & |x| > 1 \end{cases}$$
+
+The penalty is quadratic inside the ±5% band and logarithmic outside it. It has a
+continuous slope at the band edge and never saturates, so being 10% off demand is
+always better than being 50% off, and shutting the reactor down (about 7 per step at
+full demand) is never as cheap as tracking badly. An earlier version clipped the
+penalty at 1, which made every error above 5%, including a shutdown, cost the same;
+learned agents then had no signal to recover and settled on shutting down.
 
 Cost per step (`info["cost"]`) is 1 if any operating limit was broken during the step:
 
@@ -117,9 +126,18 @@ task with constrained-RL methods (Lagrangian SAC/PPO, CPO, safety layers) the sa
 as Safety-Gymnasium tasks.
 
 Reactor trip. If peak power inside a step exceeds 109%, the reactor scrams and the
-episode terminates. The trip reward equals the discounted value of losing every
-remaining step, $-(1-\gamma^{k})/(1-\gamma)$ with $\gamma = 0.99$. A controller
-therefore cannot raise its return by tripping early.
+episode terminates. The trip reward is the discounted reward of producing no power
+for the rest of the day, $-\sum_{j=0}^{k-1}\gamma^j\rho(P_{target,t+j}/0.05)$ with
+$\gamma = 0.99$ over the $k$ remaining steps, which is how the tracking metrics count a
+trip as well. A controller therefore cannot raise its return by tripping early.
+
+The margin is small at full power. Withdrawing the rods for a single one-minute step
+trips the reactor from 100% at 12% of their maximum speed at beginning of cycle, 17%
+at middle and 25% at end of cycle. The end of cycle has the smallest delayed-neutron
+fraction but the most negative temperature coefficients (moderator -45 pcm/K against
+-12 at beginning of cycle), and the feedback wins. Exploration noise of that size
+near full power is enough to trip the plant. `eur_daily`, `fast_ramp` and `duck_curve`
+start at full power, so 27 of the 36 benchmark days begin with this margin.
 
 ## Scenarios
 
@@ -129,7 +147,7 @@ therefore cannot raise its return by tripping early.
 | `fast_ramp` | 100 → 50% at 5%/min, 4 h hold, 50 → 100% at 5%/min, then the xenon transient |
 | `duck_curve` | Net load after solar and wind: midday dip, steep evening ramp, wind noise |
 | `frequency_response` | 90–95% base with secondary frequency-control set-point steps of ±5% |
-| `random` | Random holds and ramps (0.5–5%/min) between 50 and 100%, for training |
+| `random` | Random holds and ramps (0.5–5%/min) between 50 and 100%, with 40% of holds at full power, for training |
 
 ## Evaluation protocol
 
@@ -144,14 +162,17 @@ Metrics per episode (`src/norman/evaluation/metrics.py`):
 
 | Metric | Meaning |
 |---|---|
-| `rmse_pct`, `max_abs_error_pct` | tracking error, % of rated power |
+| `rmse_pct`, `mae_pct`, `max_abs_error_pct` | tracking error, % of rated power |
 | `time_within_1pct` | fraction of the day within ±1% of demand |
 | `energy_deficit_mwh` | thermal energy requested but not delivered |
 | `rod_travel_strokes` | total rod travel in full strokes (mechanism wear) |
 | `boron_dilution_ppm`, `boration_ppm` | total boron changes (effluent and processing burden) |
 | `cost_steps` | steps with any limit violation |
+| `viol_<limit>` | steps that broke each limit (`overpower`, `ramp_rate`, ...) |
 | `trip` | reactor scram |
+| `steps_completed` | steps before the episode ended (the full horizon unless the reactor tripped) |
 | `shield_interventions` | steps where the safety shield overrode the controller |
+| `return` | sum of rewards; depends on the reward definition, so compare it only between results of the same version |
 
 After a trip, power counts as zero for the rest of the horizon in the tracking
 metrics.
@@ -162,3 +183,13 @@ metrics.
 2. Run the protocol above and commit `results/<name>.json`.
 3. Open a pull request that adds a row to the README table. Describe the method,
    how many plant-days it trained on, and whether it used the shield.
+
+For learned controllers, also report:
+
+- the training budget in environment steps (one step is one minute of plant time);
+- how many independent training seeds were run, with the result of each, not only
+  the best;
+- how the checkpoint was selected. Select on seeds outside the evaluation set
+  {0, 1, 2} and in all three cycle states; the published baselines use seed 1000 on
+  all four scenarios at BOC, MOC and EOC. The trip margin differs between cycle
+  states, so a checkpoint that is safe at one of them can trip at another.

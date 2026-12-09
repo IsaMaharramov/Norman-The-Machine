@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 from gymnasium.utils.env_checker import check_env
 
-from norman.envs.load_follow import OBS, LoadFollowEnv
+from norman.envs.load_follow import OBS, LoadFollowEnv, tracking_penalty
 from norman.envs.scenarios import SCENARIOS, make_profile
 
 
@@ -53,9 +53,37 @@ def test_runaway_withdrawal_trips_and_ends_episode():
         if terminated or truncated:
             break
     assert terminated and info["trip"]
-    assert reward < -1.0
+    demand = env.profile[env.t:env.steps + 1]
+    zero_power = sum(env.reward_gamma ** j * tracking_penalty(d / env.error_scale) for j, d in enumerate(demand))
+    assert reward == pytest.approx(-zero_power)
     with pytest.raises(RuntimeError):
         env.step(np.zeros(2))
+
+
+@pytest.mark.parametrize(("cycle", "safe", "trips"), [("BOC", 0.11, 0.13), ("MOC", 0.155, 0.175),
+                                                    ("EOC", 0.235, 0.26)])
+def test_one_minute_withdrawal_margin_at_full_power(cycle, safe, trips):
+    outcomes = []
+    for speed in (safe, trips):
+        env = LoadFollowEnv(scenario="eur_daily", cycle=cycle)
+        env.reset(seed=1000)
+        _, _, _, _, info = env.step(np.array([speed, 0.0], dtype=np.float32))
+        outcomes.append(info["trip"])
+    assert outcomes == [False, True]
+
+
+def test_tracking_penalty_keeps_growing_outside_the_band():
+    assert tracking_penalty(0.5) == pytest.approx(0.25)
+    assert tracking_penalty(-1.0) == pytest.approx(1.0)
+    assert tracking_penalty(np.e) == pytest.approx(3.0)
+    x = np.linspace(0.0, 20.0, 4001)
+    assert np.all(np.diff(tracking_penalty(x)) > 0.0)
+    h = 1e-6
+    left = (tracking_penalty(1.0) - tracking_penalty(1.0 - h)) / h
+    right = (tracking_penalty(1.0 + h) - tracking_penalty(1.0)) / h
+    assert left == pytest.approx(2.0, abs=1e-4)
+    assert right == pytest.approx(2.0, abs=1e-4)
+    assert tracking_penalty(20.0) > 2.5 * tracking_penalty(2.0)
 
 
 def test_rods_only_mode_has_one_action():
@@ -73,3 +101,9 @@ def test_python_backend_runs():
     for _ in range(env.steps):
         env.step(np.zeros(2))
     assert env.reactor.backend == "python"
+
+
+def test_random_training_scenario_often_holds_full_power():
+    rng = np.random.default_rng(0)
+    share = np.mean([np.mean(make_profile("random", rng, 1440) > 0.999) for _ in range(50)])
+    assert 0.2 < share < 0.6

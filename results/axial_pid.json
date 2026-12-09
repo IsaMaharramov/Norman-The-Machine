@@ -5,7 +5,8 @@
     "norman_version": "1.0.0",
     "python": "3.13.0",
     "boron_control": true,
-    "core": "axial"
+    "core": "axial",
+    "secondary": false
   },
   "episodes": [
     {
@@ -13,6 +14,7 @@
       "cycle": "BOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.21217960350847467,
       "mae_pct": 0.12916433673353364,
       "max_abs_error_pct": 0.5679487495311164,
@@ -26,6 +28,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 600,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -33,13 +36,14 @@
       "delta_i_rms_pct": 9.659665322480269,
       "max_peaking": 1.909704854762597,
       "xenon_ao_swing": 0.20063364189254612,
-      "wall_s": 4.783554900001036
+      "wall_s": 7.31705090001924
     },
     {
       "scenario": "eur_daily",
       "cycle": "BOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.21217960350847467,
       "mae_pct": 0.12916433673353364,
       "max_abs_error_pct": 0.5679487495311164,
@@ -53,6 +57,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 600,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -60,13 +65,14 @@
       "delta_i_rms_pct": 9.659665322480269,
       "max_peaking": 1.909704854762597,
       "xenon_ao_swing": 0.20063364189254612,
-      "wall_s": 3.630129199998919
+      "wall_s": 7.292224300006637
     },
     {
       "scenario": "eur_daily",
       "cycle": "BOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.21217960350847467,
       "mae_pct": 0.12916433673353364,
       "max_abs_error_pct": 0.5679487495311164,
@@ -80,6 +86,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 600,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -87,13 +94,14 @@
       "delta_i_rms_pct": 9.659665322480269,
       "max_peaking": 1.909704854762597,
       "xenon_ao_swing": 0.20063364189254612,
-      "wall_s": 6.8966496999928495
+      "wall_s": 7.447525299998233
     },
     {
       "scenario": "eur_daily",
       "cycle": "MOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.21979249476769552,
       "mae_pct": 0.13251151138976913,
       "max_abs_error_pct": 0.5405977403720452,
@@ -107,6 +115,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 576,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -114,13 +123,14 @@
       "delta_i_rms_pct": 11.145619018011654,
       "max_peaking": 1.939721388080367,
       "xenon_ao_swing": 0.2223060045006519,
-      "wall_s": 10.114274699997623
+      "wall_s": 7.264377100014826
     },
     {
       "scenario": "eur_daily",
       "cycle": "MOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.21979249476769552,
       "mae_pct": 0.13251151138976913,
       "max_abs_error_pct": 0.5405977403720452,
@@ -134,6 +144,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 576,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -141,13 +152,14 @@
       "delta_i_rms_pct": 11.145619018011654,
       "max_peaking": 1.939721388080367,
       "xenon_ao_swing": 0.2223060045006519,
-      "wall_s": 3.831896900010179
+      "wall_s": 7.188748300017323
     },
     {
       "scenario": "eur_daily",
       "cycle": "MOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.21979249476769552,
       "mae_pct": 0.13251151138976913,
       "max_abs_error_pct": 0.5405977403720452,
@@ -161,6 +173,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 576,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -168,13 +181,14 @@
       "delta_i_rms_pct": 11.145619018011654,
       "max_peaking": 1.939721388080367,
       "xenon_ao_swing": 0.2223060045006519,
-      "wall_s": 4.016466099987156
+      "wall_s": 7.305214399995748
     },
     {
       "scenario": "eur_daily",
       "cycle": "EOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.21264003374311283,
       "mae_pct": 0.12824575768928342,
       "max_abs_error_pct": 0.4871755528343513,
@@ -188,6 +202,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 561,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -195,13 +210,14 @@
       "delta_i_rms_pct": 13.904034803691978,
       "max_peaking": 1.9936686074837147,
       "xenon_ao_swing": 0.2598858932296553,
-      "wall_s": 3.956245099994703
+      "wall_s": 7.340097799984505
     },
     {
       "scenario": "eur_daily",
       "cycle": "EOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.21264003374311283,
       "mae_pct": 0.12824575768928342,
       "max_abs_error_pct": 0.4871755528343513,
@@ -215,6 +231,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 561,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -222,13 +239,14 @@
       "delta_i_rms_pct": 13.904034803691978,
       "max_peaking": 1.9936686074837147,
       "xenon_ao_swing": 0.2598858932296553,
-      "wall_s": 3.784618400008185
+      "wall_s": 7.5118704000196885
     },
     {
       "scenario": "eur_daily",
       "cycle": "EOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.21264003374311283,
       "mae_pct": 0.12824575768928342,
       "max_abs_error_pct": 0.4871755528343513,
@@ -242,6 +260,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 561,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -249,13 +268,14 @@
       "delta_i_rms_pct": 13.904034803691978,
       "max_peaking": 1.9936686074837147,
       "xenon_ao_swing": 0.2598858932296553,
-      "wall_s": 4.068923099999665
+      "wall_s": 7.3211421000014525
     },
     {
       "scenario": "fast_ramp",
       "cycle": "BOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 1.134844558609486,
       "mae_pct": 0.33319970157702594,
       "max_abs_error_pct": 15.8603877236842,
@@ -269,20 +289,22 @@
       "viol_ramp_rate": 14,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 1032,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -47.63413618871203,
+      "return": -59.79689101793151,
       "delta_i_rms_pct": 12.119959089552811,
       "max_peaking": 1.9321180940613178,
       "xenon_ao_swing": 0.30699560318662733,
-      "wall_s": 4.985647900000913
+      "wall_s": 9.64063680000254
     },
     {
       "scenario": "fast_ramp",
       "cycle": "BOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 1.134844558609486,
       "mae_pct": 0.33319970157702594,
       "max_abs_error_pct": 15.8603877236842,
@@ -296,20 +318,22 @@
       "viol_ramp_rate": 14,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 1032,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -47.63413618871203,
+      "return": -59.79689101793151,
       "delta_i_rms_pct": 12.119959089552811,
       "max_peaking": 1.9321180940613178,
       "xenon_ao_swing": 0.30699560318662733,
-      "wall_s": 5.47812200000044
+      "wall_s": 9.34748330002185
     },
     {
       "scenario": "fast_ramp",
       "cycle": "BOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 1.134844558609486,
       "mae_pct": 0.33319970157702594,
       "max_abs_error_pct": 15.8603877236842,
@@ -323,20 +347,22 @@
       "viol_ramp_rate": 14,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 1032,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -47.63413618871203,
+      "return": -59.79689101793151,
       "delta_i_rms_pct": 12.119959089552811,
       "max_peaking": 1.9321180940613178,
       "xenon_ao_swing": 0.30699560318662733,
-      "wall_s": 9.661648199995398
+      "wall_s": 9.437575599993579
     },
     {
       "scenario": "fast_ramp",
       "cycle": "MOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 2.2157309418078914,
       "mae_pct": 0.3868718893431939,
       "max_abs_error_pct": 62.57213071047377,
@@ -350,20 +376,22 @@
       "viol_ramp_rate": 19,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 955,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -49.28430092767272,
+      "return": -69.23967928973727,
       "delta_i_rms_pct": 12.361868441110234,
       "max_peaking": 1.9600948436909242,
       "xenon_ao_swing": 0.33070861164698884,
-      "wall_s": 14.389928799995687
+      "wall_s": 9.87982830000692
     },
     {
       "scenario": "fast_ramp",
       "cycle": "MOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 2.2157309418078914,
       "mae_pct": 0.3868718893431939,
       "max_abs_error_pct": 62.57213071047377,
@@ -377,20 +405,22 @@
       "viol_ramp_rate": 19,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 955,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -49.28430092767272,
+      "return": -69.23967928973727,
       "delta_i_rms_pct": 12.361868441110234,
       "max_peaking": 1.9600948436909242,
       "xenon_ao_swing": 0.33070861164698884,
-      "wall_s": 14.499541700002737
+      "wall_s": 9.946776700002374
     },
     {
       "scenario": "fast_ramp",
       "cycle": "MOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 2.2157309418078914,
       "mae_pct": 0.3868718893431939,
       "max_abs_error_pct": 62.57213071047377,
@@ -404,20 +434,22 @@
       "viol_ramp_rate": 19,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 955,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -49.28430092767272,
+      "return": -69.23967928973727,
       "delta_i_rms_pct": 12.361868441110234,
       "max_peaking": 1.9600948436909242,
       "xenon_ao_swing": 0.33070861164698884,
-      "wall_s": 14.201102599996375
+      "wall_s": 9.829432099999394
     },
     {
       "scenario": "fast_ramp",
       "cycle": "EOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 1.7609005830750293,
       "mae_pct": 0.36203442988892554,
       "max_abs_error_pct": 49.73377561151177,
@@ -431,20 +463,22 @@
       "viol_ramp_rate": 8,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 878,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -47.7734823839152,
+      "return": -59.86177303346143,
       "delta_i_rms_pct": 13.21512242214282,
       "max_peaking": 1.9961640880540399,
       "xenon_ao_swing": 0.3552729197920901,
-      "wall_s": 15.827303099998971
+      "wall_s": 10.797313399991253
     },
     {
       "scenario": "fast_ramp",
       "cycle": "EOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 1.7609005830750293,
       "mae_pct": 0.36203442988892554,
       "max_abs_error_pct": 49.73377561151177,
@@ -458,20 +492,22 @@
       "viol_ramp_rate": 8,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 878,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -47.7734823839152,
+      "return": -59.86177303346143,
       "delta_i_rms_pct": 13.21512242214282,
       "max_peaking": 1.9961640880540399,
       "xenon_ao_swing": 0.3552729197920901,
-      "wall_s": 16.00479500000074
+      "wall_s": 11.153206900024088
     },
     {
       "scenario": "fast_ramp",
       "cycle": "EOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 1.7609005830750293,
       "mae_pct": 0.36203442988892554,
       "max_abs_error_pct": 49.73377561151177,
@@ -485,20 +521,22 @@
       "viol_ramp_rate": 8,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 878,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -47.7734823839152,
+      "return": -59.86177303346143,
       "delta_i_rms_pct": 13.21512242214282,
       "max_peaking": 1.9961640880540399,
       "xenon_ao_swing": 0.3552729197920901,
-      "wall_s": 16.152350199990906
+      "wall_s": 11.204757300001802
     },
     {
       "scenario": "duck_curve",
       "cycle": "BOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.1969743448239685,
       "mae_pct": 0.15349573129508176,
       "max_abs_error_pct": 0.9965990360159105,
@@ -512,6 +550,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 716,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -519,13 +558,14 @@
       "delta_i_rms_pct": 9.530935141905669,
       "max_peaking": 1.8216304020515621,
       "xenon_ao_swing": 0.2665586205964477,
-      "wall_s": 15.770305300000473
+      "wall_s": 10.65622569998959
     },
     {
       "scenario": "duck_curve",
       "cycle": "BOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.1916963180208306,
       "mae_pct": 0.14961333969986276,
       "max_abs_error_pct": 0.785362566670289,
@@ -539,6 +579,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 674,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -546,13 +587,14 @@
       "delta_i_rms_pct": 9.044621187456942,
       "max_peaking": 1.7922721416666425,
       "xenon_ao_swing": 0.2523043419806496,
-      "wall_s": 15.820735400004196
+      "wall_s": 10.743355699989479
     },
     {
       "scenario": "duck_curve",
       "cycle": "BOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.19251149311451907,
       "mae_pct": 0.1515754797336266,
       "max_abs_error_pct": 0.7485438820679313,
@@ -566,6 +608,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 730,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -573,13 +616,14 @@
       "delta_i_rms_pct": 9.558846244153939,
       "max_peaking": 1.7984014897354632,
       "xenon_ao_swing": 0.26290088067845485,
-      "wall_s": 16.025720999998157
+      "wall_s": 10.802977099985583
     },
     {
       "scenario": "duck_curve",
       "cycle": "MOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.2223922463497968,
       "mae_pct": 0.17093377995647643,
       "max_abs_error_pct": 1.2580820882184263,
@@ -593,6 +637,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 699,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -600,13 +645,14 @@
       "delta_i_rms_pct": 9.979171919398764,
       "max_peaking": 1.8364889149891195,
       "xenon_ao_swing": 0.2737127456181805,
-      "wall_s": 15.91672199999448
+      "wall_s": 11.148922600026708
     },
     {
       "scenario": "duck_curve",
       "cycle": "MOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.21775532731485936,
       "mae_pct": 0.16769212116354476,
       "max_abs_error_pct": 1.0517692271061363,
@@ -620,6 +666,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 654,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -627,13 +674,14 @@
       "delta_i_rms_pct": 9.951578581786613,
       "max_peaking": 1.8338512279512376,
       "xenon_ao_swing": 0.2816452790063184,
-      "wall_s": 5.7284282999899006
+      "wall_s": 11.139019299997017
     },
     {
       "scenario": "duck_curve",
       "cycle": "MOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.22142457323389478,
       "mae_pct": 0.17437612451325693,
       "max_abs_error_pct": 0.8681715697069436,
@@ -647,6 +695,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 708,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -654,13 +703,14 @@
       "delta_i_rms_pct": 9.880714214803207,
       "max_peaking": 1.800543650768461,
       "xenon_ao_swing": 0.2641218423221428,
-      "wall_s": 5.072269500000402
+      "wall_s": 10.929880899988348
     },
     {
       "scenario": "duck_curve",
       "cycle": "EOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.2521939309501253,
       "mae_pct": 0.19188468580686252,
       "max_abs_error_pct": 1.270410203015515,
@@ -674,6 +724,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 725,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -681,13 +732,14 @@
       "delta_i_rms_pct": 11.67428208064456,
       "max_peaking": 1.8539737519657977,
       "xenon_ao_swing": 0.29723087326352315,
-      "wall_s": 5.456424000003608
+      "wall_s": 11.50883010000689
     },
     {
       "scenario": "duck_curve",
       "cycle": "EOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.26043181906495905,
       "mae_pct": 0.20008523157925237,
       "max_abs_error_pct": 1.1272247483723907,
@@ -701,6 +753,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 680,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -708,13 +761,14 @@
       "delta_i_rms_pct": 11.841810347561431,
       "max_peaking": 1.8628658277582468,
       "xenon_ao_swing": 0.3224000674100967,
-      "wall_s": 5.280455599990091
+      "wall_s": 11.859993400023086
     },
     {
       "scenario": "duck_curve",
       "cycle": "EOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.2620963137658223,
       "mae_pct": 0.2056992515355855,
       "max_abs_error_pct": 1.1031994808320733,
@@ -728,6 +782,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 697,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -735,13 +790,14 @@
       "delta_i_rms_pct": 9.410943958183191,
       "max_peaking": 1.7630548698674458,
       "xenon_ao_swing": 0.24170616225754687,
-      "wall_s": 5.197782899995218
+      "wall_s": 11.632192799996119
     },
     {
       "scenario": "frequency_response",
       "cycle": "BOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.23982648745249974,
       "mae_pct": 0.1957711884046614,
       "max_abs_error_pct": 0.9736994866822668,
@@ -755,6 +811,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 111,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -762,13 +819,14 @@
       "delta_i_rms_pct": 2.797173471372617,
       "max_peaking": 1.6012988597336615,
       "xenon_ao_swing": 0.053227630086968146,
-      "wall_s": 4.6517343999876175
+      "wall_s": 10.310586000006879
     },
     {
       "scenario": "frequency_response",
       "cycle": "BOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.22297379247241048,
       "mae_pct": 0.17721575891389363,
       "max_abs_error_pct": 0.9050074735270308,
@@ -782,6 +840,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 102,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -789,13 +848,14 @@
       "delta_i_rms_pct": 2.5880644642912642,
       "max_peaking": 1.6023306807954383,
       "xenon_ao_swing": 0.03488696232824915,
-      "wall_s": 4.748726399993757
+      "wall_s": 10.221132700011367
     },
     {
       "scenario": "frequency_response",
       "cycle": "BOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.2432207482693422,
       "mae_pct": 0.19564692036281747,
       "max_abs_error_pct": 0.9808588084211367,
@@ -809,6 +869,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 3,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -816,13 +877,14 @@
       "delta_i_rms_pct": 2.122589787678542,
       "max_peaking": 1.609936860961419,
       "xenon_ao_swing": 0.03394179313661766,
-      "wall_s": 4.544864600000437
+      "wall_s": 10.378888700011885
     },
     {
       "scenario": "frequency_response",
       "cycle": "MOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.2831837441715528,
       "mae_pct": 0.22500082923667705,
       "max_abs_error_pct": 1.074288399864054,
@@ -836,6 +898,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 48,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -843,13 +906,14 @@
       "delta_i_rms_pct": 2.3658385908864092,
       "max_peaking": 1.5899239080309566,
       "xenon_ao_swing": 0.03668989010022777,
-      "wall_s": 5.086549000014202
+      "wall_s": 10.736608599981992
     },
     {
       "scenario": "frequency_response",
       "cycle": "MOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.26000653910403276,
       "mae_pct": 0.19920724689185904,
       "max_abs_error_pct": 1.0587124809730342,
@@ -863,6 +927,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 20,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -870,13 +935,14 @@
       "delta_i_rms_pct": 2.2728382359535932,
       "max_peaking": 1.5916881475455877,
       "xenon_ao_swing": 0.03173075294664739,
-      "wall_s": 4.769602500004112
+      "wall_s": 10.948290600004839
     },
     {
       "scenario": "frequency_response",
       "cycle": "MOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.2943626780140871,
       "mae_pct": 0.22865768370498932,
       "max_abs_error_pct": 1.1460740936863667,
@@ -890,6 +956,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 5,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -897,13 +964,14 @@
       "delta_i_rms_pct": 2.076648681060359,
       "max_peaking": 1.5959183535236812,
       "xenon_ao_swing": 0.025309446703209722,
-      "wall_s": 5.013514399994165
+      "wall_s": 10.88078599999426
     },
     {
       "scenario": "frequency_response",
       "cycle": "EOC",
       "seed": 0,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.348556115401366,
       "mae_pct": 0.2733932681962616,
       "max_abs_error_pct": 1.1690479155853861,
@@ -917,6 +985,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 31,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -924,13 +993,14 @@
       "delta_i_rms_pct": 2.332890810552193,
       "max_peaking": 1.574801565101923,
       "xenon_ao_swing": 0.02809221207170725,
-      "wall_s": 5.167581300003803
+      "wall_s": 11.658082100009779
     },
     {
       "scenario": "frequency_response",
       "cycle": "EOC",
       "seed": 1,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.3181864899518414,
       "mae_pct": 0.23789415023570004,
       "max_abs_error_pct": 1.2206523996601937,
@@ -944,6 +1014,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 23,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -951,13 +1022,14 @@
       "delta_i_rms_pct": 2.189882377035426,
       "max_peaking": 1.579162268112609,
       "xenon_ao_swing": 0.034148311707954675,
-      "wall_s": 5.368108900001971
+      "wall_s": 11.346702700015157
     },
     {
       "scenario": "frequency_response",
       "cycle": "EOC",
       "seed": 2,
       "core": "axial",
+      "secondary": false,
       "rmse_pct": 0.3677319532158741,
       "mae_pct": 0.2779254132348144,
       "max_abs_error_pct": 1.3793325551613833,
@@ -971,6 +1043,7 @@
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
       "viol_axial_offset": 32,
+      "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
@@ -978,7 +1051,7 @@
       "delta_i_rms_pct": 2.2968192409064314,
       "max_peaking": 1.5798144125737594,
       "xenon_ao_swing": 0.029662490815634057,
-      "wall_s": 5.0555786000040825
+      "wall_s": 11.489064400026109
     }
   ]
 }

@@ -73,15 +73,22 @@ def frequency_response(rng: np.random.Generator, minutes: int) -> np.ndarray:
     return rate_limit(base + signal, 0.01)
 
 
+FULL_POWER_SHARE = 0.4
+
+
+def _random_level(rng: np.random.Generator) -> float:
+    return 1.0 if rng.random() < FULL_POWER_SHARE else rng.uniform(0.5, 1.0)
+
+
 @scenario("random", "Randomized holds and ramps between 50% and 100%, for training")
 def random_profile(rng: np.random.Generator, minutes: int) -> np.ndarray:
-    level = rng.uniform(0.5, 1.0)
+    level = _random_level(rng)
     pts = [(0.0, level)]
     t = 0.0
     while t < minutes:
         t += rng.uniform(30.0, 240.0)
         pts.append((t, level))
-        new_level = rng.uniform(0.5, 1.0)
+        new_level = _random_level(rng)
         rate = rng.uniform(0.005, 0.05)
         t += abs(new_level - level) / rate
         level = new_level

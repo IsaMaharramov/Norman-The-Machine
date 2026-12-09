@@ -25,18 +25,76 @@
 - Supervisory model predictive controller (`--controller mpc`): plans boron over a
   4-hour horizon by Gauss-Newton on closed-loop simulations, with the PID or T_avg
   controller moving the rods. Controllers can implement `bind(env)` to read the plant.
-- `docs/CONTROLLERS.md` describing every reference controller.
+- `docs/CONTROLLERS.md` describing every reference controller, with the training
+  protocol and the full hyperparameter table of the learned ones.
+- Constrained reinforcement-learning baselines: Lagrangian SAC (`sac-lag`) with a cost
+  critic, and PPO with an optional Lagrangian (`ppo`, `ppo-lag`) with separate reward
+  and cost value networks. The multiplier follows an Adam-normalized dual ascent on a
+  daily budget of violation minutes, and a trip counts against the budget for every
+  remaining minute of the day.
+- `norman train --algo {sac,sac-lag,ppo,ppo-lag}` with `--cost-limit`, `--hidden`,
+  `--threads` and `--eval-hours`. Checkpoints record their algorithm, and
+  `norman evaluate --controller <algo> --checkpoint <file>` loads any of them.
+- `norman train --resume <dir>` continues an interrupted run. At every validation the
+  run writes `resume.pt`: networks, optimizer states, the replay buffer or partial
+  rollout, the multiplier, and the random number generator states. A resumed run
+  gives the same log and weights as one that was never interrupted, and
+  `--episodes` extends a finished run.
+- A test that pins the full-power trip margin: one minute of rod withdrawal at 12%,
+  17% or 25% of maximum speed (beginning, middle, end of cycle) separates holding from
+  tripping. `docs/BENCHMARK.md` explains why the margin grows over the cycle.
 - Axial-offset (ΔI band) operating limit, four axial observations, and axial metrics
   (ΔI deviation, peaking, xenon offset swing).
 - `--core axial` option for `norman evaluate`, `run` and `train`; axial episode plots
   with power and xenon heat maps.
 - Research paper in `paper/` describing the model, its verification and the baselines.
+- Released checkpoints for all four learned agents (`models/`, seed 0, with training
+  logs and settings) and their results with and without the shield. The SAC baseline
+  was retrained on the current plant; the old checkpoint predated the flux
+  recalibration. Per-seed results for the three training seeds are in
+  `results/seeds/`, and the README and paper compare selection at middle of cycle with
+  selection in all three cycle states on the same runs.
 
 ### Fixed
 - `norman evaluate` wrote no results file on Windows consoles when the table contained
   non-ASCII characters. Results are now written first and the table header is ASCII.
+- Validation during `norman train --plant` ran on the point task.
+- Training selected checkpoints on seed 0, which is also a benchmark seed. Validation
+  now uses seed 1000.
+- SAC drew a random action sample even when acting deterministically, so every
+  validation advanced the random number generator and changed the rest of the
+  training run. Deterministic actions no longer draw random numbers, and a test checks
+  for all four agents that validation does not change training. Evaluation results
+  were not affected.
+- The orphan table header above the point-task results in the README.
+- The README still described the example proportional controller with numbers from
+  before the flux recalibration. It now says what the example does today: with rods
+  only it falls into the xenon pit after the power reduction, and at ten times the gain
+  it is unstable and trips the reactor.
 
 ### Changed
+- The tracking penalty no longer saturates at 5% error. It stays quadratic inside the
+  band and grows logarithmically outside it, as 1 + 2 ln|x|, with a continuous
+  slope at the edge. The clipped penalty made a shutdown cost the same as any error
+  above 5%, and learned agents settled on shutting down. A trip is now scored as no
+  power for the rest of the day. The tracking and safety metrics of the classical
+  baselines are unchanged; their results files were regenerated because they also
+  store the episode return, and the point-task files now include the
+  `viol_steam_pressure` count like the other tasks.
+- In the `random` training scenario 40% of the holds are now at full power. Before,
+  hold levels were uniform between 50% and 100%, so agents almost never practiced
+  full power, where the trip margin is smallest, and tripped there in validation.
+- Training validates on the four benchmark scenarios in all three cycle states (12
+  days, seed 1000) instead of at middle of cycle only. Checkpoints selected at middle of
+  cycle tripped at the other cycle states, where the trip margin is different.
+  `--eval-cycles` chooses the cycle states, and `--eval-cycles MOC` gives the old
+  selection. The
+  selection score now uses violation steps per day, so on the old four days it is the
+  same as before.
+- Learned agents use two hidden layers of 128 units (was 256).
+- `norman train` defaults to the training protocol of the baselines: 250 episodes for
+  the SAC agents and 750 for PPO (was 300 for all).
+- `norman train --scenario` and `--cycle` accept only known names, like `norman evaluate`.
 - Core-average thermal flux raised from 3e13 to 5e13 n/cm²/s. Equilibrium xenon worth
   rises from 2160 to 2360 pcm, closer to real PWRs, and the axial oscillation period
   reaches the 25 h characteristic of large PWRs. All baseline results were regenerated.
