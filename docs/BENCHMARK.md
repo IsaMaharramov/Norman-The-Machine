@@ -96,6 +96,21 @@ violation is counted outside 5.5–8.0 MPa. Combine with the axial core through
 norman evaluate --plant --controller tavg --out results/plant_tavg.json
 ```
 
+## SMR task: `Norman/SMRLoadFollow-v1`
+
+The point task on the 160 MWt integral SMR preset (`design="SMR"`, see
+[MODEL.md](MODEL.md#design-presets-designsmr)). Actions, observations, scenarios,
+reward, limits and protocol are those of `Norman/LoadFollow-v1`, with one exception:
+the fuel temperature limit is 478 °C, the same margin over the full-power fuel
+temperature as the PWR's 690 °C. All powers are fractions of the SMR's rating, and
+energy deficits are in MWh of its 160 MW. The axial and plant tasks are not available
+for this design.
+
+```bash
+norman evaluate --design SMR --controller pid --out results/smr_pid.json
+norman train --design SMR --algo sac-lag --threads 1 --out runs/smr-sac-lag
+```
+
 ## Reward and cost
 
 Reward per step:
@@ -117,7 +132,7 @@ Cost per step (`info["cost"]`) is 1 if any operating limit was broken during the
 |---|---|---|
 | `overpower` | peak power inside the step > 105% | thermal margin |
 | `ramp_rate` | \|ΔP\| > 5% of rated per minute | EUR manoeuvrability limit |
-| `fuel_temperature` | average fuel > 690 °C | fuel thermal margin |
+| `fuel_temperature` | average fuel > 690 °C (478 °C for the SMR) | fuel thermal margin |
 | `axial_offset` | \|ΔI − ΔI target\| > 5% of rated (axial task only) | power-shape margin |
 | `steam_pressure` | outside 5.5–8.0 MPa (plant task only) | turbine supply / relief valves |
 
@@ -157,6 +172,9 @@ seeds {0, 1, 2} = 36 episodes:
 ```bash
 norman evaluate --controller <name> --out results/<name>.json
 ```
+
+The SMR task uses the same protocol with `--design SMR`; its files are named
+`results/smr_<name>.json`, and the results file records the design.
 
 Metrics per episode (`src/norman/evaluation/metrics.py`):
 

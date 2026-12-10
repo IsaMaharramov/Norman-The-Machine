@@ -14,6 +14,9 @@ class SafetyLimits:
     steam_pressure_high: float = 8.0
 
 
+DESIGN_LIMITS = {"PWR": SafetyLimits(), "SMR": SafetyLimits(fuel_temperature=478.0)}
+
+
 def check(limits: SafetyLimits, *, peak_power: float, power: float, previous_power: float,
           minutes: float, fuel_temperature: float, delta_i_error: float | None = None,
           steam_pressure: float | None = None) -> dict:

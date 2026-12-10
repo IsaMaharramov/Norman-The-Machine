@@ -5,8 +5,9 @@ import pytest
 
 from norman.physics import model
 from norman.physics.backend import CppReactor, cpp_available, make_reactor
-from norman.physics.params import ReactorParams
+from norman.physics.params import DESIGN_PRESETS, ReactorParams, design_params
 from norman.physics.reference import PythonReactor
+from norman.physics.water import saturation_pressure
 
 BACKENDS = ["python"] + (["cpp"] if cpp_available() else [])
 needs_cpp = pytest.mark.skipif(not cpp_available(), reason="C++ core not built")
@@ -18,8 +19,9 @@ def no_feedback(**extra) -> ReactorParams:
 
 @pytest.mark.parametrize("backend", BACKENDS)
 @pytest.mark.parametrize("power", [1.0, 0.5])
-def test_equilibrium_is_steady(backend, power):
-    r = make_reactor(ReactorParams(), backend)
+@pytest.mark.parametrize("design", sorted(DESIGN_PRESETS))
+def test_equilibrium_is_steady(backend, power, design):
+    r = make_reactor(design_params(design), backend)
     r.reset(power, 0.25, 650.0)
     y0 = r.state
     r.advance(3600.0, 0.0, 0.0)
@@ -119,8 +121,9 @@ def analytic_xenon_after_shutdown(p: ReactorParams, t: np.ndarray) -> np.ndarray
 
 
 @pytest.mark.parametrize("backend", BACKENDS)
-def test_xenon_peak_after_shutdown(backend):
-    p = ReactorParams()
+@pytest.mark.parametrize("design", sorted(DESIGN_PRESETS))
+def test_xenon_peak_after_shutdown(backend, design):
+    p = design_params(design)
     r = make_reactor(p, backend)
     r.reset(1.0, 0.25, 650.0)
     r.set_state(r.state, r.rod, r.boron, r.bias - 0.08)
@@ -157,6 +160,26 @@ def test_power_defect_matches_feedback_coefficients():
     y100, y50 = model.equilibrium_state(p, 1.0), model.equilibrium_state(p, 0.5)
     defect = p.alpha_fuel * (y50[model.TF] - y100[model.TF]) + p.alpha_moderator * (y50[model.TC] - y100[model.TC])
     assert 300e-5 < defect < 1500e-5
+
+
+def test_smr_preset_reproduces_the_published_heat_balance():
+    p, pwr = design_params("SMR"), design_params("PWR")
+    assert p.rated_power == 160.0e6
+    assert p.t_inlet + 273.15 == pytest.approx(531.0, abs=0.5)
+    assert 2.0 * p.t_coolant_nominal - p.t_inlet + 273.15 == pytest.approx(583.0, abs=0.5)
+    assert 5000.0 < p.coolant_flow_capacity / 587.0 < 5500.0
+    assert saturation_pressure(p.t_saturation_full) == pytest.approx(3.45, abs=0.01)
+    tau = p.fuel_heat_capacity / p.fuel_to_coolant_conductance
+    assert tau == pytest.approx(pwr.fuel_heat_capacity / pwr.fuel_to_coolant_conductance, rel=0.01)
+
+
+def test_lower_flux_gives_a_smaller_xenon_peak():
+    t = np.linspace(0.0, 24 * 3600.0, 2001)
+    pwr, smr = design_params("PWR"), design_params("SMR")
+    assert smr.xenon_worth_full_power < pwr.xenon_worth_full_power
+    extra = {name: (analytic_xenon_after_shutdown(p, t).max() - 1.0) * p.xenon_worth_full_power
+             for name, p in (("PWR", pwr), ("SMR", smr))}
+    assert extra["SMR"] < 0.5 * extra["PWR"]
 
 
 def test_equilibrium_xenon_worth_is_textbook_magnitude():

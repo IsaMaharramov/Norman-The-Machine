@@ -6,6 +6,7 @@ from norman.control.shield import SafetyShield
 from norman.envs.load_follow import LoadFollowEnv
 from norman.envs.scenarios import SCENARIOS
 from norman.evaluation import make_controller, run_episode
+from norman.physics.params import DESIGN_PRESETS
 from norman.viz import plot_episode
 
 
@@ -19,6 +20,8 @@ def configure(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--hours", type=float, default=24.0)
     ap.add_argument("--core", default="point", choices=["point", "axial"])
     ap.add_argument("--plant", action="store_true", help="model the steam generators and turbine")
+    ap.add_argument("--design", default="PWR", choices=sorted(DESIGN_PRESETS),
+                    help="plant design preset; SMR runs on the point core only")
     ap.add_argument("--shield", action="store_true")
     ap.add_argument("--rods-only", action="store_true")
     ap.add_argument("--plot", help="save the figure to this path")
@@ -26,8 +29,11 @@ def configure(ap: argparse.ArgumentParser) -> None:
 
 
 def main(args: argparse.Namespace) -> None:
+    if args.design != "PWR" and (args.core != "point" or args.plant):
+        raise SystemExit(f"the {args.design} design is available for the point core without --plant")
     env = LoadFollowEnv(scenario=args.scenario, cycle=args.cycle, hours=args.hours,
-                        boron_control=not args.rods_only, core=args.core, secondary=args.plant)
+                        boron_control=not args.rods_only, core=args.core, secondary=args.plant,
+                        design=args.design)
     if args.shield:
         env = SafetyShield(env)
     controller = make_controller(args.controller, args.checkpoint, not args.rods_only)
@@ -37,7 +43,7 @@ def main(args: argparse.Namespace) -> None:
         print(f"{k:>22}: {v:.3f}" if isinstance(v, float) else f"{k:>22}: {v}")
     if args.plot or args.show:
         shield = " + shield" if args.shield else ""
-        title = f"{args.controller}{shield} | {args.scenario} | {args.cycle} | {args.core} core"
+        title = f"{args.controller}{shield} | {args.design} | {args.scenario} | {args.cycle} | {args.core} core"
         plot_episode(history, title, args.plot, args.show)
         if args.plot:
             print(f"figure written to {args.plot}")

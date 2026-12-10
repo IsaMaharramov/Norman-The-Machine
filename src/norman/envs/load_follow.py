@@ -12,7 +12,14 @@ from norman.envs.scenarios import make_profile
 from norman.physics import model
 from norman.physics.axial import AxialParams
 from norman.physics.backend import make_reactor
-from norman.physics.params import CYCLE_INITIAL_BORON, ReactorParams, cycle_params, sample_cycle
+from norman.physics.params import (
+    CYCLE_INITIAL_BORON,
+    DESIGN_PRESETS,
+    ReactorParams,
+    cycle_params,
+    design_params,
+    sample_cycle,
+)
 from norman.physics.plant import AxialPlant
 from norman.physics.water import saturation_pressure
 
@@ -58,8 +65,14 @@ class LoadFollowEnv(gym.Env):
         coupling_interval: float = 5.0,
         secondary: bool = False,
         tavg_weight: float = 0.2,
+        design: str = "PWR",
     ):
         super().__init__()
+        self.design = design.upper()
+        if self.design not in DESIGN_PRESETS:
+            raise ValueError(f"unknown design '{design}', expected one of {sorted(DESIGN_PRESETS)}")
+        if self.design != "PWR" and (core != "point" or secondary):
+            raise ValueError(f"the {self.design} design is available for the point core without the plant model")
         self.scenario = scenario
         self.cycle = cycle
         self.control_interval = float(control_interval)
@@ -70,7 +83,7 @@ class LoadFollowEnv(gym.Env):
         self.observation_noise = observation_noise
         self.backend = backend
         self.base_params = params
-        self.limits = limits or SafetyLimits()
+        self.limits = limits or safety.DESIGN_LIMITS[self.design]
         self.initial_rod = initial_rod
         self.initial_boron = initial_boron
         self.error_scale = error_scale
@@ -99,13 +112,14 @@ class LoadFollowEnv(gym.Env):
     def _build_reactor(self):
         rng = self.np_random
         boron = self.initial_boron
+        design = design_params(self.design)
         if self.randomize or self.cycle.lower() == "random":
-            drawn = sample_cycle(rng)
+            drawn = sample_cycle(rng, base=design)
             params, self.cycle_name = drawn.params, drawn.name
             boron = drawn.initial_boron if boron is None else boron
         else:
             self.cycle_name = self.cycle.upper()
-            params = self.base_params or cycle_params(self.cycle_name)
+            params = self.base_params or cycle_params(self.cycle_name, design)
             if boron is None:
                 boron = CYCLE_INITIAL_BORON.get(self.cycle_name, 650.0)
         if self.secondary:

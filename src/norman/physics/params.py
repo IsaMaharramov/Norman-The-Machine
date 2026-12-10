@@ -168,6 +168,22 @@ CYCLE_PRESETS = {
 
 CYCLE_INITIAL_BORON = {"BOC": 1200.0, "MOC": 650.0, "EOC": 40.0}
 
+DESIGN_PRESETS = {
+    "PWR": {},
+    "SMR": dict(
+        rated_power=160.0e6, t_inlet=258.0, t_coolant_nominal=284.0, t_fuel_nominal=458.0,
+        fuel_heat_capacity=4.47e6, coolant_heat_capacity=1.26e7, nominal_flux=2.55e13,
+        t_saturation_full=241.7,
+    ),
+}
+
+
+def design_params(name: str = "PWR") -> ReactorParams:
+    key = name.upper()
+    if key not in DESIGN_PRESETS:
+        raise ValueError(f"unknown design '{name}', expected one of {sorted(DESIGN_PRESETS)}")
+    return ReactorParams().replace(**DESIGN_PRESETS[key])
+
 
 @dataclass
 class CycleState:
@@ -185,9 +201,9 @@ def cycle_params(name: str = "MOC", base: ReactorParams | None = None) -> Reacto
     return (base or ReactorParams()).replace(**CYCLE_PRESETS[key])
 
 
-def sample_cycle(rng: np.random.Generator, spread: float = 0.1) -> CycleState:
+def sample_cycle(rng: np.random.Generator, spread: float = 0.1, base: ReactorParams | None = None) -> CycleState:
     name = str(rng.choice(sorted(CYCLE_PRESETS)))
-    p = cycle_params(name)
+    p = cycle_params(name, base)
     jitter = lambda v: float(v * (1.0 + rng.uniform(-spread, spread)))
     p = p.replace(
         alpha_fuel=jitter(p.alpha_fuel),

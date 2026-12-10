@@ -11,6 +11,7 @@ from norman.agents import ALGORITHMS
 from norman.envs.load_follow import LoadFollowEnv
 from norman.envs.scenarios import SCENARIOS
 from norman.evaluation import CYCLES
+from norman.physics.params import DESIGN_PRESETS
 
 
 def configure(ap: argparse.ArgumentParser) -> None:
@@ -21,6 +22,8 @@ def configure(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--hours", type=float, default=24.0)
     ap.add_argument("--core", default="point", choices=["point", "axial"])
     ap.add_argument("--plant", action="store_true", help="model the steam generators and turbine")
+    ap.add_argument("--design", default="PWR", choices=sorted(DESIGN_PRESETS),
+                    help="plant design preset; SMR runs on the point core only")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--eval-every", type=int, help="validate every N episodes (default 10, PPO 50)")
     ap.add_argument("--eval-hours", type=float, default=24.0)
@@ -64,6 +67,8 @@ def main(args: argparse.Namespace) -> None:
 
     if args.resume:
         args = resumed(args)
+    if args.design != "PWR" and (args.core != "point" or args.plant):
+        raise SystemExit(f"the {args.design} design is available for the point core without --plant")
     if args.episodes is None:
         args.episodes = 750 if args.algo.startswith("ppo") else 250
     if args.threads:
@@ -74,7 +79,7 @@ def main(args: argparse.Namespace) -> None:
     torch.manual_seed(args.seed)
 
     env = LoadFollowEnv(scenario=args.scenario, cycle=args.cycle, hours=args.hours, randomize=True,
-                        core=args.core, secondary=args.plant, observation_noise=0.002)
+                        core=args.core, secondary=args.plant, observation_noise=0.002, design=args.design)
     env.action_space.seed(args.seed)
     obs_dim = env.observation_space.shape[0]
     act_dim = env.action_space.shape[0]

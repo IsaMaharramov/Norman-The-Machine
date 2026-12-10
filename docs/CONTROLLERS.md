@@ -15,7 +15,11 @@ calls before each episode. Select one with `norman evaluate --controller <name>`
 | `ppo-lag` | `PPOAgent` (Lagrangian) | observation only | any |
 | `hold` | `HoldController` | nothing | reference |
 
-`--shield` wraps any of them in the one-step safety shield.
+`--shield` wraps any of them in the one-step safety shield. The point-task controllers
+run unchanged on the small modular reactor (`--design SMR`): the PID and the shield act
+on the observation, and the MPC simulates whichever plant it is bound to. The released
+learned agents were trained on the PWR only; `norman train --design SMR` trains and
+validates on the small modular reactor.
 
 ## PID (`pid`)
 

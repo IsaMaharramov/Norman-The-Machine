@@ -8,6 +8,7 @@ from pathlib import Path
 from norman import __version__
 from norman.envs.scenarios import BENCHMARK_SCENARIOS, SCENARIOS
 from norman.evaluation import CYCLES, evaluate, markdown_table
+from norman.physics.params import DESIGN_PRESETS
 
 
 def configure(ap: argparse.ArgumentParser) -> None:
@@ -23,21 +24,26 @@ def configure(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--hours", type=float, default=24.0)
     ap.add_argument("--core", default="point", choices=["point", "axial"])
     ap.add_argument("--plant", action="store_true", help="model the steam generators and turbine")
+    ap.add_argument("--design", default="PWR", choices=sorted(DESIGN_PRESETS),
+                    help="plant design preset; SMR runs on the point core only")
     ap.add_argument("--out", help="write per-episode results to this JSON file")
 
 
 def main(args: argparse.Namespace) -> None:
+    if args.design != "PWR" and (args.core != "point" or args.plant):
+        raise SystemExit(f"the {args.design} design is available for the point core without --plant")
     label = args.controller + ("+shield" if args.shield else "") + (" (axial)" if args.core == "axial" else "")
     label += " (plant)" if args.plant else ""
+    label += f" ({args.design})" if args.design != "PWR" else ""
     rows = evaluate(args.controller, args.scenarios, args.cycles, args.seeds, args.shield,
                     args.checkpoint, args.backend, args.hours, not args.rods_only, core=args.core,
-                    secondary=args.plant)
+                    secondary=args.plant, design=args.design)
     if args.out:
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         meta = {"controller": label, "checkpoint": args.checkpoint, "norman_version": __version__,
                 "python": platform.python_version(), "boron_control": not args.rods_only,
-                "core": args.core, "secondary": args.plant}
+                "core": args.core, "secondary": args.plant, "design": args.design}
         out.write_text(json.dumps({"meta": meta, "episodes": rows}, indent=2))
     print()
     print(markdown_table(label, rows))

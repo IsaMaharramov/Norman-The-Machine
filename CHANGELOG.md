@@ -54,6 +54,15 @@
   recalibration. Per-seed results for the three training seeds are in
   `results/seeds/`, and the README and paper compare selection at middle of cycle with
   selection in all three cycle states on the same runs.
+- Small modular reactor preset (`design="SMR"`, `Norman/SMRLoadFollow-v1`,
+  `--design SMR` for `norman evaluate`, `norman run` and `norman train`): a 160 MWt
+  integral PWR with the cold and hot leg temperatures and the flow published for the
+  NuScale module. Heat capacities, fuel temperature and flux are scaled from the PWR
+  preset by fuel rod length and linear heat rate; kinetics and feedback coefficients
+  are the PWR's. The fuel temperature limit keeps the PWR's relative margin (478 °C).
+  The preset runs on the point task; the axial and plant tasks reject it. Results for
+  PID, MPC, PID + shield and Hold are in `results/smr_*.json`, and `docs/MODEL.md`
+  lists every value with its source.
 
 ### Fixed
 - `norman evaluate` wrote no results file on Windows consoles when the table contained

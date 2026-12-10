@@ -2,10 +2,11 @@
 
 Norman simulates a generic 3 GWth four-loop pressurized water reactor (PWR) with a
 reduced-order model: point kinetics for the fast dynamics and, optionally, a 1-D axial
-core for the power shape and xenon redistribution. It is built to be transparent
-and verifiable: every
-equation is listed here, every parameter has a source or a stated rationale, and the
-test suite checks the numerics against analytic solutions.
+core for the power shape and xenon redistribution. A second design preset describes a
+160 MWt integral small modular reactor (SMR), see
+[Design presets](#design-presets-designsmr). The model is built to be transparent and
+verifiable: every equation is listed here, every parameter has a source or a stated
+rationale, and the test suite checks the numerics against analytic solutions.
 
 > Scope. This is a control-research model, not a licensing or safety-analysis
 > code. It has been *verified* (the equations are solved correctly) but not
@@ -112,6 +113,55 @@ to dilute.
 All values are representative open-literature numbers, not data for any specific plant.
 `norman.physics.params.sample_cycle` draws a cycle state and perturbs the feedback
 coefficients, rod worth and generation time by ±10%, to test controller robustness.
+
+## Design presets (`design="SMR"`)
+
+`design="PWR"`, the default, is the plant described above. `design="SMR"` replaces the
+plant-level parameters with those of a 160 MWt integral PWR cooled by natural
+circulation: the NuScale power module of the US design certification. Its published
+heat balance (Guo et al., 2022, Table 1, from the design certification application)
+fixes power, temperatures and flow. The other values are scaled from the PWR preset,
+so the two presets differ only where the designs differ. The PWR preset corresponds
+to 193 assemblies of 264 rods with 3.66 m of fuel (186,500 m of rod, 102 t of UO₂,
+15.7 kW/m at 3000 MW). The SMR has 37 such assemblies with 2.0 m of fuel (19,540 m of
+rod, 10.7 t of UO₂, 8.0 kW/m at 160 MW).
+
+| Parameter | PWR | SMR | Source / rationale (SMR) |
+|---|---|---|---|
+| Rated thermal power $P_0$ | 3000 MW | 160 MW | Design certification rating |
+| $T_{in}$ | 292 °C | 258 °C | Published cold leg, 531 K |
+| $T_{c,0}$ | 308 °C | 284 °C | Mean of the cold leg and the published hot leg, 583 K |
+| Coolant flow capacity $\dot m c_p$ | 9.4e7 W/K | 3.08e6 W/K | Follows from $P_0$ and the 52 K rise; equals the published 587 kg/s at $c_p$ = 5.24 kJ/kg/K |
+| $T_{f,0}$ | 650 °C | 458 °C | Fuel-to-coolant rise scaled by the linear heat rate (×0.509) |
+| $C_f$ | 4.27e7 J/K | 4.47e6 J/K | Scaled by rod length (×0.105); keeps the 5 s fuel time constant of the same rod |
+| $C_c$ | 1.2e8 J/K | 1.26e7 J/K | Scaled by rod length; core transit about three times slower than in the PWR |
+| Nominal thermal flux $\varphi_0$ | 5e13 n/cm²/s | 2.55e13 n/cm²/s | Scaled by the linear heat rate: same fuel, so the flux follows power per unit of fuel |
+| Full-load steam saturation | 285 °C | 241.7 °C | Saturation at the published 3.45 MPa steam pressure |
+| Fuel temperature limit | 690 °C | 478 °C | Same margin relative to the full-power fuel-to-coolant rise (112%) |
+
+Kinetics, feedback coefficients, cycle states, the rod bank and the boron system keep
+their PWR values. The module burns the same 17 × 17 UO₂ fuel, and no public source
+gives its coefficients for each cycle state.
+
+Two differences matter for load following. Both are checked by the tests.
+
+- Smaller xenon transients. At half the PWR flux, the equilibrium xenon worth is
+  2080 pcm instead of 2360 pcm, and the extra xenon after a shutdown from full power
+  peaks at 1570 pcm after 8.2 h, against 3920 pcm after 9.5 h in the PWR.
+- Less margin to a trip, most of all at beginning of cycle. At the lower linear heat
+  rate the fuel heats less per unit of power, so the Doppler power defect is about half
+  of the PWR's (−440 against −790 pcm from zero to full power at BOC). The larger
+  coolant temperature rise only partly makes up for it, least at BOC, where the
+  moderator coefficient is smallest: the total power defect is −750 against −980 pcm
+  at BOC, −1150 against −1300 at MOC, and about −1750 in both at EOC. From full power,
+  one minute of rod withdrawal trips the SMR at 9.2, 14.2 and 24.0% of maximum speed
+  (BOC, MOC, EOC), against 12.3, 16.6 and 24.7% for the PWR.
+
+The preset is limited to the point task. The coolant flow is fixed at its full-power
+value, while in the real module natural-circulation flow falls with power, roughly as
+its cube root; at part load the core temperature rise is therefore smaller here than in
+the plant. The helical-coil once-through steam generators and their superheated steam
+are not modeled, so the plant task and the axial task use the PWR only.
 
 ## Axial core (`core="axial"`)
 
@@ -376,6 +426,8 @@ with the C++ core, so the agreement between the two is a real check.
 - Boron acts instantly in the core. Mixing and transport delays are ignored.
 - Representative parameters. Coefficients describe a generic PWR, not a specific
   core design or burnup state.
+- SMR preset. Fixed coolant flow instead of natural circulation, PWR feedback
+  coefficients, and no once-through steam generator, so it runs on the point task only.
 
 ## References
 
@@ -386,3 +438,5 @@ with the C++ core, so the agreement between the two is a real check.
 - R. Alexander, "Diagonally implicit Runge–Kutta methods for stiff ODEs", *SIAM J. Numer. Anal.* 14(6), 1977.
 - OECD/NEA, *Technical and Economic Aspects of Load Following with Nuclear Power Plants*, 2011.
 - European Utility Requirements for LWR Nuclear Power Plants (EUR), manoeuvrability requirements.
+- Z. Guo, S. Xiao, K. Y. Chung, "Steady-state thermal hydraulic modelling and turbine trip transient simulation of the NuScale integral pressurised water reactor using the ASTEC code", *Front. Energy Res.* 10:1036142, 2022, doi:10.3389/fenrg.2022.1036142.
+- NuScale Power, LLC, *NuScale Standard Plant Design Certification Application*, Chapter 4: Reactor, U.S. NRC, 2020.

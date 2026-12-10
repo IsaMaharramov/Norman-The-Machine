@@ -60,12 +60,14 @@ def test_runaway_withdrawal_trips_and_ends_episode():
         env.step(np.zeros(2))
 
 
-@pytest.mark.parametrize(("cycle", "safe", "trips"), [("BOC", 0.11, 0.13), ("MOC", 0.155, 0.175),
-                                                    ("EOC", 0.235, 0.26)])
-def test_one_minute_withdrawal_margin_at_full_power(cycle, safe, trips):
+@pytest.mark.parametrize(("design", "cycle", "safe", "trips"), [
+    ("PWR", "BOC", 0.11, 0.13), ("PWR", "MOC", 0.155, 0.175), ("PWR", "EOC", 0.235, 0.26),
+    ("SMR", "BOC", 0.08, 0.10), ("SMR", "MOC", 0.13, 0.155), ("SMR", "EOC", 0.225, 0.25),
+])
+def test_one_minute_withdrawal_margin_at_full_power(design, cycle, safe, trips):
     outcomes = []
     for speed in (safe, trips):
-        env = LoadFollowEnv(scenario="eur_daily", cycle=cycle)
+        env = LoadFollowEnv(scenario="eur_daily", cycle=cycle, design=design)
         env.reset(seed=1000)
         _, _, _, _, info = env.step(np.array([speed, 0.0], dtype=np.float32))
         outcomes.append(info["trip"])
@@ -101,6 +103,23 @@ def test_python_backend_runs():
     for _ in range(env.steps):
         env.step(np.zeros(2))
     assert env.reactor.backend == "python"
+
+
+def test_smr_task_is_registered_and_uses_the_smr_plant():
+    env = gym.make("Norman/SMRLoadFollow-v1", hours=1.0)
+    check_env(env.unwrapped, skip_render_check=True)
+    for randomize in (False, True):
+        plant = LoadFollowEnv(design="smr", randomize=randomize, hours=0.25)
+        plant.reset(seed=0)
+        assert plant.reactor.params.rated_power == 160.0e6
+        assert plant.limits.fuel_temperature == 478.0
+
+
+@pytest.mark.parametrize("kwargs", [{"design": "BWR"}, {"design": "SMR", "core": "axial"},
+                                    {"design": "SMR", "secondary": True}])
+def test_unsupported_design_combinations_are_rejected(kwargs):
+    with pytest.raises(ValueError):
+        LoadFollowEnv(**kwargs)
 
 
 def test_random_training_scenario_often_holds_full_power():

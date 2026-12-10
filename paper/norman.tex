@@ -52,7 +52,10 @@ xenon oscillations with periods of 24.7--26.0\,h and an S-shaped
 integral rod worth that emerges from the flux shape rather than being prescribed. An
 optional secondary side, with steam generators, a pressure-limited turbine and steam
 properties from IAPWS-IF97, makes the reactor follow the turbine through moderator
-feedback, as a real PWR does.
+feedback, as a real PWR does. A second design preset describes a 160\,MWth integral
+small modular reactor from its published heat balance: at half the flux its xenon
+transients are about half as large, but weaker Doppler feedback narrows its margin to a
+trip.
 Every numerical component is verified against analytic results: the inhour equation
 (error below 0.10\%), the closed-form xenon transient after shutdown (below
 0.01\%), and the second-order convergence of the eigenvalue (observed
@@ -107,8 +110,9 @@ model, which reactor engineers will judge first, is rarely established.
 properties:
 \begin{itemize}
   \item A documented reduced-order PWR model (\cref{sec:model}) with an optional
-  quasi-static axial core (\cref{sec:axial}) and an optional secondary side
-  (\cref{sec:secondary}). Every parameter has a stated source.
+  quasi-static axial core (\cref{sec:axial}), an optional secondary side
+  (\cref{sec:secondary}) and a small modular reactor preset (\cref{sec:smr}). Every
+  parameter has a stated source.
   \item A verification suite (\cref{sec:verification}) that compares each numerical
   component against analytic results and against an independent implementation that
   shares no numerical method with the production solver.
@@ -223,6 +227,56 @@ $\pm 10\%$ to test robustness.
     \bottomrule
   \end{tabular}
 \end{table}
+
+\subsection{Small modular reactor preset}\label{sec:smr}
+
+A second preset describes a 160\,MWth integral PWR cooled by natural circulation, the
+NuScale power module of the US design certification~\cite{nuscale2020}. Its published
+heat balance fixes the power, the cold and hot leg temperatures (531 and 583\,K) and the
+coolant flow (587\,kg/s)~\cite{guo2022}. The other plant-level parameters are scaled
+from the large-PWR preset (\cref{tab:smr}). Both cores use $17\times17$ assemblies of
+264 rods: 193 assemblies with 3.66\,m of fuel in the large PWR, 37 with 2.0\,m in the
+module. The module therefore has 0.105 times the rod length and runs at 0.509 times the
+linear heat rate (8.0 against 15.7\,kW/m). Heat capacities scale with rod length, which
+keeps the 5\,s fuel time constant of the same rod; the fuel-to-coolant temperature rise
+and the thermal flux scale with the linear heat rate. Kinetics, feedback coefficients,
+cycle states, rod bank and boron system keep their PWR values, because the fuel is the
+same and no public source gives the module's coefficients for each cycle state. The
+fuel temperature limit keeps the PWR's relative margin (\cref{tab:limits}).
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Small modular reactor preset. All other parameters are those of
+  \cref{tab:params}.}
+  \label{tab:smr}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Parameter & PWR & SMR & Source / rationale \\
+    \midrule
+    $P_0$ & 3000\,MWth & 160\,MWth & Design rating~\cite{nuscale2020} \\
+    $T_{in}$, $T_{c,0}$ & 292, 308\,$^\circ$C & 258, 284\,$^\circ$C & Cold leg 531\,K, hot leg 583\,K~\cite{guo2022} \\
+    $\dot m c_p$ & $9.4\times10^{7}$\,W/K & $3.08\times10^{6}$\,W/K & 587\,kg/s~\cite{guo2022} \\
+    $T_{f,0}$ & 650\,$^\circ$C & 458\,$^\circ$C & Rise scaled by linear heat rate \\
+    $C_f$ & $4.27\times10^{7}$\,J/K & $4.47\times10^{6}$\,J/K & Scaled by rod length \\
+    $C_c$ & $1.2\times10^{8}$\,J/K & $1.26\times10^{7}$\,J/K & Scaled by rod length \\
+    $\varphi_0$ & $5\times10^{13}$\,cm$^{-2}$s$^{-1}$ & $2.55\times10^{13}$\,cm$^{-2}$s$^{-1}$ & Scaled by linear heat rate \\
+    Fuel limit & 690\,$^\circ$C & 478\,$^\circ$C & Same relative margin \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Two differences matter for load following. At half the flux, equilibrium xenon is worth
+2080 instead of 2360\pcm, and after a shutdown from full power the extra xenon peaks at
+1570\pcm{} after 8.2\,h, against 3920\pcm{} after 9.5\,h (\cref{fig:smr}). At the lower
+linear heat rate the fuel heats less per unit of power, so the Doppler power defect from
+zero to full power is about half that of the large PWR ($-440$ against $-790$\pcm{} at
+BOC). The larger coolant temperature rise only partly compensates: one minute of rod
+withdrawal from full power trips the module at 9.2, 14.2 and 24.0\% of maximum speed
+(BOC, MOC, EOC), against 12.3, 16.6 and 24.7\% for the large PWR. The preset runs on
+the point task only. Its coolant flow is fixed at the full-power value, whereas
+natural-circulation flow falls roughly with the cube root of power, and its helical-coil
+once-through steam generators are not modeled.
 
 \section{Axial core}\label{sec:axial}
 
@@ -586,7 +640,7 @@ scenarios start at full power.
     \midrule
     Overpower & peak power in step $>105\%$ & thermal margin \\
     Ramp rate & $|\Delta P| > 5\%$ of rated per minute & manoeuvrability limit~\cite{eur} \\
-    Fuel temperature & average fuel $>690\,^\circ$C & fuel thermal margin \\
+    Fuel temperature & average fuel $>690\,^\circ$C (SMR: 478\,$^\circ$C) & fuel thermal margin \\
     Axial offset (axial task) & $|\Delta I - \Delta I_{target}| > 5\%$ & power-distribution margin \\
     Steam pressure (plant task) & outside 5.5--8.0\,MPa & turbine supply, relief valves \\
     Trip (terminal) & peak power $>109\%$ & reactor protection \\
@@ -923,6 +977,52 @@ better control.
   \label{fig:plant}
 \end{figure}
 
+\paragraph{Small modular reactor.} On the SMR preset (\cref{sec:smr}) the controllers
+run unchanged. On three scenarios the classical controller tracks the module as well as
+the large PWR (0.21--0.26\% RMSE against 0.22--0.29\%); the fast ramp differs
+(\cref{tab:results-smr}). During the four hours at half power the module builds up less
+xenon: at its peak the excess is worth 490\pcm{} against 920\pcm. The classical
+controller therefore dilutes a third to two fifths less boron at BOC and MOC, and at the
+5\%/min return to full power its rods leave the top of the core sooner, after 7, 13 and
+22 minutes against 10, 14 and 45. Its worst error falls from 12.9\% to 8.5\% at BOC but
+rises at MOC and EOC. At MOC it overshoots to 104\% as the rods come off the top and then
+drives power down to 80\% (\cref{fig:smr}), and over the 36 days it breaks the ramp-rate
+limit for 27 minutes against 15. The predictive controller gains instead: its RMSE over
+the 36 days falls from 0.39\% to 0.28\%, mostly on the fast ramp at EOC. There
+both designs have only 40\,ppm of boron left to dilute and nearly equal power defects,
+so the smaller xenon build-up decides, and the worst error falls from 16.3\% to 5.5\%.
+The controllers were designed for the large PWR and have not been retuned for the
+module.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Fast ramp on both designs: worst tracking error and boron diluted in each
+  cycle state (mean over three seeds), and the mean RMSE of the nine days.}
+  \label{tab:results-smr}
+  \small
+  \begin{tabular}{@{}llrrrrrrr@{}}
+    \toprule
+    & & \multicolumn{3}{c}{Max err.\ [\%]} & \multicolumn{3}{c}{Dilution [ppm]} & RMSE \\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+    Controller & Design & BOC & MOC & EOC & BOC & MOC & EOC & [\%] \\
+    \midrule
+    PID & PWR & 12.9 & 16.3 & 22.7 & 126 & 126 & 100 & 1.34 \\
+     & SMR & 8.5 & 20.1 & 24.2 & 73 & 86 & 108 & 1.27 \\
+    MPC & PWR & 2.8 & 3.8 & 16.3 & 371 & 322 & 54 & 0.84 \\
+     & SMR & 2.9 & 3.6 & 5.5 & 320 & 279 & 40 & 0.47 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{smr.pdf}
+  \caption{Small modular reactor against the large PWR. (a) Extra xenon worth after a
+  shutdown from full power (closed-form solution with each design's flux). (b) Classical
+  controller at the return to full power on the fast ramp, MOC, seed 0.}
+  \label{fig:smr}
+\end{figure}
+
 \paragraph{Learned controllers.} \Cref{tab:results-learned} reports the four learned
 agents on the point task. None approaches the classical controller. The best, PPO,
 tracks power to within 1.95\% RMS over the 36 benchmark days, against 0.52\% for the
@@ -1034,7 +1134,9 @@ been validated against plant data. Its main simplifications are:
   \item a lumped secondary side, with one steam-generator node for four loops, no level
   dynamics and no pressurizer;
   \item boron that acts instantly in the core;
-  \item representative rather than plant-specific parameters.
+  \item representative rather than plant-specific parameters; the small modular reactor
+  preset takes its heat balance from a published design but keeps the large PWR's
+  feedback coefficients and a fixed coolant flow.
 \end{itemize}
 The learned baselines are trained from scratch with standard hyperparameters
 (\cref{tab:rl}), for 250 to 750 episodes of at most one simulated day, with three seeds

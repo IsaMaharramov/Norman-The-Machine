@@ -16,11 +16,12 @@ RESUME_FILE = "resume.pt"
 
 
 def validate(agent, core: str = "point", secondary: bool = False, seed: int = VALIDATION_SEED,
-             hours: float = 24.0, cycles: tuple[str, ...] = CYCLES) -> dict:
+             hours: float = 24.0, cycles: tuple[str, ...] = CYCLES, design: str = "PWR") -> dict:
     rmse, cost, trips = [], [], 0
     for cycle in cycles:
         for scenario in BENCHMARK_SCENARIOS:
-            env = LoadFollowEnv(scenario=scenario, cycle=cycle, core=core, secondary=secondary, hours=hours)
+            env = LoadFollowEnv(scenario=scenario, cycle=cycle, core=core, secondary=secondary, hours=hours,
+                                design=design)
             _, m = run_episode(env, agent, seed)
             rmse.append(m["rmse_pct"])
             cost.append(m["cost_steps"])
@@ -78,7 +79,7 @@ class Trainer:
         checkpoint = (episode + 1) % self.eval_every == 0
         if checkpoint:
             row.update(validate(self.agent, self.core, self.secondary, hours=self.eval_hours,
-                                cycles=self.eval_cycles))
+                                cycles=self.eval_cycles, design=self.env.design))
             self.agent.save(str(self.out / "last.pt"), extra={"episode": episode})
             score = selection_score(row)
             if score < self.best:

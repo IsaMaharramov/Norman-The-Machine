@@ -249,6 +249,31 @@ def test_training_validates_on_the_chosen_cycle_states(tmp_path, monkeypatch):
 
 
 @needs_torch
+def test_training_on_the_smr_validates_on_the_smr(tmp_path, monkeypatch):
+    import json
+
+    from norman.__main__ import main
+    from norman.agents import training
+
+    seen = []
+    real = training.validate
+
+    def spy(*args, **kwargs):
+        seen.append(kwargs["design"])
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(training, "validate", spy)
+    out = tmp_path / "smr"
+    main(["train", "--algo", "ppo", "--design", "SMR", "--episodes", "2", "--hours", "0.25", "--eval-every", "1",
+          "--eval-hours", "0.1", "--rollout-steps", "12", "--hidden", "16", "--eval-cycles", "MOC",
+          "--out", str(out)])
+    assert seen == ["SMR", "SMR"]
+    assert json.loads((out / "config.json").read_text())["design"] == "SMR"
+    with pytest.raises(SystemExit):
+        main(["train", "--design", "SMR", "--core", "axial", "--out", str(tmp_path / "axial")])
+
+
+@needs_torch
 def test_resume_needs_a_saved_run(tmp_path):
     from norman.__main__ import main
 

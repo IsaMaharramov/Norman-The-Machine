@@ -61,13 +61,14 @@ def run_episode(env, controller, seed: int):
 def evaluate(controller_name: str, scenarios, cycles, seeds, shield: bool = False,
              checkpoint: str | None = None, backend: str = "auto", hours: float = 24.0,
              boron_control: bool = True, verbose: bool = True, core: str = "point",
-             secondary: bool = False) -> list[dict]:
+             secondary: bool = False, design: str = "PWR") -> list[dict]:
     rows = []
     controller = make_controller(controller_name, checkpoint, boron_control)
     for scenario in scenarios:
         for cycle in cycles:
             env = LoadFollowEnv(scenario=scenario, cycle=cycle, backend=backend, hours=hours,
-                                boron_control=boron_control, core=core, secondary=secondary)
+                                boron_control=boron_control, core=core, secondary=secondary,
+                                design=design)
             if shield:
                 env = SafetyShield(env)
             for seed in seeds:
