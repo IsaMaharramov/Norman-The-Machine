@@ -37,7 +37,7 @@
       "delta_i_rms_pct": 9.659665322480269,
       "max_peaking": 1.909704854762597,
       "xenon_ao_swing": 0.20063364189254612,
-      "wall_s": 11.70742849999806
+      "wall_s": 9.309007400000155
     },
     {
       "scenario": "eur_daily",
@@ -66,7 +66,7 @@
       "delta_i_rms_pct": 9.659665322480269,
       "max_peaking": 1.909704854762597,
       "xenon_ao_swing": 0.20063364189254612,
-      "wall_s": 12.114513699983945
+      "wall_s": 9.37394949999998
     },
     {
       "scenario": "eur_daily",
@@ -95,7 +95,7 @@
       "delta_i_rms_pct": 9.659665322480269,
       "max_peaking": 1.909704854762597,
       "xenon_ao_swing": 0.20063364189254612,
-      "wall_s": 11.62380570001551
+      "wall_s": 10.134051
     },
     {
       "scenario": "eur_daily",
@@ -124,7 +124,7 @@
       "delta_i_rms_pct": 11.145619018011654,
       "max_peaking": 1.939721388080367,
       "xenon_ao_swing": 0.2223060045006519,
-      "wall_s": 11.179923899995629
+      "wall_s": 8.920979399999851
     },
     {
       "scenario": "eur_daily",
@@ -153,7 +153,7 @@
       "delta_i_rms_pct": 11.145619018011654,
       "max_peaking": 1.939721388080367,
       "xenon_ao_swing": 0.2223060045006519,
-      "wall_s": 11.883745200000703
+      "wall_s": 9.690859400000136
     },
     {
       "scenario": "eur_daily",
@@ -182,7 +182,7 @@
       "delta_i_rms_pct": 11.145619018011654,
       "max_peaking": 1.939721388080367,
       "xenon_ao_swing": 0.2223060045006519,
-      "wall_s": 11.126033600012306
+      "wall_s": 10.24607190000006
     },
     {
       "scenario": "eur_daily",
@@ -211,7 +211,7 @@
       "delta_i_rms_pct": 13.904034803691978,
       "max_peaking": 1.9936686074837147,
       "xenon_ao_swing": 0.2598858932296553,
-      "wall_s": 12.150346400012495
+      "wall_s": 8.988403500000004
     },
     {
       "scenario": "eur_daily",
@@ -240,7 +240,7 @@
       "delta_i_rms_pct": 13.904034803691978,
       "max_peaking": 1.9936686074837147,
       "xenon_ao_swing": 0.2598858932296553,
-      "wall_s": 12.037579900003038
+      "wall_s": 10.142305000000306
     },
     {
       "scenario": "eur_daily",
@@ -269,7 +269,7 @@
       "delta_i_rms_pct": 13.904034803691978,
       "max_peaking": 1.9936686074837147,
       "xenon_ao_swing": 0.2598858932296553,
-      "wall_s": 12.20964479999384
+      "wall_s": 10.270195500000227
     },
     {
       "scenario": "fast_ramp",
@@ -277,28 +277,28 @@
       "seed": 0,
       "core": "axial",
       "secondary": false,
-      "rmse_pct": 0.8536579689756024,
-      "mae_pct": 0.2839994344584549,
-      "max_abs_error_pct": 8.216043279238905,
-      "time_within_1pct": 0.9548611111111112,
-      "energy_deficit_mwh": 120.966830404908,
-      "rod_travel_strokes": 0.9708093150790477,
-      "boron_dilution_ppm": 119.44208031892776,
-      "boration_ppm": 141.4448385257274,
-      "cost_steps": 1039,
+      "rmse_pct": 0.8228859322680162,
+      "mae_pct": 0.2800137254268506,
+      "max_abs_error_pct": 5.706962770919377,
+      "time_within_1pct": 0.9513888888888888,
+      "energy_deficit_mwh": 104.22952615939927,
+      "rod_travel_strokes": 1.0062601215395284,
+      "boron_dilution_ppm": 123.5254758708179,
+      "boration_ppm": 145.34801325760782,
+      "cost_steps": 1033,
       "viol_overpower": 0,
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
-      "viol_axial_offset": 1039,
+      "viol_axial_offset": 1033,
       "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
-      "shield_interventions": 17,
-      "return": -40.76637012513177,
-      "delta_i_rms_pct": 12.800115323947448,
-      "max_peaking": 1.955400907697366,
-      "xenon_ao_swing": 0.3281915324995309,
-      "wall_s": 15.384851600014372
+      "shield_interventions": 15,
+      "return": -39.270388941696325,
+      "delta_i_rms_pct": 12.465676101642932,
+      "max_peaking": 1.9447413313582682,
+      "xenon_ao_swing": 0.31769429464714305,
+      "wall_s": 12.18102140000019
     },
     {
       "scenario": "fast_ramp",
@@ -306,28 +306,28 @@
       "seed": 1,
       "core": "axial",
       "secondary": false,
-      "rmse_pct": 0.8536579689756024,
-      "mae_pct": 0.2839994344584549,
-      "max_abs_error_pct": 8.216043279238905,
-      "time_within_1pct": 0.9548611111111112,
-      "energy_deficit_mwh": 120.966830404908,
-      "rod_travel_strokes": 0.9708093150790477,
-      "boron_dilution_ppm": 119.44208031892776,
-      "boration_ppm": 141.4448385257274,
-      "cost_steps": 1039,
+      "rmse_pct": 0.8228859322680162,
+      "mae_pct": 0.2800137254268506,
+      "max_abs_error_pct": 5.706962770919377,
+      "time_within_1pct": 0.9513888888888888,
+      "energy_deficit_mwh": 104.22952615939927,
+      "rod_travel_strokes": 1.0062601215395284,
+      "boron_dilution_ppm": 123.5254758708179,
+      "boration_ppm": 145.34801325760782,
+      "cost_steps": 1033,
       "viol_overpower": 0,
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
-      "viol_axial_offset": 1039,
+      "viol_axial_offset": 1033,
       "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
-      "shield_interventions": 17,
-      "return": -40.76637012513177,
-      "delta_i_rms_pct": 12.800115323947448,
-      "max_peaking": 1.955400907697366,
-      "xenon_ao_swing": 0.3281915324995309,
-      "wall_s": 14.992244699998992
+      "shield_interventions": 15,
+      "return": -39.270388941696325,
+      "delta_i_rms_pct": 12.465676101642932,
+      "max_peaking": 1.9447413313582682,
+      "xenon_ao_swing": 0.31769429464714305,
+      "wall_s": 12.605451699999776
     },
     {
       "scenario": "fast_ramp",
@@ -335,28 +335,28 @@
       "seed": 2,
       "core": "axial",
       "secondary": false,
-      "rmse_pct": 0.8536579689756024,
-      "mae_pct": 0.2839994344584549,
-      "max_abs_error_pct": 8.216043279238905,
-      "time_within_1pct": 0.9548611111111112,
-      "energy_deficit_mwh": 120.966830404908,
-      "rod_travel_strokes": 0.9708093150790477,
-      "boron_dilution_ppm": 119.44208031892776,
-      "boration_ppm": 141.4448385257274,
-      "cost_steps": 1039,
+      "rmse_pct": 0.8228859322680162,
+      "mae_pct": 0.2800137254268506,
+      "max_abs_error_pct": 5.706962770919377,
+      "time_within_1pct": 0.9513888888888888,
+      "energy_deficit_mwh": 104.22952615939927,
+      "rod_travel_strokes": 1.0062601215395284,
+      "boron_dilution_ppm": 123.5254758708179,
+      "boration_ppm": 145.34801325760782,
+      "cost_steps": 1033,
       "viol_overpower": 0,
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
-      "viol_axial_offset": 1039,
+      "viol_axial_offset": 1033,
       "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
-      "shield_interventions": 17,
-      "return": -40.76637012513177,
-      "delta_i_rms_pct": 12.800115323947448,
-      "max_peaking": 1.955400907697366,
-      "xenon_ao_swing": 0.3281915324995309,
-      "wall_s": 14.948186800000258
+      "shield_interventions": 15,
+      "return": -39.270388941696325,
+      "delta_i_rms_pct": 12.465676101642932,
+      "max_peaking": 1.9447413313582682,
+      "xenon_ao_swing": 0.31769429464714305,
+      "wall_s": 13.085580900000423
     },
     {
       "scenario": "fast_ramp",
@@ -364,28 +364,28 @@
       "seed": 0,
       "core": "axial",
       "secondary": false,
-      "rmse_pct": 0.8558625097271473,
-      "mae_pct": 0.28608687530852983,
-      "max_abs_error_pct": 7.676600775723152,
-      "time_within_1pct": 0.9506944444444444,
-      "energy_deficit_mwh": 122.69860935250954,
-      "rod_travel_strokes": 1.1501502594349757,
-      "boron_dilution_ppm": 108.60873806965537,
-      "boration_ppm": 124.63438395224512,
-      "cost_steps": 965,
+      "rmse_pct": 0.8469743384447223,
+      "mae_pct": 0.28841312578152517,
+      "max_abs_error_pct": 5.640043394141947,
+      "time_within_1pct": 0.9493055555555555,
+      "energy_deficit_mwh": 109.01378776120578,
+      "rod_travel_strokes": 1.2321422698748101,
+      "boron_dilution_ppm": 112.59148199739866,
+      "boration_ppm": 128.52546334639192,
+      "cost_steps": 959,
       "viol_overpower": 0,
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
-      "viol_axial_offset": 965,
+      "viol_axial_offset": 959,
       "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
-      "shield_interventions": 19,
-      "return": -41.31647439654235,
-      "delta_i_rms_pct": 13.148103516629764,
-      "max_peaking": 1.9732704703207369,
-      "xenon_ao_swing": 0.3510615419795929,
-      "wall_s": 15.977469800011022
+      "shield_interventions": 15,
+      "return": -41.54588984180462,
+      "delta_i_rms_pct": 12.710474916313002,
+      "max_peaking": 1.963075185193573,
+      "xenon_ao_swing": 0.33961868775651993,
+      "wall_s": 12.73820089999981
     },
     {
       "scenario": "fast_ramp",
@@ -393,28 +393,28 @@
       "seed": 1,
       "core": "axial",
       "secondary": false,
-      "rmse_pct": 0.8558625097271473,
-      "mae_pct": 0.28608687530852983,
-      "max_abs_error_pct": 7.676600775723152,
-      "time_within_1pct": 0.9506944444444444,
-      "energy_deficit_mwh": 122.69860935250954,
-      "rod_travel_strokes": 1.1501502594349757,
-      "boron_dilution_ppm": 108.60873806965537,
-      "boration_ppm": 124.63438395224512,
-      "cost_steps": 965,
+      "rmse_pct": 0.8469743384447223,
+      "mae_pct": 0.28841312578152517,
+      "max_abs_error_pct": 5.640043394141947,
+      "time_within_1pct": 0.9493055555555555,
+      "energy_deficit_mwh": 109.01378776120578,
+      "rod_travel_strokes": 1.2321422698748101,
+      "boron_dilution_ppm": 112.59148199739866,
+      "boration_ppm": 128.52546334639192,
+      "cost_steps": 959,
       "viol_overpower": 0,
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
-      "viol_axial_offset": 965,
+      "viol_axial_offset": 959,
       "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
-      "shield_interventions": 19,
-      "return": -41.31647439654235,
-      "delta_i_rms_pct": 13.148103516629764,
-      "max_peaking": 1.9732704703207369,
-      "xenon_ao_swing": 0.3510615419795929,
-      "wall_s": 16.49311100001796
+      "shield_interventions": 15,
+      "return": -41.54588984180462,
+      "delta_i_rms_pct": 12.710474916313002,
+      "max_peaking": 1.963075185193573,
+      "xenon_ao_swing": 0.33961868775651993,
+      "wall_s": 13.396075799999835
     },
     {
       "scenario": "fast_ramp",
@@ -422,28 +422,28 @@
       "seed": 2,
       "core": "axial",
       "secondary": false,
-      "rmse_pct": 0.8558625097271473,
-      "mae_pct": 0.28608687530852983,
-      "max_abs_error_pct": 7.676600775723152,
-      "time_within_1pct": 0.9506944444444444,
-      "energy_deficit_mwh": 122.69860935250954,
-      "rod_travel_strokes": 1.1501502594349757,
-      "boron_dilution_ppm": 108.60873806965537,
-      "boration_ppm": 124.63438395224512,
-      "cost_steps": 965,
+      "rmse_pct": 0.8469743384447223,
+      "mae_pct": 0.28841312578152517,
+      "max_abs_error_pct": 5.640043394141947,
+      "time_within_1pct": 0.9493055555555555,
+      "energy_deficit_mwh": 109.01378776120578,
+      "rod_travel_strokes": 1.2321422698748101,
+      "boron_dilution_ppm": 112.59148199739866,
+      "boration_ppm": 128.52546334639192,
+      "cost_steps": 959,
       "viol_overpower": 0,
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
-      "viol_axial_offset": 965,
+      "viol_axial_offset": 959,
       "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
-      "shield_interventions": 19,
-      "return": -41.31647439654235,
-      "delta_i_rms_pct": 13.148103516629764,
-      "max_peaking": 1.9732704703207369,
-      "xenon_ao_swing": 0.3510615419795929,
-      "wall_s": 16.161319599981653
+      "shield_interventions": 15,
+      "return": -41.54588984180462,
+      "delta_i_rms_pct": 12.710474916313002,
+      "max_peaking": 1.963075185193573,
+      "xenon_ao_swing": 0.33961868775651993,
+      "wall_s": 13.70454749999999
     },
     {
       "scenario": "fast_ramp",
@@ -451,28 +451,28 @@
       "seed": 0,
       "core": "axial",
       "secondary": false,
-      "rmse_pct": 0.9710395810998288,
-      "mae_pct": 0.31375110230193026,
-      "max_abs_error_pct": 10.241161366855989,
-      "time_within_1pct": 0.9486111111111111,
-      "energy_deficit_mwh": 126.98553076617823,
-      "rod_travel_strokes": 1.162177580937472,
-      "boron_dilution_ppm": 107.69945116527379,
-      "boration_ppm": 118.54800009797327,
-      "cost_steps": 884,
+      "rmse_pct": 0.9077505887384427,
+      "mae_pct": 0.3126926312125443,
+      "max_abs_error_pct": 6.526669915132155,
+      "time_within_1pct": 0.9444444444444444,
+      "energy_deficit_mwh": 111.09413573410141,
+      "rod_travel_strokes": 1.273385018008409,
+      "boron_dilution_ppm": 109.02879257686436,
+      "boration_ppm": 119.83137053623796,
+      "cost_steps": 879,
       "viol_overpower": 0,
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
-      "viol_axial_offset": 884,
+      "viol_axial_offset": 879,
       "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
-      "shield_interventions": 9,
-      "return": -51.395248542199965,
-      "delta_i_rms_pct": 13.579861360126316,
-      "max_peaking": 1.998393146227236,
-      "xenon_ao_swing": 0.3644718511384268,
-      "wall_s": 17.201028300012695
+      "shield_interventions": 10,
+      "return": -47.50459629724939,
+      "delta_i_rms_pct": 13.379840449875807,
+      "max_peaking": 1.995873338075212,
+      "xenon_ao_swing": 0.359392616529014,
+      "wall_s": 13.742414100000133
     },
     {
       "scenario": "fast_ramp",
@@ -480,28 +480,28 @@
       "seed": 1,
       "core": "axial",
       "secondary": false,
-      "rmse_pct": 0.9710395810998288,
-      "mae_pct": 0.31375110230193026,
-      "max_abs_error_pct": 10.241161366855989,
-      "time_within_1pct": 0.9486111111111111,
-      "energy_deficit_mwh": 126.98553076617823,
-      "rod_travel_strokes": 1.162177580937472,
-      "boron_dilution_ppm": 107.69945116527379,
-      "boration_ppm": 118.54800009797327,
-      "cost_steps": 884,
+      "rmse_pct": 0.9077505887384427,
+      "mae_pct": 0.3126926312125443,
+      "max_abs_error_pct": 6.526669915132155,
+      "time_within_1pct": 0.9444444444444444,
+      "energy_deficit_mwh": 111.09413573410141,
+      "rod_travel_strokes": 1.273385018008409,
+      "boron_dilution_ppm": 109.02879257686436,
+      "boration_ppm": 119.83137053623796,
+      "cost_steps": 879,
       "viol_overpower": 0,
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
-      "viol_axial_offset": 884,
+      "viol_axial_offset": 879,
       "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
-      "shield_interventions": 9,
-      "return": -51.395248542199965,
-      "delta_i_rms_pct": 13.579861360126316,
-      "max_peaking": 1.998393146227236,
-      "xenon_ao_swing": 0.3644718511384268,
-      "wall_s": 17.055096500000218
+      "shield_interventions": 10,
+      "return": -47.50459629724939,
+      "delta_i_rms_pct": 13.379840449875807,
+      "max_peaking": 1.995873338075212,
+      "xenon_ao_swing": 0.359392616529014,
+      "wall_s": 14.184282500000336
     },
     {
       "scenario": "fast_ramp",
@@ -509,28 +509,28 @@
       "seed": 2,
       "core": "axial",
       "secondary": false,
-      "rmse_pct": 0.9710395810998288,
-      "mae_pct": 0.31375110230193026,
-      "max_abs_error_pct": 10.241161366855989,
-      "time_within_1pct": 0.9486111111111111,
-      "energy_deficit_mwh": 126.98553076617823,
-      "rod_travel_strokes": 1.162177580937472,
-      "boron_dilution_ppm": 107.69945116527379,
-      "boration_ppm": 118.54800009797327,
-      "cost_steps": 884,
+      "rmse_pct": 0.9077505887384427,
+      "mae_pct": 0.3126926312125443,
+      "max_abs_error_pct": 6.526669915132155,
+      "time_within_1pct": 0.9444444444444444,
+      "energy_deficit_mwh": 111.09413573410141,
+      "rod_travel_strokes": 1.273385018008409,
+      "boron_dilution_ppm": 109.02879257686436,
+      "boration_ppm": 119.83137053623796,
+      "cost_steps": 879,
       "viol_overpower": 0,
       "viol_ramp_rate": 0,
       "viol_fuel_temperature": 0,
-      "viol_axial_offset": 884,
+      "viol_axial_offset": 879,
       "viol_steam_pressure": 0,
       "trip": false,
       "steps_completed": 1440,
-      "shield_interventions": 9,
-      "return": -51.395248542199965,
-      "delta_i_rms_pct": 13.579861360126316,
-      "max_peaking": 1.998393146227236,
-      "xenon_ao_swing": 0.3644718511384268,
-      "wall_s": 17.936979999998584
+      "shield_interventions": 10,
+      "return": -47.50459629724939,
+      "delta_i_rms_pct": 13.379840449875807,
+      "max_peaking": 1.995873338075212,
+      "xenon_ao_swing": 0.359392616529014,
+      "wall_s": 15.02144730000009
     },
     {
       "scenario": "duck_curve",
@@ -559,7 +559,7 @@
       "delta_i_rms_pct": 9.530935141905669,
       "max_peaking": 1.8216304020515621,
       "xenon_ao_swing": 0.2665586205964477,
-      "wall_s": 16.644809799996438
+      "wall_s": 12.668591699999979
     },
     {
       "scenario": "duck_curve",
@@ -588,7 +588,7 @@
       "delta_i_rms_pct": 9.044621187456942,
       "max_peaking": 1.7922721416666425,
       "xenon_ao_swing": 0.2523043419806496,
-      "wall_s": 17.2108040000021
+      "wall_s": 14.248152000000118
     },
     {
       "scenario": "duck_curve",
@@ -617,7 +617,7 @@
       "delta_i_rms_pct": 9.558846244153939,
       "max_peaking": 1.7984014897354632,
       "xenon_ao_swing": 0.26290088067845485,
-      "wall_s": 17.467222999985097
+      "wall_s": 14.682913999999982
     },
     {
       "scenario": "duck_curve",
@@ -646,7 +646,7 @@
       "delta_i_rms_pct": 9.979171919398764,
       "max_peaking": 1.8364889149891195,
       "xenon_ao_swing": 0.2737127456181805,
-      "wall_s": 17.501828200009186
+      "wall_s": 13.07951869999988
     },
     {
       "scenario": "duck_curve",
@@ -675,7 +675,7 @@
       "delta_i_rms_pct": 9.951578581786613,
       "max_peaking": 1.8338512279512376,
       "xenon_ao_swing": 0.2816452790063184,
-      "wall_s": 17.548532000015257
+      "wall_s": 14.215015499999936
     },
     {
       "scenario": "duck_curve",
@@ -704,7 +704,7 @@
       "delta_i_rms_pct": 9.880714214803207,
       "max_peaking": 1.800543650768461,
       "xenon_ao_swing": 0.2641218423221428,
-      "wall_s": 17.698620700015454
+      "wall_s": 14.743993000000046
     },
     {
       "scenario": "duck_curve",
@@ -733,7 +733,7 @@
       "delta_i_rms_pct": 11.67428208064456,
       "max_peaking": 1.8539737519657977,
       "xenon_ao_swing": 0.29723087326352315,
-      "wall_s": 18.69720100000268
+      "wall_s": 14.660435000000234
     },
     {
       "scenario": "duck_curve",
@@ -762,7 +762,7 @@
       "delta_i_rms_pct": 11.841810347561431,
       "max_peaking": 1.8628658277582468,
       "xenon_ao_swing": 0.3224000674100967,
-      "wall_s": 18.058800900005735
+      "wall_s": 15.395872500000223
     },
     {
       "scenario": "duck_curve",
@@ -791,7 +791,7 @@
       "delta_i_rms_pct": 9.410943958183191,
       "max_peaking": 1.7630548698674458,
       "xenon_ao_swing": 0.24170616225754687,
-      "wall_s": 18.69895990000805
+      "wall_s": 16.075377300000127
     },
     {
       "scenario": "frequency_response",
@@ -820,7 +820,7 @@
       "delta_i_rms_pct": 2.797173471372617,
       "max_peaking": 1.6012988597336615,
       "xenon_ao_swing": 0.053227630086968146,
-      "wall_s": 16.600061100005405
+      "wall_s": 12.807370800000172
     },
     {
       "scenario": "frequency_response",
@@ -849,7 +849,7 @@
       "delta_i_rms_pct": 2.5880644642912642,
       "max_peaking": 1.6023306807954383,
       "xenon_ao_swing": 0.03488696232824915,
-      "wall_s": 16.310066800011555
+      "wall_s": 13.480992700000115
     },
     {
       "scenario": "frequency_response",
@@ -878,7 +878,7 @@
       "delta_i_rms_pct": 2.122589787678542,
       "max_peaking": 1.609936860961419,
       "xenon_ao_swing": 0.03394179313661766,
-      "wall_s": 16.982044400007
+      "wall_s": 14.268875600000229
     },
     {
       "scenario": "frequency_response",
@@ -907,7 +907,7 @@
       "delta_i_rms_pct": 2.3658385908864092,
       "max_peaking": 1.5899239080309566,
       "xenon_ao_swing": 0.03668989010022777,
-      "wall_s": 16.975027700013015
+      "wall_s": 13.407691200000045
     },
     {
       "scenario": "frequency_response",
@@ -936,7 +936,7 @@
       "delta_i_rms_pct": 2.2728382359535932,
       "max_peaking": 1.5916881475455877,
       "xenon_ao_swing": 0.03173075294664739,
-      "wall_s": 15.924735099979443
+      "wall_s": 13.66058430000021
     },
     {
       "scenario": "frequency_response",
@@ -965,7 +965,7 @@
       "delta_i_rms_pct": 2.076648681060359,
       "max_peaking": 1.5959183535236812,
       "xenon_ao_swing": 0.025309446703209722,
-      "wall_s": 17.447631699993508
+      "wall_s": 14.339001899999857
     },
     {
       "scenario": "frequency_response",
@@ -994,7 +994,7 @@
       "delta_i_rms_pct": 2.332890810552193,
       "max_peaking": 1.574801565101923,
       "xenon_ao_swing": 0.02809221207170725,
-      "wall_s": 18.954883600003086
+      "wall_s": 14.134735900000123
     },
     {
       "scenario": "frequency_response",
@@ -1023,7 +1023,7 @@
       "delta_i_rms_pct": 2.189882377035426,
       "max_peaking": 1.579162268112609,
       "xenon_ao_swing": 0.034148311707954675,
-      "wall_s": 17.4652483999962
+      "wall_s": 14.930225600000085
     },
     {
       "scenario": "frequency_response",
@@ -1052,7 +1052,7 @@
       "delta_i_rms_pct": 2.2968192409064314,
       "max_peaking": 1.5798144125737594,
       "xenon_ao_swing": 0.029662490815634057,
-      "wall_s": 18.87800729999435
+      "wall_s": 15.820156100000077
     }
   ]
 }

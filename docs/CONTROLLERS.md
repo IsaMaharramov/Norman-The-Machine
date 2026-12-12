@@ -250,16 +250,21 @@ the same speed.
 Runtime assurance in the Simplex style. Before each step, the proposed action is
 simulated for one control interval on a copy of the plant. If the prediction trips the
 reactor or breaks a limit that the next minute decides (overpower, ramp rate, fuel
-temperature, steam pressure), the shield tries scaled-down versions of the action (0.5,
-0.25, 0.1), then the fallback controller's action, then holding still, and applies the
-least severe one. Interventions are counted in the results.
+temperature, steam pressure), the shield scales the action down in steps of a tenth,
+then tries the fallback controller's action and holding still, and applies the first
+option that is safe. If none is, it applies the option that breaks the fewest limits,
+with a trip worst of all, and between equals the one with the best predicted reward.
+Interventions are counted in the results.
+
+The prediction is exact, because it runs on the simulated plant itself. On a real plant
+every limit would need a margin for the error of the model.
 
 The shield leaves the ΔI band to the controller. ΔI follows boron and xenon over hours,
 so within one minute the only way to protect it is to hold the rods and give up power.
 With the band on the shield's list, power falls up to 40% behind demand on the axial
 `fast_ramp` with `caoc`, and at end of cycle full power comes back two hours late in the
-PWR and four in the SMR. Plants do not treat the band as a minute-by-minute limit
-either. Under constant axial offset control, the NRC's standard technical
-specifications for Westinghouse plants allow one hour outside it in any 24 hours, within
-wider limits, while power is between 50% and 90% (NUREG-1431, Vol. 1, Rev. 5, 2021,
-LCO 3.2.3A). `SafetyShield(env, protected=...)` takes another list of limits.
+PWR. Plants do not treat the band as a minute-by-minute limit either. Under constant
+axial offset control, the NRC's standard technical specifications for Westinghouse
+plants allow one hour outside it in any 24 hours, within wider limits, while power is
+between 50% and 90% (NUREG-1431, Vol. 1, Rev. 5, 2021, LCO 3.2.3A).
+`SafetyShield(env, protected=...)` takes another list of limits.

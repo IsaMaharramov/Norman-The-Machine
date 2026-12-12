@@ -23,25 +23,24 @@ class SafetyShield(gym.Wrapper):
         self._obs = obs
         return obs, info
 
-    def severity(self, prediction: dict) -> float:
+    def severity(self, prediction: dict) -> tuple[bool, int]:
         broken = prediction["violations"]
-        return 10.0 * prediction["trip"] + sum(broken.get(limit, False) for limit in self.protected)
+        return bool(prediction["trip"]), sum(bool(broken.get(limit)) for limit in self.protected)
 
     def choose(self, action, fallback_action) -> tuple[np.ndarray, bool]:
         plant = self.env.unwrapped
         dims = plant.action_space.shape[0]
         proposed = np.asarray(action, dtype=np.float32)
-        best, best_score = proposed, self.severity(plant.peek(proposed))
-        if best_score == 0:
-            return proposed, False
-        candidates = [proposed * s for s in (0.5, 0.25, 0.1)]
-        candidates += [np.asarray(fallback_action, dtype=np.float32)[:dims], np.zeros(dims, dtype=np.float32)]
-        for candidate in candidates:
-            score = self.severity(plant.peek(candidate))
-            if score < best_score:
-                best, best_score = candidate, score
-            if score == 0:
-                break
+        options = [proposed] + [proposed * (tenth / 10) for tenth in range(9, 0, -1)]
+        options += [np.asarray(fallback_action, dtype=np.float32)[:dims], np.zeros(dims, dtype=np.float32)]
+        ranks = []
+        for option in options:
+            prediction = plant.peek(option)
+            severity = self.severity(prediction)
+            if severity == (False, 0):
+                return option, option is not proposed
+            ranks.append((severity, -prediction["reward"]))
+        best = options[ranks.index(min(ranks))]
         return best, best is not proposed
 
     def step(self, action):

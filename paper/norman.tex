@@ -866,27 +866,27 @@ seeds.
 architecture~\cite{sha2001}, the shield (\cref{alg:shield}) simulates each proposed
 action one step ahead on a copy of the plant. If the prediction trips the reactor or
 breaks a limit that the next minute decides (overpower, ramp rate, fuel temperature,
-steam pressure), it substitutes the least-modified safe alternative: first scaled-down
-versions of the proposal, then the classical controller's action, then holding still.
-Interventions are counted and reported. The $\Delta I$ band is left to the controller,
-because $\Delta I$ follows boron and xenon over hours. Plants do not treat the band as a
-minute-by-minute limit either: under constant axial offset control, the standard
-technical specifications for Westinghouse plants allow one hour outside it in any
-24 hours, within wider limits, while power is between 50\% and 90\%~\cite{nureg1431}.
+steam pressure), it substitutes the least-modified safe alternative: the proposal scaled
+down in steps of a tenth, then the classical controller's action, then holding still. If
+none is safe, it takes the one that breaks the fewest limits and, between equals, the one
+with the best predicted reward. Interventions are counted. The prediction is exact here;
+on a real plant it would need a margin for model error. The $\Delta I$ band is left to the
+controller, because $\Delta I$ follows boron and xenon over hours. Plants do not treat the
+band as a minute-by-minute limit either: under constant axial offset control, the
+standard technical specifications for Westinghouse plants allow one hour outside it in
+any 24 hours, within wider limits, while power is between 50\% and
+90\%~\cite{nureg1431}.
 
 \begin{algorithm}[!htbp]
   \caption{One-step runtime-assurance shield}
   \label{alg:shield}
   \begin{algorithmic}[1]
     \Require plant state $s$, proposed action $\bm a$, fallback action $\bm a_f$
-    \State $v \gets \textsc{Severity}(\textsc{Predict}(s, \bm a))$
-    \If{$v = 0$} \Return $\bm a$ \EndIf
-    \For{$\bm a' \in (0.5\bm a,\; 0.25\bm a,\; 0.1\bm a,\; \bm a_f,\; \bm 0)$}
-      \State $v' \gets \textsc{Severity}(\textsc{Predict}(s, \bm a'))$
-      \If{$v' < v$} $(\bm a, v) \gets (\bm a', v')$ \EndIf
-      \If{$v' = 0$} \textbf{break} \EndIf
+    \For{$\bm a' \in (\bm a,\; 0.9\bm a,\; 0.8\bm a,\; \dots,\; 0.1\bm a,\; \bm a_f,\; \bm 0)$}
+      \State predict one step of $\bm a'$ from $s$ on a copy of the plant
+      \If{it has no trip and breaks no limit other than $\Delta I$} \Return $\bm a'$ \EndIf
     \EndFor
-    \State \Return $\bm a$ \Comment{Severity: $10\times$trip $+$ broken limits other than $\Delta I$}
+    \State \Return the $\bm a'$ with the fewest broken limits, a trip being worst; on ties, the highest reward
   \end{algorithmic}
 \end{algorithm}
 
@@ -935,8 +935,8 @@ demand, but it violates the band for as long as before.
 The shield steps in only on the fast ramp, where it ends the ramp-rate and overpower
 violations of both controllers, on average 14 minutes a day with the PID and 4 with
 CAOC. It also stops the PID's overshoot, which breaks the ramp-rate limit: the worst
-error falls from 63\% to 10\%, and the RMSE of the scenario from 1.70\% to 0.89\%. With
-CAOC the RMSE hardly changes, and $\Delta I$ is out of its band for up to 8 minutes
+error falls from 63\% to 7\%, and the RMSE of the scenario from 1.70\% to 0.86\%. With
+CAOC the RMSE hardly changes, and $\Delta I$ is out of its band for up to 3 minutes
 longer. A shield that also protects the $\Delta I$ band does worse. With CAOC it holds the rods
 almost still as long as that keeps $\Delta I$ in band, power falls up to 40\% behind
 demand, and at EOC full power comes back two hours late.
@@ -962,7 +962,7 @@ MPC & EUR daily & 0.19 & 0.9 & 99.9 & 0.0 & 0/9 \\
  & Frequency & 0.29 & 1.0 & 99.2 & 0.0 & 0/9 \\
 \midrule
 PID + shield & EUR daily & 0.22 & 0.6 & 100.0 & 0.0 & 0/9 \\
- & Fast ramp & 1.32 & 16.0 & 94.8 & 0.0 & 0/9 \\
+ & Fast ramp & 1.31 & 16.0 & 94.9 & 0.0 & 0/9 \\
  & Duck curve & 0.23 & 1.0 & 99.9 & 0.0 & 0/9 \\
  & Frequency & 0.29 & 1.0 & 99.2 & 0.0 & 0/9 \\
 \midrule
@@ -994,12 +994,12 @@ CAOC & EUR daily & 0.20 & 2.01 & 0 & 1.69 & 0/9 \\
  & Frequency & 0.34 & 1.60 & 0 & 1.60 & 0/9 \\
 \midrule
 PID + shield & EUR daily & 0.21 & 11.57 & 579 & 1.99 & 0/9 \\
- & Fast ramp & 0.89 & 13.18 & 963 & 2.00 & 0/9 \\
+ & Fast ramp & 0.86 & 12.85 & 957 & 2.00 & 0/9 \\
  & Duck curve & 0.22 & 10.10 & 698 & 1.86 & 0/9 \\
  & Frequency & 0.29 & 2.34 & 42 & 1.61 & 0/9 \\
 \midrule
 CAOC + shield & EUR daily & 0.20 & 2.01 & 0 & 1.69 & 0/9 \\
- & Fast ramp & 0.86 & 4.18 & 60 & 1.79 & 0/9 \\
+ & Fast ramp & 0.78 & 4.11 & 56 & 1.77 & 0/9 \\
  & Duck curve & 0.28 & 2.16 & 0 & 1.65 & 0/9 \\
  & Frequency & 0.34 & 1.60 & 0 & 1.60 & 0/9 \\
 \midrule
@@ -1055,7 +1055,10 @@ worst and keeps steam pressure above 6.4\,MPa. It is not uniformly better, howev
 the duck curve its boron moves push $T_{avg}$ up to 6.4\,K off program, where the
 temperature controller alone stays within 1\,K. The MPC weights were not tuned per
 task, and the result is a reminder that an exact model does not by itself guarantee
-better control.
+better control. Under temperature control, reactor power also changes faster than 5\%/min
+for 13 minutes of the fast-ramp day. The shield leaves one such minute, in the power
+reduction, when every alternative breaks the ramp-rate or the steam-pressure limit, but
+$T_{avg}$ then strays up to 11\,K from its program.
 
 \begin{table}[!htbp]
   \centering
@@ -1078,7 +1081,7 @@ better control.
      & Frequency & 0.00 & 0.53 & 1.8 & 6.76--7.14 & 0.0 \\
     \midrule
     Temperature & EUR daily & 0.00 & 0.46 & 1.0 & 6.91--7.37 & 0.0 \\
-    + shield & Fast ramp & 0.47 & 1.14 & 15.3 & 5.66--7.98 & 1.7 \\
+    + shield & Fast ramp & 0.38 & 1.04 & 10.8 & 5.98--7.92 & 1.0 \\
      & Duck curve & 0.00 & 0.52 & 1.0 & 6.83--7.35 & 0.0 \\
      & Frequency & 0.00 & 0.42 & 0.8 & 6.85--7.09 & 0.0 \\
     \midrule
@@ -1219,7 +1222,7 @@ which count every remaining minute of the day, and their multipliers end at 1.4 
 1.6--2.0. On the benchmark Lagrangian SAC has fewer violations than SAC with every seed
 (4.9--7.3 against 7.0--69.5 cost steps per day); for PPO the constraint makes no
 consistent difference. With the shield no agent trips and violations fall to zero,
-except 0.2 steps per day for Lagrangian PPO, but tracking improves little. Runtime
+except 0.1 steps per day for Lagrangian PPO, but tracking improves little. Runtime
 assurance can make a learned policy \emph{safe to evaluate}; it does not make the
 policy \emph{good}.
 
@@ -1239,16 +1242,16 @@ policy \emph{good}.
     Controller & Shield & RMSE [\%] & Max err.\ [\%] & Within 1\% [\%] & Cost & Trips & Per seed: RMSE (trips) \\
     \midrule
 SAC & no & 4.74 & 73.5 & 37.9 & 7.0 & 0/36 & 4.74 (0) / 4.54 (0) / 16.73 (3) \\
- & yes & 3.60 & 17.8 & 39.9 & 0.0 & 0/36 &  \\
+ & yes & 3.60 & 18.3 & 40.0 & 0.0 & 0/36 &  \\
 \midrule
 Lagrangian SAC & no & 4.26 & 27.7 & 21.6 & 4.9 & 0/36 & 4.26 (0) / 4.79 (0) / 5.54 (0) \\
  & yes & 4.15 & 15.0 & 21.6 & 0.0 & 0/36 &  \\
 \midrule
 PPO & no & 1.95 & 10.5 & 55.9 & 1.5 & 0/36 & 1.95 (0) / 88.11 (32) / 3.14 (0) \\
- & yes & 1.95 & 10.3 & 55.9 & 0.0 & 0/36 &  \\
+ & yes & 1.95 & 10.2 & 55.9 & 0.0 & 0/36 &  \\
 \midrule
 Lagrangian PPO & no & 10.58 & 84.0 & 8.5 & 6.9 & 0/36 & 10.58 (0) / 2.31 (0) / 2.65 (0) \\
- & yes & 9.34 & 21.4 & 8.6 & 0.2 & 0/36 &  \\
+ & yes & 9.39 & 21.6 & 8.5 & 0.1 & 0/36 &  \\
 \bottomrule
   \end{tabular}
 \end{table}

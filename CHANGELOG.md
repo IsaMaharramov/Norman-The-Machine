@@ -142,8 +142,17 @@
   `fast_ramp`, and with `caoc` power fell up to 40% behind demand. The shield still ends
   the ramp-rate and overpower violations there, and the RMSE falls from 5.35% to 0.86%
   with `caoc` and from 2.86% to 0.89% with the PID. `SafetyShield(protected=...)`
-  chooses the limits. The axial results with the shield were regenerated; those of the
-  point and plant tasks and of the learned agents are unchanged.
+  chooses the limits.
+- The safety shield scales an unsafe action down in steps of a tenth instead of trying
+  50%, 25% and 10% of it. When every option breaks a limit, it takes the one that breaks
+  the fewest, and between equals the one with the best predicted reward. Before, the
+  first of the equals won, and on a randomized SMR plant the PID could drop 36% of full
+  power in one minute to avoid a peak of 105.1%. On `fast_ramp` the RMSE on the axial
+  core falls from 0.86% to 0.78% with `caoc` and the PID's worst error from 10% to 7%;
+  on the plant task the T_avg controller breaks a limit for 1.0 minutes a day instead of
+  1.7. The RMSE on the SMR point task rises from 0.95% to 0.98%, and the learned agents
+  hardly change. All results with the shield were regenerated.
+- `LoadFollowEnv.peek` also returns the reward of the predicted step.
 - Learned agents use two hidden layers of 128 units (was 256).
 - `norman train` defaults to the training protocol of the baselines: 250 episodes for
   the SAC agents and 750 for PPO (was 300 for all).

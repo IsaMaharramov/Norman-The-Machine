@@ -34,14 +34,29 @@ def test_same_seed_same_episode():
     assert not np.array_equal(rollout(7), rollout(8))
 
 
+@pytest.mark.parametrize("options", [{}, {"core": "axial"}, {"secondary": True}])
+def test_peek_predicts_the_next_step(options):
+    env = LoadFollowEnv(scenario="fast_ramp", hours=3.0, **options)
+    env.reset(seed=0)
+    for k in range(130):
+        action = np.array([-0.02, 0.5]) if k >= 120 else np.zeros(2)
+        prediction = env.peek(action)
+        _, reward, _, _, info = env.step(action)
+        assert prediction["reward"] == reward
+        assert prediction["violations"] == info["violations"]
+    assert reward < 0
+
+
 def test_peek_does_not_change_the_plant():
     env = LoadFollowEnv(hours=1.0)
     env.reset(seed=0)
     before = env.reactor.state
     prediction = env.peek(np.array([1.0, 1.0]))
     assert np.array_equal(env.reactor.state, before)
-    obs, *_ = env.step(np.array([1.0, 1.0]))
+    obs, reward, terminated, *_ = env.step(np.array([1.0, 1.0]))
     assert prediction["power"] == pytest.approx(float(obs[OBS["power"]]))
+    assert prediction["trip"] and terminated
+    assert prediction["reward"] == reward
 
 
 def test_runaway_withdrawal_trips_and_ends_episode():

@@ -181,7 +181,7 @@ Mean over 3 cycle states × 3 seeds per scenario. Lower is better except "within
 | | duck_curve | 0.24 | 0.93 | 100.0% | 0.0 | 0/9 |
 | | frequency_response | 0.29 | 1.01 | 99.2% | 0.0 | 0/9 |
 | PID + safety shield | eur_daily | 0.22 | 0.61 | 100.0% | 0.0 | 0/9 |
-| | fast_ramp | 1.32 | 16.04 | 94.8% | 0.0 | 0/9 |
+| | fast_ramp | 1.31 | 16.03 | 94.9% | 0.0 | 0/9 |
 | | duck_curve | 0.23 | 0.97 | 99.9% | 0.0 | 0/9 |
 | | frequency_response | 0.29 | 1.00 | 99.2% | 0.0 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 50.00 | 50.5% | 0.0 | 0/9 |
@@ -207,11 +207,11 @@ factor.
 | | duck_curve | 0.28 | 2.16 | 0 | 1.65 | 0/9 |
 | | frequency_response | 0.34 | 1.60 | 0 | 1.60 | 0/9 |
 | PID + safety shield | eur_daily | 0.21 | 11.57 | 579 | 1.99 | 0/9 |
-| | fast_ramp | 0.89 | 13.18 | 963 | 2.00 | 0/9 |
+| | fast_ramp | 0.86 | 12.85 | 957 | 2.00 | 0/9 |
 | | duck_curve | 0.22 | 10.10 | 698 | 1.86 | 0/9 |
 | | frequency_response | 0.29 | 2.34 | 42 | 1.61 | 0/9 |
 | CAOC + safety shield | eur_daily | 0.20 | 2.01 | 0 | 1.69 | 0/9 |
-| | fast_ramp | 0.86 | 4.18 | 60 | 1.79 | 0/9 |
+| | fast_ramp | 0.78 | 4.11 | 56 | 1.77 | 0/9 |
 | | duck_curve | 0.28 | 2.16 | 0 | 1.65 | 0/9 |
 | | frequency_response | 0.34 | 1.60 | 0 | 1.60 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 0.00 | 0 | 1.56 | 0/9 |
@@ -255,8 +255,8 @@ long as before.
 The shield steps in only on `fast_ramp`, where it ends the ramp-rate and overpower
 violations of both controllers, on average 14 minutes a day with the PID and 4 with
 CAOC. It also stops the PID's overshoot, which breaks the ramp-rate limit: the worst
-error falls from 63% to 10% and the RMSE from 1.70% to 0.89%. With CAOC the RMSE hardly
-changes, and ΔI is out of its band for up to 8 minutes longer. The shield leaves the ΔI
+error falls from 63% to 7% and the RMSE from 1.70% to 0.86%. With CAOC the RMSE hardly
+changes, and ΔI is out of its band for up to 3 minutes longer. The shield leaves the ΔI
 band to the controller, because protecting it minute by minute means holding the rods
 still: with CAOC, power then falls up to 40% behind demand (see
 [docs/CONTROLLERS.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/CONTROLLERS.md#safety-shield---shield)).
@@ -277,7 +277,7 @@ over the 9 days of each scenario.
 | | duck_curve | 0.00 | 0.51 | 6.4 | 6.46–7.39 | 0.2 | 0/9 |
 | | frequency_response | 0.00 | 0.53 | 1.8 | 6.76–7.14 | 0.0 | 0/9 |
 | T_avg + shield | eur_daily | 0.00 | 0.46 | 1.0 | 6.91–7.37 | 0.0 | 0/9 |
-| | fast_ramp | 0.47 | 1.14 | 15.3 | 5.66–7.98 | 1.7 | 0/9 |
+| | fast_ramp | 0.38 | 1.04 | 10.8 | 5.98–7.92 | 1.0 | 0/9 |
 | | duck_curve | 0.00 | 0.52 | 1.0 | 6.83–7.35 | 0.0 | 0/9 |
 | | frequency_response | 0.00 | 0.42 | 0.8 | 6.85–7.09 | 0.0 | 0/9 |
 | PID (power control) | eur_daily | 0.04 | 24.20 | 49.7 | 3.28–9.61 | 550.0 | 0/9 |
@@ -301,6 +301,11 @@ pressure in band. The remaining challenge is the 5%/min return to power: steam
 pressure sags to 6.2 MPa, the turbine valves open fully, and T_avg falls up to 8 K
 before the rods catch up.
 
+On `fast_ramp` the reactor also follows the turbine faster than 5%/min for 13 minutes a
+day. The shield brings this down to one minute, partway through the power reduction,
+when every option breaks either the ramp-rate or the steam-pressure limit. In return
+T_avg strays up to 11 K from its program instead of 8 K.
+
 ### Small modular reactor (`Norman/SMRLoadFollow-v1`)
 
 The point task on the 160 MWt SMR preset (see
@@ -318,7 +323,7 @@ unchanged.
 | | duck_curve | 0.21 | 0.89 | 100.0% | 0.0 | 0/9 |
 | | frequency_response | 0.23 | 0.85 | 100.0% | 0.0 | 0/9 |
 | PID + safety shield | eur_daily | 0.22 | 0.53 | 100.0% | 0.0 | 0/9 |
-| | fast_ramp | 0.95 | 11.89 | 95.9% | 0.0 | 0/9 |
+| | fast_ramp | 0.98 | 11.89 | 95.7% | 0.0 | 0/9 |
 | | duck_curve | 0.19 | 0.80 | 100.0% | 0.0 | 0/9 |
 | | frequency_response | 0.22 | 0.75 | 100.0% | 0.0 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 50.00 | 50.5% | 0.0 | 0/9 |
@@ -363,11 +368,11 @@ SMR is 2.0 m tall instead of 3.66 m, and the rest of the axial model is unchange
 | | duck_curve | 0.19 | 1.79 | 0 | 1.52 | 0/9 |
 | | frequency_response | 0.21 | 0.84 | 0 | 1.51 | 0/9 |
 | PID + safety shield | eur_daily | 0.22 | 2.51 | 140 | 1.52 | 0/9 |
-| | fast_ramp | 0.90 | 3.31 | 86 | 1.56 | 0/9 |
+| | fast_ramp | 0.80 | 3.27 | 84 | 1.56 | 0/9 |
 | | duck_curve | 0.18 | 2.47 | 60 | 1.53 | 0/9 |
 | | frequency_response | 0.21 | 0.86 | 0 | 1.51 | 0/9 |
 | CAOC + safety shield | eur_daily | 0.22 | 1.69 | 0 | 1.52 | 0/9 |
-| | fast_ramp | 0.77 | 2.39 | 19 | 1.56 | 0/9 |
+| | fast_ramp | 0.72 | 2.34 | 18 | 1.55 | 0/9 |
 | | duck_curve | 0.19 | 1.79 | 0 | 1.52 | 0/9 |
 | | frequency_response | 0.21 | 0.84 | 0 | 1.51 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 0.00 | 0 | 1.50 | 0/9 |
@@ -397,7 +402,7 @@ CAOC runs on the SMR with the values chosen for the PWR. ΔI leaves its band in 
 all minutes, again only on `fast_ramp`: 11, 13 and 23 minutes at beginning, middle and
 end of cycle. It costs less boron here than in the PWR, 41 ppm of dilution a day
 against 34 ppm with the PID. The shield works as on the PWR: no ramp-rate violations
-remain, and the PID's worst error on `fast_ramp` falls from 54% to 15%.
+remain, and the PID's worst error on `fast_ramp` falls from 54% to 12%.
 
 Raw per-episode data, including rod travel, boron used and energy deficit, is in
 [`results/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/results).
@@ -420,13 +425,13 @@ averaged over the days.
 | Agent | Shield | RMSE % | Max error % | Within ±1% | Cost steps | Trips |
 |---|---|---|---|---|---|---|
 | SAC | no | 4.74 | 73.48 | 37.9% | 7.0 | 0/36 |
-| | yes | 3.60 | 17.83 | 39.9% | 0.0 | 0/36 |
+| | yes | 3.60 | 18.31 | 40.0% | 0.0 | 0/36 |
 | Lagrangian SAC | no | 4.26 | 27.74 | 21.6% | 4.9 | 0/36 |
-| | yes | 4.15 | 14.99 | 21.6% | 0.0 | 0/36 |
+| | yes | 4.15 | 14.96 | 21.6% | 0.0 | 0/36 |
 | PPO | no | 1.95 | 10.52 | 55.9% | 1.5 | 0/36 |
-| | yes | 1.95 | 10.25 | 55.9% | 0.0 | 0/36 |
+| | yes | 1.95 | 10.23 | 55.9% | 0.0 | 0/36 |
 | Lagrangian PPO | no | 10.58 | 84.00 | 8.5% | 6.9 | 0/36 |
-| | yes | 9.34 | 21.42 | 8.6% | 0.2 | 0/36 |
+| | yes | 9.39 | 21.62 | 8.5% | 0.1 | 0/36 |
 | PID, for reference | no | 0.52 | 4.97 | 98.5% | 0.4 | 0/36 |
 
 Spread over the three training seeds, without the shield:
@@ -481,7 +486,7 @@ at 1.4 and 1.6–2.0. On the benchmark Lagrangian SAC has fewer violations than 
 every seed (4.9–7.3 against 7.0–69.5 cost steps per day). For PPO the constraint makes
 no consistent difference, and it did not prevent the full-power trip.
 
-With the shield no agent trips, and limit violations fall to zero except 0.2 steps per
+With the shield no agent trips, and limit violations fall to zero except 0.1 steps per
 day for Lagrangian PPO. The error falls much less. Runtime assurance makes a learned
 policy safe to evaluate; it does not make it good.
 
@@ -547,7 +552,7 @@ reactor.
 
 ## Verification
 
-`pytest` runs 183 checks in a few minutes, including:
+`pytest` runs 188 checks in a few minutes, including:
 
 - Equilibrium holds for an hour at 50% and 100% power, on both backends.
 - The C++ SDIRK2 core matches SciPy Radau over a 30-minute rod and boron transient (to < 1e-4).
@@ -567,8 +572,9 @@ reactor.
   analytic feedback balance to 1e-4 K.
 - The analytic Jacobian matches finite differences, and C++/Python right-hand sides agree to round-off.
 - The environment passes Gymnasium's checker, is seed-deterministic, and trips and
-  terminates correctly; the shield prevents trips that a reckless controller causes
-  and stops the PID's overshoot on the axial core.
+  terminates correctly; the shield applies the largest safe tenth of an action, prevents
+  trips that a reckless controller causes and stops the PID's overshoot on the axial
+  core.
   At full power, one minute of rod withdrawal at 12%, 17% or 25% of maximum speed
   (beginning, middle, end of cycle) is the boundary between holding and tripping.
 - CAOC keeps ΔI in band on a day when the PID leaves it for hours, and its rod worth

@@ -239,12 +239,22 @@ class LoadFollowEnv(gym.Env):
             "power": float(y[model.N]),
             "peak_power": float(clone.peak_power),
             "error": float(self._electric(clone) - self.target(1)),
+            "reward": self._reward(clone, 1, rod_cmd, boron_cmd),
             "violations": violations,
             "trip": safety.is_trip(self.limits, clone.peak_power),
         }
 
     def _load(self, offset: int) -> float | None:
         return self.target(offset) if self.secondary else None
+
+    def _reward(self, reactor, offset_steps: int, rod_cmd: float, boron_cmd: float) -> float:
+        if safety.is_trip(self.limits, reactor.peak_power):
+            return -self.trip_penalty(offset_steps)
+        error = self._electric(reactor) - self.target(offset_steps)
+        reward = -float(tracking_penalty(error / self.error_scale))
+        if self.secondary:
+            reward -= self.tavg_weight * float(tracking_penalty(self._tavg_error(reactor) / 5.0))
+        return reward - self.actuator_penalty * (abs(rod_cmd) + abs(boron_cmd))
 
     def step(self, action):
         if self._tripped:
@@ -254,28 +264,23 @@ class LoadFollowEnv(gym.Env):
         self.reactor.advance(self.control_interval, rod_cmd, boron_cmd, self._load(1))
         self.t += 1
 
-        error = self._electric(self.reactor) - self.target()
         violations = self._violations(self.reactor, self._prev_power)
         cost = 1.0 if any(violations.values()) else 0.0
-        reward = -float(tracking_penalty(error / self.error_scale))
-        if self.secondary:
-            reward -= self.tavg_weight * float(tracking_penalty(self._tavg_error(self.reactor) / 5.0))
-        reward -= self.actuator_penalty * (abs(rod_cmd) + abs(boron_cmd))
+        reward = self._reward(self.reactor, 0, rod_cmd, boron_cmd)
 
         trip = safety.is_trip(self.limits, self.reactor.peak_power)
         terminated = False
         if trip:
             self._tripped = True
             terminated = True
-            reward = -self.trip_penalty()
             cost = 1.0
         truncated = self.t >= self.steps
 
         self.history.append(self._snapshot(np.array([rod_cmd, boron_cmd]), reward, cost, violations, trip))
         return self._observation(), float(reward), terminated, truncated, self._info(cost, violations, trip)
 
-    def trip_penalty(self) -> float:
-        demand = self.profile[self.t:self.steps + 1]
+    def trip_penalty(self, offset_steps: int = 0) -> float:
+        demand = self.profile[self.t + offset_steps:self.steps + 1]
         discount = self.reward_gamma ** np.arange(len(demand))
         return float(np.sum(discount * tracking_penalty(demand / self.error_scale)))
 

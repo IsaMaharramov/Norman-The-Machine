@@ -111,11 +111,33 @@ def test_shield_stops_the_overshoot_of_the_pid_on_the_axial_core():
     assert plain["max_abs_error_pct"] > 30
     assert shielded["viol_ramp_rate"] == 0
     assert shielded["viol_overpower"] == 0
-    assert shielded["max_abs_error_pct"] < 12
+    assert shielded["max_abs_error_pct"] < 7
+
+
+def test_shield_applies_the_largest_safe_tenth_of_an_action():
+    env = SafetyShield(LoadFollowEnv(hours=1.0))
+    env.reset(seed=0)
+    proposed = np.array([0.1, 0.0], dtype=np.float32)
+    chosen, intervened = env.choose(proposed, np.zeros(2))
+    tenths = round(float(10 * chosen[0] / proposed[0]))
+    assert intervened
+    assert 5 < tenths < 10
+    assert env.severity(env.unwrapped.peek(chosen)) == (False, 0)
+    assert env.severity(env.unwrapped.peek(proposed * ((tenths + 1) / 10))) > (False, 0)
+
+
+def test_shield_keeps_power_when_every_option_breaks_a_limit():
+    env = LoadFollowEnv(scenario="fast_ramp", cycle="random", design="SMR", hours=7.0)
+    _, plain = run_episode(env, PIDController(), seed=3001)
+    _, shielded = run_episode(SafetyShield(env), PIDController(), seed=3001)
+    assert plain["viol_ramp_rate"] > 0
+    assert shielded["viol_ramp_rate"] == 0
+    assert shielded["viol_overpower"] <= 1
+    assert max(h["peak_power"] for h in env.history) < 1.051
 
 
 def test_shield_leaves_the_axial_offset_to_the_controller():
-    env = LoadFollowEnv(scenario="fast_ramp", cycle="MOC", core="axial", hours=3.0)
+    env = LoadFollowEnv(scenario="fast_ramp", cycle="MOC", core="axial", hours=7.0)
     _, m = run_episode(SafetyShield(env), CAOCController(), seed=0)
     assert m["viol_axial_offset"] > 0
     assert m["viol_ramp_rate"] == 0
