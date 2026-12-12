@@ -7,6 +7,7 @@ namespace norman {
 
 constexpr int kStateSize = 17;
 constexpr int kGroups = 6;
+constexpr double kFlowRiseFloor = 0.05;
 
 enum Index : int {
     kPower = 0,
@@ -40,6 +41,7 @@ struct Params {
     double t_fuel_nominal = 650.0;
     double fuel_heat_capacity = 4.27e7;
     double coolant_heat_capacity = 1.2e8;
+    double flow_exponent = 0.0;
 
     double alpha_fuel = -2.5e-5;
     double alpha_moderator = -25.0e-5;
@@ -76,6 +78,8 @@ struct Params {
     double steam_pressure_full() const;
     double tavg_reference(double load) const;
     double coolant_flow_capacity() const;
+    double coolant_flow(double t_coolant, double t_in) const;
+    double coolant_removal_slope(double t_coolant, double t_in) const;
     double fuel_to_coolant_conductance() const;
     double xenon_burn_rate() const;
     double samarium_burn_rate() const;

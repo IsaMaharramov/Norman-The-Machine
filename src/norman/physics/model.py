@@ -73,9 +73,9 @@ def derivatives(p: ReactorParams, y: np.ndarray, rod: float, boron: float, bias:
     dy[C0:C0 + 6] = lambdas * (n - c)
 
     ha = p.fuel_to_coolant_conductance
-    wc = p.coolant_flow_capacity
     q = p.rated_power * n
     t_in = inlet_temperature(p, y)
+    wc = p.coolant_flow(y[TC], t_in)
     dy[TF] = (p.fuel_power_fraction * q - ha * (y[TF] - y[TC])) / p.fuel_heat_capacity
     dy[TC] = (
         (1.0 - p.fuel_power_fraction) * q
@@ -122,14 +122,15 @@ def jacobian(p: ReactorParams, y: np.ndarray, rod: float, boron: float, bias: fl
         J[C0 + i, C0 + i] = -lambdas[i]
 
     ha = p.fuel_to_coolant_conductance
-    wc = p.coolant_flow_capacity
+    t_in = inlet_temperature(p, y)
+    wc = p.coolant_flow(y[TC], t_in)
     cf, cc = p.fuel_heat_capacity, p.coolant_heat_capacity
     J[TF, N] = p.fuel_power_fraction * p.rated_power / cf
     J[TF, TF] = -ha / cf
     J[TF, TC] = ha / cf
     J[TC, N] = (1.0 - p.fuel_power_fraction) * p.rated_power / cc
     J[TC, TF] = ha / cc
-    J[TC, TC] = -(ha + 2.0 * wc) / cc
+    J[TC, TC] = -(ha + p.coolant_removal_slope(y[TC], t_in)) / cc
 
     J[IODINE, N] = p.lambda_iodine
     J[IODINE, IODINE] = -p.lambda_iodine
@@ -166,7 +167,7 @@ def equilibrium_state(p: ReactorParams, power: float) -> np.ndarray:
     y[N] = power
     y[C0:C0 + 6] = power
     t_c = p.tavg_reference(power)
-    t_cold = t_c - p.rated_power * power / (2.0 * p.coolant_flow_capacity)
+    t_cold = t_c - p.rated_power * power / (2.0 * p.coolant_flow(t_c, p.t_inlet))
     y[TC] = t_c
     y[TF] = t_c + p.fuel_power_fraction * p.rated_power * power / p.fuel_to_coolant_conductance
     y[IODINE] = power

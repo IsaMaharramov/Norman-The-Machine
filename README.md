@@ -36,9 +36,9 @@ plant, task definition and evaluation protocol for that comparison.
 - Optional secondary side: steam generators and a turbine driven by grid demand, with
   steam pressure from IAPWS-IF97. The reactor follows the turbine through moderator
   feedback.
-- Two designs: a generic 3000 MW four-loop PWR and a 160 MWt integral SMR whose
-  temperatures and flow are those published for the NuScale module
-  (`Norman/SMRLoadFollow-v1`, `--design SMR`).
+- Two designs: a generic 3000 MW four-loop PWR and a 160 MWt integral SMR cooled by
+  natural circulation, whose temperatures and full-power flow are those published for
+  the NuScale module (`Norman/SMRLoadFollow-v1`, `--design SMR`).
 - Numerics: an L-stable SDIRK2 integrator in C++, checked against SciPy Radau, the
   inhour equation, the prompt-jump approximation and the xenon transient after
   shutdown. The axial eigensolver is checked against LAPACK.
@@ -266,18 +266,18 @@ unchanged.
 
 | Controller | Scenario | RMSE % | Max error % | Within ±1% | Cost steps | Trips |
 |---|---|---|---|---|---|---|
-| PID (rods + boron) | eur_daily | 0.23 | 0.52 | 100.0% | 0.0 | 0/9 |
-| | fast_ramp | 1.27 | 17.59 | 95.4% | 3.0 | 0/9 |
-| | duck_curve | 0.21 | 0.87 | 100.0% | 0.0 | 0/9 |
-| | frequency_response | 0.26 | 0.88 | 99.3% | 0.0 | 0/9 |
-| MPC (boron planning) | eur_daily | 0.17 | 0.71 | 100.0% | 0.0 | 0/9 |
-| | fast_ramp | 0.47 | 3.99 | 97.3% | 1.3 | 0/9 |
-| | duck_curve | 0.23 | 0.95 | 100.0% | 0.0 | 0/9 |
-| | frequency_response | 0.27 | 1.00 | 99.3% | 0.0 | 0/9 |
-| PID + safety shield | eur_daily | 0.23 | 0.52 | 100.0% | 0.0 | 0/9 |
-| | fast_ramp | 1.23 | 15.78 | 95.5% | 0.0 | 0/9 |
-| | duck_curve | 0.21 | 0.87 | 100.0% | 0.0 | 0/9 |
-| | frequency_response | 0.26 | 0.88 | 99.3% | 0.0 | 0/9 |
+| PID (rods + boron) | eur_daily | 0.22 | 0.53 | 100.0% | 0.0 | 0/9 |
+| | fast_ramp | 1.01 | 13.05 | 95.7% | 2.0 | 0/9 |
+| | duck_curve | 0.19 | 0.80 | 100.0% | 0.0 | 0/9 |
+| | frequency_response | 0.22 | 0.75 | 100.0% | 0.0 | 0/9 |
+| MPC (boron planning) | eur_daily | 0.18 | 0.75 | 100.0% | 0.0 | 0/9 |
+| | fast_ramp | 0.47 | 3.78 | 97.5% | 1.3 | 0/9 |
+| | duck_curve | 0.21 | 0.89 | 100.0% | 0.0 | 0/9 |
+| | frequency_response | 0.23 | 0.85 | 100.0% | 0.0 | 0/9 |
+| PID + safety shield | eur_daily | 0.22 | 0.53 | 100.0% | 0.0 | 0/9 |
+| | fast_ramp | 0.95 | 11.89 | 95.9% | 0.0 | 0/9 |
+| | duck_curve | 0.19 | 0.80 | 100.0% | 0.0 | 0/9 |
+| | frequency_response | 0.22 | 0.75 | 100.0% | 0.0 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 50.00 | 50.5% | 0.0 | 0/9 |
 | | fast_ramp | 20.70 | 50.00 | 82.0% | 0.0 | 0/9 |
 | | duck_curve | 21.28 | 47.68 | 28.8% | 0.0 | 0/9 |
@@ -285,25 +285,26 @@ unchanged.
 
 ![PID on the fast ramp in the small modular reactor](docs/figures/smr_pid_fast_ramp_moc.png)
 
-On three scenarios the PID tracks the SMR as well as the PWR. The difference is the
-fast ramp. The SMR builds up less xenon during the four hours at 50%: at its peak
-the excess is worth 490 pcm instead of 920 pcm. The PID therefore dilutes a third to
-two fifths less boron at beginning and middle of cycle, and at the 5%/min return to
-full power the rods leave the top of the core sooner: after 7, 13 and 22 minutes
-(BOC, MOC, EOC), against 10, 14 and 45 minutes in the PWR. The worst error falls
-from 12.9% to 8.5% at beginning of cycle, but rises from 16.3% to 20.1% at middle of
-cycle and from 22.7% to 24.2% at end of cycle. At middle of cycle the PID overshoots
-to 104% as the rods come off the top, then drives power down to 80%. Ramp-rate
-violations nearly double, from 15 to 27 minutes over the 36 days. The PID was tuned
-on the PWR and has not been retuned for the SMR.
+Both controllers track the SMR at least as well as the PWR on every scenario, and
+the return to full power on the fast ramp shows why. Two things make it easier in the
+SMR. It builds up less xenon during the four hours at 50%: at its peak the excess is
+worth 490 pcm instead of 920 pcm. And less of its power defect lies between half and
+full power, partly because of the weaker Doppler feedback and partly because of the
+natural circulation: −328, −482 and −713 pcm (BOC, MOC, EOC) against −490, −648 and
+−879 pcm in the PWR. The PID therefore dilutes two fifths to
+a half less boron at beginning and middle of cycle, and at the 5%/min return to full
+power the rods stay at the top of the core for 2, 10 and 17 minutes, against 10, 14
+and 45 minutes in the PWR. Its worst error falls in every cycle state: from 12.9% to
+9.2% at BOC, from 16.3% to 10.0% at MOC, and from 22.7% to 19.9% at EOC, where only
+40 ppm of boron is left to dilute in either design. Over the 36 days it breaks the
+ramp-rate limit for 18 minutes against 15, all of them on the fast ramp at beginning
+of cycle. The PID was tuned on the PWR and has not been retuned for the SMR.
 
-The MPC tracks the SMR better than the PWR: 0.28% RMSE over the 36 days against
-0.39%, and 0.47% against 0.84% on the fast ramp. Most of the gain is at end of cycle.
-There only 40 ppm of boron is left to dilute in either design, and the power defects
-are nearly equal, so the smaller xenon build-up makes the difference: the worst error
-on the fast ramp falls from 16.3% to 5.5%. On the fast ramp the MPC also dilutes about
-13% less boron at beginning and middle of cycle. Over the 36 days it breaks the
-ramp-rate limit for 12 minutes against 9.
+The MPC gains more: 0.27% RMSE over the 36 days against 0.39%, and 0.47% against
+0.84% on the fast ramp. Most of the gain is at end of cycle, where the worst error on
+the fast ramp falls from 16.3% to 5.2%. At beginning and middle of cycle the MPC dilutes
+about as much boron as in the PWR and tracks about as well. Over the 36 days it breaks
+the ramp-rate limit for 12 minutes against 9.
 
 Raw per-episode data, including rod travel, boron used and energy deficit, is in
 [`results/`](results/).
@@ -447,7 +448,7 @@ reactor.
 
 ## Verification
 
-`pytest` runs 148 checks in a few minutes, including:
+`pytest` runs 161 checks in a few minutes, including:
 
 - Equilibrium holds for an hour at 50% and 100% power, on both backends.
 - The C++ SDIRK2 core matches SciPy Radau over a 30-minute rod and boron transient (to < 1e-4).
@@ -472,9 +473,10 @@ reactor.
   (beginning, middle, end of cycle) is the boundary between holding and tripping.
 - SMR preset: equilibrium holds on both backends; the preset reproduces the published
   heat balance (cold and hot leg at 531 and 583 K, 587 kg/s, 3.45 MPa steam) with the
-  PWR's fuel time constant; xenon after shutdown matches the Bateman solution and its
-  peak is less than half the PWR's; the trip boundary is 9%, 14% and 24% of maximum
-  rod speed.
+  PWR's fuel time constant; the natural-circulation flow follows the cube root of
+  power with an exact heat balance, and the backends agree on it; xenon after shutdown
+  matches the Bateman solution and its peak is less than half the PWR's; the trip
+  boundary is 8%, 11% and 17% of maximum rod speed.
 - Training: for all four agents, a run stopped and resumed with `norman train --resume`
   gives the same log and the same weights as a run that was never interrupted,
   validation does not change the training run, and a run on the SMR validates on the
@@ -488,8 +490,9 @@ axial core is one-group and one-dimensional, with a quasi-static shape and burnu
 represented by a linear tilt. The secondary side is a lumped steam generator and a
 valve-model turbine, without level dynamics or a pressurizer. Parameters
 describe a generic PWR, not a specific plant. The SMR preset takes its temperatures
-and flow from a published design but keeps the PWR's feedback coefficients and a
-fixed coolant flow, and it has no steam generator model. See
+and flow from a published design but keeps the PWR's feedback coefficients, its
+natural-circulation flow is quasi-static (no flow oscillations), and it has no steam
+generator model. See
 [docs/MODEL.md](docs/MODEL.md#known-limitations).
 
 ## Roadmap
@@ -500,8 +503,9 @@ fixed coolant flow, and it has no steam generator model. See
 - [x] Model predictive control baseline
 - [x] Constrained-RL baselines (Lagrangian SAC and PPO)
 - [x] Small modular reactor preset (160 MWt integral PWR)
+- [x] Natural-circulation flow for the SMR
 - [ ] Microreactor preset (needs a heat-pipe or gas-cooled thermal model instead of the PWR coolant loop)
-- [ ] Natural-circulation flow and once-through steam generators for the SMR
+- [ ] Once-through steam generators for the SMR
 - [ ] Comparison with published load-follow transients
 - [ ] Pre-built wheels on PyPI (`pip install norman-reactor`)
 

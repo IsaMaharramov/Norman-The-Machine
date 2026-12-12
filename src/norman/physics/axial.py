@@ -62,6 +62,8 @@ class PythonAxialCore:
         self.axial = axial or AxialParams()
         self.params.validate()
         self.axial.validate()
+        if self.params.flow_exponent:
+            raise ValueError("natural-circulation flow is modeled for the point core only")
         n = self.axial.nodes
         self.node_height = self.axial.height / n
         self.a_diag, self.a_off = leakage_matrix(self.axial)
@@ -249,6 +251,8 @@ class CppAxialCore:
         self.axial = axial or AxialParams()
         self.params.validate()
         self.axial.validate()
+        if self.params.flow_exponent:
+            raise ValueError("natural-circulation flow is modeled for the point core only")
         native = _core.AxialParams()
         for name in AxialParams.__dataclass_fields__:
             setattr(native, name, getattr(self.axial, name))

@@ -9,6 +9,7 @@ import numpy as np
 from norman.physics.water import saturation_pressure
 
 PCM = 1e-5
+FLOW_RISE_FLOOR = 0.05
 
 KEEPIN_U235_FRACTIONS = (0.033, 0.219, 0.196, 0.395, 0.115, 0.042)
 KEEPIN_U235_DECAY = (0.0124, 0.0305, 0.111, 0.301, 1.14, 3.01)
@@ -29,6 +30,7 @@ class ReactorParams:
     t_fuel_nominal: float = 650.0
     fuel_heat_capacity: float = 4.27e7
     coolant_heat_capacity: float = 1.2e8
+    flow_exponent: float = 0.0
 
     alpha_fuel: float = -2.5 * PCM
     alpha_moderator: float = -25.0 * PCM
@@ -70,7 +72,8 @@ class ReactorParams:
         return saturation_pressure(self.t_saturation_full)
 
     def tavg_reference(self, load: float) -> float:
-        return self.t_inlet + (self.t_coolant_nominal - self.t_inlet) * load
+        rise = load if self.flow_exponent == 0.0 else max(load, 0.0) ** (1.0 / (1.0 + self.flow_exponent))
+        return self.t_inlet + (self.t_coolant_nominal - self.t_inlet) * rise
 
     @property
     def betas(self) -> np.ndarray:
@@ -83,6 +86,17 @@ class ReactorParams:
     @property
     def coolant_flow_capacity(self) -> float:
         return self.rated_power / (2.0 * (self.t_coolant_nominal - self.t_inlet))
+
+    def coolant_flow(self, t_coolant: float, t_in: float) -> float:
+        if self.flow_exponent == 0.0:
+            return self.coolant_flow_capacity
+        rise = max((t_coolant - t_in) / (self.t_coolant_nominal - self.t_inlet), FLOW_RISE_FLOOR)
+        return self.coolant_flow_capacity * rise ** self.flow_exponent
+
+    def coolant_removal_slope(self, t_coolant: float, t_in: float) -> float:
+        rise = (t_coolant - t_in) / (self.t_coolant_nominal - self.t_inlet)
+        gain = 1.0 + self.flow_exponent if rise > FLOW_RISE_FLOOR else 1.0
+        return 2.0 * self.coolant_flow(t_coolant, t_in) * gain
 
     @property
     def fuel_to_coolant_conductance(self) -> float:
@@ -136,10 +150,14 @@ class ReactorParams:
             raise ValueError("six delayed-neutron groups are required")
         if not math.isclose(sum(self.group_fractions), 1.0, abs_tol=1e-6):
             raise ValueError("delayed-neutron group fractions must sum to 1")
-        if self.t_fuel_nominal <= self.t_coolant_nominal <= self.t_inlet:
+        if not self.t_fuel_nominal > self.t_coolant_nominal > self.t_inlet:
             raise ValueError("nominal temperatures must satisfy T_fuel > T_coolant > T_inlet")
         if self.t_saturation_full >= self.t_inlet:
             raise ValueError("full-load saturation temperature must be below the cold-leg temperature")
+        if not 0.0 <= self.flow_exponent <= 1.0:
+            raise ValueError("flow_exponent must be between 0 (forced flow) and 1")
+        if self.flow_exponent and self.secondary:
+            raise ValueError("natural-circulation flow is not available with the secondary side")
         positive = (
             "beta", "generation_time", "rated_power", "fuel_heat_capacity",
             "coolant_heat_capacity", "rod_speed_max", "boron_rate_max", "substep",
@@ -173,7 +191,7 @@ DESIGN_PRESETS = {
     "SMR": dict(
         rated_power=160.0e6, t_inlet=258.0, t_coolant_nominal=284.0, t_fuel_nominal=458.0,
         fuel_heat_capacity=4.47e6, coolant_heat_capacity=1.26e7, nominal_flux=2.55e13,
-        t_saturation_full=241.7,
+        t_saturation_full=241.7, flow_exponent=0.5,
     ),
 }
 

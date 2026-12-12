@@ -10,11 +10,23 @@ from norman.envs.load_follow import AXIAL_OBS, LoadFollowEnv
 from norman.evaluation import run_episode
 from norman.physics.axial import AxialParams, CppAxialCore, PythonAxialCore, leakage_matrix, make_axial_core
 from norman.physics.backend import cpp_available
-from norman.physics.params import CYCLE_INITIAL_BORON, cycle_params
+from norman.physics.params import CYCLE_INITIAL_BORON, cycle_params, design_params
 from norman.physics.plant import AxialPlant
 
 BACKENDS = ["python"] + (["cpp"] if cpp_available() else [])
 needs_cpp = pytest.mark.skipif(not cpp_available(), reason="C++ core not built")
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_axial_core_rejects_natural_circulation(backend):
+    with pytest.raises(ValueError):
+        make_axial_core(design_params("SMR"), backend=backend)
+    if backend == "cpp":
+        from norman import _core
+        from norman.physics.backend import native_params
+
+        with pytest.raises(ValueError):
+            _core.AxialCore(native_params(design_params("SMR")), _core.AxialParams())
 
 
 @pytest.mark.parametrize("backend", BACKENDS)

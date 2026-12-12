@@ -62,7 +62,7 @@ def test_runaway_withdrawal_trips_and_ends_episode():
 
 @pytest.mark.parametrize(("design", "cycle", "safe", "trips"), [
     ("PWR", "BOC", 0.11, 0.13), ("PWR", "MOC", 0.155, 0.175), ("PWR", "EOC", 0.235, 0.26),
-    ("SMR", "BOC", 0.08, 0.10), ("SMR", "MOC", 0.13, 0.155), ("SMR", "EOC", 0.225, 0.25),
+    ("SMR", "BOC", 0.07, 0.085), ("SMR", "MOC", 0.10, 0.12), ("SMR", "EOC", 0.155, 0.18),
 ])
 def test_one_minute_withdrawal_margin_at_full_power(design, cycle, safe, trips):
     outcomes = []
@@ -112,6 +112,7 @@ def test_smr_task_is_registered_and_uses_the_smr_plant():
         plant = LoadFollowEnv(design="smr", randomize=randomize, hours=0.25)
         plant.reset(seed=0)
         assert plant.reactor.params.rated_power == 160.0e6
+        assert plant.reactor.params.flow_exponent == 0.5
         assert plant.limits.fuel_temperature == 478.0
 
 

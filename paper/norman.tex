@@ -53,9 +53,9 @@ integral rod worth that emerges from the flux shape rather than being prescribed
 optional secondary side, with steam generators, a pressure-limited turbine and steam
 properties from IAPWS-IF97, makes the reactor follow the turbine through moderator
 feedback, as a real PWR does. A second design preset describes a 160\,MWth integral
-small modular reactor from its published heat balance: at half the flux its xenon
-transients are about half as large, but weaker Doppler feedback narrows its margin to a
-trip.
+small modular reactor cooled by natural circulation, built from its published heat
+balance: at half the flux its xenon transients are about half as large, but weaker
+Doppler feedback and the natural-circulation flow narrow its margin to a trip.
 Every numerical component is verified against analytic results: the inhour equation
 (error below 0.10\%), the closed-form xenon transient after shutdown (below
 0.01\%), and the second-order convergence of the eigenvalue (observed
@@ -159,8 +159,20 @@ Fuel and coolant are lumped into one node each:
   C_c \frac{\dd T_c}{\dd t} &= (1 - f_f) P_0 n + hA\,(T_f - T_c) - 2\dot m c_p\,(T_c - T_{in}),
 \end{align}
 where $T_c$ is the average coolant temperature, so that the core temperature rise is
-$2(T_c - T_{in})$. The conductance $hA$ and the flow capacity $\dot m c_p$ follow from
-the nominal temperatures, so the full-power steady state is exact by construction.
+$2(T_c - T_{in})$. The conductance $hA$ and the full-power flow capacity
+$(\dot m c_p)_0$ follow from the nominal temperatures, so the full-power steady state is
+exact by construction. With pumped flow $\dot m c_p = (\dot m c_p)_0$. For a design
+cooled by natural circulation the flow follows the core temperature rise,
+\begin{equation}
+  \dot m c_p = (\dot m c_p)_0\, x^{k}, \qquad
+  x = \max\left(\frac{T_c - T_{in}}{T_{c,0} - T_{in}},\, 0.05\right),
+  \label{eq:nc}
+\end{equation}
+the quasi-static momentum balance of a single-phase loop: the buoyancy head grows with
+the temperature rise, and losses that grow with the square of the flow give $k = 1/2$.
+At steady state the flow is then proportional to the cube root of power and the
+temperature rise to $P^{2/3}$~\cite{farawila2015}. The floor keeps the flow positive
+near zero power.
 
 \subsection{Fission-product poisons}
 
@@ -256,7 +268,8 @@ fuel temperature limit keeps the PWR's relative margin (\cref{tab:limits}).
     \midrule
     $P_0$ & 3000\,MWth & 160\,MWth & Design rating~\cite{nuscale2020} \\
     $T_{in}$, $T_{c,0}$ & 292, 308\,$^\circ$C & 258, 284\,$^\circ$C & Cold leg 531\,K, hot leg 583\,K~\cite{guo2022} \\
-    $\dot m c_p$ & $9.4\times10^{7}$\,W/K & $3.08\times10^{6}$\,W/K & 587\,kg/s~\cite{guo2022} \\
+    $(\dot m c_p)_0$ & $9.4\times10^{7}$\,W/K & $3.08\times10^{6}$\,W/K & 587\,kg/s~\cite{guo2022} \\
+    $k$ & 0 (pumped) & 0.5 & Natural circulation, \cref{eq:nc}~\cite{farawila2015} \\
     $T_{f,0}$ & 650\,$^\circ$C & 458\,$^\circ$C & Rise scaled by linear heat rate \\
     $C_f$ & $4.27\times10^{7}$\,J/K & $4.47\times10^{6}$\,J/K & Scaled by rod length \\
     $C_c$ & $1.2\times10^{8}$\,J/K & $1.26\times10^{7}$\,J/K & Scaled by rod length \\
@@ -271,11 +284,18 @@ Two differences matter for load following. At half the flux, equilibrium xenon i
 1570\pcm{} after 8.2\,h, against 3920\pcm{} after 9.5\,h (\cref{fig:smr}). At the lower
 linear heat rate the fuel heats less per unit of power, so the Doppler power defect from
 zero to full power is about half that of the large PWR ($-440$ against $-790$\pcm{} at
-BOC). The larger coolant temperature rise only partly compensates: one minute of rod
-withdrawal from full power trips the module at 9.2, 14.2 and 24.0\% of maximum speed
-(BOC, MOC, EOC), against 12.3, 16.6 and 24.7\% for the large PWR. The preset runs on
-the point task only. Its coolant flow is fixed at the full-power value, whereas
-natural-circulation flow falls roughly with the cube root of power, and its helical-coil
+BOC), and the larger coolant temperature rise only partly compensates. Natural
+circulation leaves the total defect unchanged but shifts feedback toward low power:
+near full power the coolant heats by two thirds as much per unit of power as with pumped
+flow, and the power coefficient is $-6.3$, $-9.1$ and $-13.3$\,pcm/\% (BOC, MOC, EOC)
+against $-9.8$, $-13.0$ and $-17.6$\,pcm/\% in the large PWR. One minute of rod
+withdrawal from full power trips the module at 7.8, 11.1 and 16.8\% of maximum speed,
+against 12.3, 16.6 and 24.7\% for the large PWR (9.2, 14.2 and 24.0\% for the module
+with pumped flow). The preset runs on the point task only. Its flow is quasi-static,
+without loop inertia or the transport delay through the riser, so it cannot show
+natural-circulation flow oscillations~\cite{farawila2015}; if wall friction with a
+Blasius factor dominated the losses, the steady flow would scale as
+$P^{0.364}$~\cite{vijayan2008}, about 2\% less at half power. The helical-coil
 once-through steam generators are not modeled.
 
 \section{Axial core}\label{sec:axial}
@@ -523,6 +543,7 @@ continuous-integration suite.
     Equilibrium held for 1\,h at 50\% and 100\% & exact steady state & $<10^{-9}$ \\
     Analytic Jacobian & central differences & $<10^{-5}$ rel. \\
     C++ SDIRK2 vs.\ Radau, 30\,min random actuation & independent solver & $<10^{-4}$ \\
+    Natural-circulation flow at 30, 50, 100\% power & $\dot m \propto P^{1/3}$, heat balance & $<10^{-12}$ rel. \\
     Prompt jump after a 0.2\$ step & $\beta/(\beta-\rho)$ & $<1\%$ \\
     Stable period, 10--400\pcm{} steps & inhour equation & $\le 0.10\%$ \\
     Xe-135 after shutdown & Bateman solution & $\le0.01\%$ \\
@@ -978,21 +999,21 @@ better control.
 \end{figure}
 
 \paragraph{Small modular reactor.} On the SMR preset (\cref{sec:smr}) the controllers
-run unchanged. On three scenarios the classical controller tracks the module as well as
-the large PWR (0.21--0.26\% RMSE against 0.22--0.29\%); the fast ramp differs
-(\cref{tab:results-smr}). During the four hours at half power the module builds up less
-xenon: at its peak the excess is worth 490\pcm{} against 920\pcm. The classical
-controller therefore dilutes a third to two fifths less boron at BOC and MOC, and at the
-5\%/min return to full power its rods leave the top of the core sooner, after 7, 13 and
-22 minutes against 10, 14 and 45. Its worst error falls from 12.9\% to 8.5\% at BOC but
-rises at MOC and EOC. At MOC it overshoots to 104\% as the rods come off the top and then
-drives power down to 80\% (\cref{fig:smr}), and over the 36 days it breaks the ramp-rate
-limit for 27 minutes against 15. The predictive controller gains instead: its RMSE over
-the 36 days falls from 0.39\% to 0.28\%, mostly on the fast ramp at EOC. There
-both designs have only 40\,ppm of boron left to dilute and nearly equal power defects,
-so the smaller xenon build-up decides, and the worst error falls from 16.3\% to 5.5\%.
-The controllers were designed for the large PWR and have not been retuned for the
-module.
+run unchanged, and both track the module at least as well as the large PWR on every
+scenario (\cref{tab:results-smr}). The return to full power on the fast ramp is easier
+in the module for two reasons. During the four hours at half power it builds up less
+xenon: at its peak the excess is worth 490\pcm{} against 920\pcm. And less of its power
+defect lies between half and full power, partly because of the weaker Doppler feedback
+and partly because of the natural circulation: $-328$, $-482$ and $-713$\pcm{} (BOC, MOC,
+EOC) against $-490$, $-648$ and $-879$\pcm. The classical controller therefore dilutes
+two fifths to a half less boron at BOC and MOC, its rods stay at the top of the core for
+2, 10 and 17 minutes against 10, 14 and 45, and it returns to full power sooner
+(\cref{fig:smr}). Its worst error falls in every cycle state, and its fast-ramp RMSE
+from 1.34\% to 1.01\%; over the 36 days it breaks the ramp-rate limit for 18 minutes,
+all at BOC, against 15. The predictive controller gains more: its RMSE over the 36 days
+falls from 0.39\% to 0.27\%, mostly on the fast ramp at EOC, where both designs have only
+40\,ppm of boron left to dilute and the worst error falls from 16.3\% to 5.2\%. The
+controllers were designed for the large PWR and have not been retuned for the module.
 
 \begin{table}[!htbp]
   \centering
@@ -1007,9 +1028,9 @@ module.
     Controller & Design & BOC & MOC & EOC & BOC & MOC & EOC & [\%] \\
     \midrule
     PID & PWR & 12.9 & 16.3 & 22.7 & 126 & 126 & 100 & 1.34 \\
-     & SMR & 8.5 & 20.1 & 24.2 & 73 & 86 & 108 & 1.27 \\
+     & SMR & 9.2 & 10.0 & 19.9 & 68 & 77 & 92 & 1.01 \\
     MPC & PWR & 2.8 & 3.8 & 16.3 & 371 & 322 & 54 & 0.84 \\
-     & SMR & 2.9 & 3.6 & 5.5 & 320 & 279 & 40 & 0.47 \\
+     & SMR & 3.3 & 2.8 & 5.2 & 393 & 317 & 53 & 0.47 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1136,7 +1157,9 @@ been validated against plant data. Its main simplifications are:
   \item boron that acts instantly in the core;
   \item representative rather than plant-specific parameters; the small modular reactor
   preset takes its heat balance from a published design but keeps the large PWR's
-  feedback coefficients and a fixed coolant flow.
+  feedback coefficients;
+  \item quasi-static natural-circulation flow, with no loop inertia or riser delay and
+  therefore no flow oscillations.
 \end{itemize}
 The learned baselines are trained from scratch with standard hyperparameters
 (\cref{tab:rl}), for 250 to 750 episodes of at most one simulated day, with three seeds

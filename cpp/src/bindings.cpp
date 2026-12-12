@@ -44,6 +44,7 @@ PYBIND11_MODULE(_core, m) {
         .def_readwrite("t_fuel_nominal", &Params::t_fuel_nominal)
         .def_readwrite("fuel_heat_capacity", &Params::fuel_heat_capacity)
         .def_readwrite("coolant_heat_capacity", &Params::coolant_heat_capacity)
+        .def_readwrite("flow_exponent", &Params::flow_exponent)
         .def_readwrite("alpha_fuel", &Params::alpha_fuel)
         .def_readwrite("alpha_moderator", &Params::alpha_moderator)
         .def_readwrite("boron_worth", &Params::boron_worth)

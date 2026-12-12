@@ -58,7 +58,10 @@ double Params::sg_conductance() const { return rated_power / (t_inlet - t_satura
 
 double Params::steam_pressure_full() const { return saturation_pressure(t_saturation_full); }
 
-double Params::tavg_reference(double load) const { return t_inlet + (t_coolant_nominal - t_inlet) * load; }
+double Params::tavg_reference(double load) const {
+    const double rise = flow_exponent == 0.0 ? load : std::pow(std::max(load, 0.0), 1.0 / (1.0 + flow_exponent));
+    return t_inlet + (t_coolant_nominal - t_inlet) * rise;
+}
 
 double inlet_temperature(const Params& p, const Vec& y) { return p.secondary ? y[kColdLeg] : p.t_inlet; }
 
@@ -81,6 +84,18 @@ double steam_fraction_slope(const Params& p, double t_saturation, double load) {
 
 double Params::coolant_flow_capacity() const {
     return rated_power / (2.0 * (t_coolant_nominal - t_inlet));
+}
+
+double Params::coolant_flow(double t_coolant, double t_in) const {
+    if (flow_exponent == 0.0) return coolant_flow_capacity();
+    const double rise = std::max((t_coolant - t_in) / (t_coolant_nominal - t_inlet), kFlowRiseFloor);
+    return coolant_flow_capacity() * std::pow(rise, flow_exponent);
+}
+
+double Params::coolant_removal_slope(double t_coolant, double t_in) const {
+    const double rise = (t_coolant - t_in) / (t_coolant_nominal - t_inlet);
+    const double gain = rise > kFlowRiseFloor ? 1.0 + flow_exponent : 1.0;
+    return 2.0 * coolant_flow(t_coolant, t_in) * gain;
 }
 
 double Params::fuel_to_coolant_conductance() const {
@@ -122,6 +137,10 @@ void Params::validate() const {
         throw std::invalid_argument("physical parameters must be positive");
     if (!(t_saturation_full < t_inlet))
         throw std::invalid_argument("full-load saturation temperature must be below the cold-leg temperature");
+    if (!(flow_exponent >= 0.0 && flow_exponent <= 1.0))
+        throw std::invalid_argument("flow_exponent must be between 0 (forced flow) and 1");
+    if (flow_exponent != 0.0 && secondary)
+        throw std::invalid_argument("natural-circulation flow is not available with the secondary side");
 }
 
 double Inputs::rod_at(double t) const { return clamp(rod0 + rod_rate * t, 0.0, 1.0); }
@@ -167,11 +186,11 @@ Vec derivatives(const Params& p, const Vec& y, double rod, double boron, double 
     dy[kPower] = (rho - p.beta) / lam * n + delayed / lam + p.neutron_source;
 
     const double ha = p.fuel_to_coolant_conductance();
-    const double wc = p.coolant_flow_capacity();
     const double q = p.rated_power * n;
     const double tf = y[kFuelTemp];
     const double tc = y[kCoolantTemp];
     const double t_in = inlet_temperature(p, y);
+    const double wc = p.coolant_flow(tc, t_in);
     dy[kFuelTemp] = (p.fuel_power_fraction * q - ha * (tf - tc)) / p.fuel_heat_capacity;
     dy[kCoolantTemp] =
         ((1.0 - p.fuel_power_fraction) * q + ha * (tf - tc) - 2.0 * wc * (tc - t_in)) /
@@ -212,7 +231,9 @@ Mat jacobian(const Params& p, const Vec& y, double rod, double boron, double bia
     J[kPower][kSamarium] = -p.samarium_worth_full_power() * n / lam;
 
     const double ha = p.fuel_to_coolant_conductance();
-    const double wc = p.coolant_flow_capacity();
+    const double tc = y[kCoolantTemp];
+    const double t_in = inlet_temperature(p, y);
+    const double wc = p.coolant_flow(tc, t_in);
     const double cf = p.fuel_heat_capacity;
     const double cc = p.coolant_heat_capacity;
     J[kFuelTemp][kPower] = p.fuel_power_fraction * p.rated_power / cf;
@@ -220,7 +241,7 @@ Mat jacobian(const Params& p, const Vec& y, double rod, double boron, double bia
     J[kFuelTemp][kCoolantTemp] = ha / cf;
     J[kCoolantTemp][kPower] = (1.0 - p.fuel_power_fraction) * p.rated_power / cc;
     J[kCoolantTemp][kFuelTemp] = ha / cc;
-    J[kCoolantTemp][kCoolantTemp] = -(ha + 2.0 * wc) / cc;
+    J[kCoolantTemp][kCoolantTemp] = -(ha + p.coolant_removal_slope(tc, t_in)) / cc;
 
     J[kIodine][kPower] = p.lambda_iodine;
     J[kIodine][kIodine] = -p.lambda_iodine;
@@ -258,7 +279,7 @@ Vec equilibrium_state(const Params& p, double power) {
     y[kPower] = power;
     for (int i = 0; i < kGroups; ++i) y[kPrecursor + i] = power;
     const double tc = p.tavg_reference(power);
-    const double t_cold = tc - p.rated_power * power / (2.0 * p.coolant_flow_capacity());
+    const double t_cold = tc - p.rated_power * power / (2.0 * p.coolant_flow(tc, p.t_inlet));
     y[kCoolantTemp] = tc;
     y[kHotLeg] = 2.0 * tc - t_cold;
     y[kSgPrimary] = t_cold;

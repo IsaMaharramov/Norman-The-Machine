@@ -50,6 +50,19 @@ $$C_c\frac{dT_c}{dt} = (1-f_f) P_0 n + hA\,(T_f - T_c) - 2\dot m c_p\,(T_c - T_{
 $hA$ and $\dot m c_p$ come from the nominal full-power temperatures, so the
 full-power steady state is exactly $T_f = T_{f,0}$, $T_c = T_{c,0}$.
 
+With pumped flow, the default, $\dot m c_p$ is constant. A design cooled by natural
+circulation sets a flow exponent $k > 0$ (`flow_exponent`), and the flow then follows
+the core temperature rise:
+
+$$\dot m c_p = (\dot m c_p)_0\, x^{k}, \qquad x = \max\left(\frac{T_c - T_{in}}{T_{c,0} - T_{in}},\ 0.05\right)$$
+
+This is the quasi-static momentum balance of a single-phase loop. The buoyancy head
+grows with the density difference between the riser and the downcomer, so with the core
+temperature rise, and the loop losses grow with the square of the flow; together they
+give $k = 1/2$. At steady state the heat balance then makes the flow proportional to the
+cube root of power and the core temperature rise proportional to $P^{2/3}$ (Farawila et
+al., 2015). The floor at 5% of the nominal rise keeps the flow positive near zero power.
+
 ### Fission-product poisons
 
 With $\varphi = n\,\varphi_0$, the normalized iodine–xenon and promethium–samarium chains are
@@ -131,7 +144,8 @@ rod, 10.7 t of UO₂, 8.0 kW/m at 160 MW).
 | Rated thermal power $P_0$ | 3000 MW | 160 MW | Design certification rating |
 | $T_{in}$ | 292 °C | 258 °C | Published cold leg, 531 K |
 | $T_{c,0}$ | 308 °C | 284 °C | Mean of the cold leg and the published hot leg, 583 K |
-| Coolant flow capacity $\dot m c_p$ | 9.4e7 W/K | 3.08e6 W/K | Follows from $P_0$ and the 52 K rise; equals the published 587 kg/s at $c_p$ = 5.24 kJ/kg/K |
+| Full-power flow capacity $(\dot m c_p)_0$ | 9.4e7 W/K | 3.08e6 W/K | Follows from $P_0$ and the 52 K rise; equals the published 587 kg/s at $c_p$ = 5.24 kJ/kg/K |
+| Flow exponent $k$ | 0 (pumped) | 0.5 | Natural circulation: buoyancy balanced by losses that grow with the square of the flow |
 | $T_{f,0}$ | 650 °C | 458 °C | Fuel-to-coolant rise scaled by the linear heat rate (×0.509) |
 | $C_f$ | 4.27e7 J/K | 4.47e6 J/K | Scaled by rod length (×0.105); keeps the 5 s fuel time constant of the same rod |
 | $C_c$ | 1.2e8 J/K | 1.26e7 J/K | Scaled by rod length; core transit about three times slower than in the PWR |
@@ -148,20 +162,28 @@ Two differences matter for load following. Both are checked by the tests.
 - Smaller xenon transients. At half the PWR flux, the equilibrium xenon worth is
   2080 pcm instead of 2360 pcm, and the extra xenon after a shutdown from full power
   peaks at 1570 pcm after 8.2 h, against 3920 pcm after 9.5 h in the PWR.
-- Less margin to a trip, most of all at beginning of cycle. At the lower linear heat
-  rate the fuel heats less per unit of power, so the Doppler power defect is about half
-  of the PWR's (−440 against −790 pcm from zero to full power at BOC). The larger
-  coolant temperature rise only partly makes up for it, least at BOC, where the
-  moderator coefficient is smallest: the total power defect is −750 against −980 pcm
-  at BOC, −1150 against −1300 at MOC, and about −1750 in both at EOC. From full power,
-  one minute of rod withdrawal trips the SMR at 9.2, 14.2 and 24.0% of maximum speed
-  (BOC, MOC, EOC), against 12.3, 16.6 and 24.7% for the PWR.
+- Less margin to a trip in every cycle state. At the lower linear heat rate the fuel
+  heats less per unit of power, so the Doppler power defect is about half of the PWR's
+  (−440 against −790 pcm from zero to full power at BOC). The larger coolant
+  temperature rise makes up for part of it: the total power defect from zero to full
+  power is −750 against −980 pcm at BOC, −1150 against −1300 at MOC, and about −1750
+  in both at EOC. Natural circulation leaves these totals unchanged but shifts feedback
+  toward low power. The flow rises with the core temperature, so near full power the
+  coolant heats by only two thirds as much per unit of power as with pumped flow, and
+  the power coefficient there is −6.3, −9.1 and −13.3 pcm/% (BOC, MOC, EOC) against
+  −9.8, −13.0 and −17.6 pcm/% in the PWR. From full power, one minute of rod
+  withdrawal trips the SMR at 7.8, 11.1 and 16.8% of maximum speed, against 12.3, 16.6
+  and 24.7% for the PWR. With pumped flow the SMR would trip at 9.2, 14.2 and 24.0%.
 
-The preset is limited to the point task. The coolant flow is fixed at its full-power
-value, while in the real module natural-circulation flow falls with power, roughly as
-its cube root; at part load the core temperature rise is therefore smaller here than in
-the plant. The helical-coil once-through steam generators and their superheated steam
-are not modeled, so the plant task and the axial task use the PWR only.
+The preset is limited to the point task. The natural-circulation flow is quasi-static:
+it follows the core temperature at once, without the inertia of the loop or the delay
+while warmer water fills the riser, so the model cannot show the flow oscillations whose
+stability Farawila et al. (2015) analyze. The exponent assumes losses that grow with the
+square of the flow, as form losses do; if wall friction with a Blasius factor dominated
+instead, the steady flow would scale as $P^{0.364}$ (Vijayan et al., 2008), about 2%
+less at half power. The helical-coil once-through steam generators and their
+superheated steam are not modeled, so the plant task and the axial task use the PWR
+only.
 
 ## Axial core (`core="axial"`)
 
@@ -381,10 +403,12 @@ with the C++ core, so the agreement between the two is a real check.
 
 | Test | Reference |
 |---|---|
-| Equilibrium stays steady for one hour at 50% and 100% power | Exact steady state |
-| Analytic Jacobian matches finite differences | Central differences |
-| C++ and Python right-hand sides agree | Agreement to round-off |
-| C++ SDIRK2 transient matches SciPy Radau over 30 min of random rod/boron moves | Difference < 1e-4 |
+| Equilibrium stays steady for one hour at 50% and 100% power, both designs | Exact steady state |
+| Analytic Jacobian matches finite differences, pumped and natural-circulation flow | Central differences |
+| C++ and Python right-hand sides agree, pumped and natural-circulation flow | Agreement to round-off |
+| C++ SDIRK2 transient matches SciPy Radau over 30 min of random rod/boron moves, both designs | Difference < 1e-4 |
+| Natural circulation: steady flow at 30, 50 and 100% power | Cube root of power, exact heat balance |
+| Natural circulation: coolant heating per unit of power at full power | Two thirds of the pumped-flow value |
 | Prompt jump after a 0.2$ step | $n_+/n_- = \beta/(\beta-\rho)$, within 1% |
 | Stable period after +20 and +100 pcm steps | Root of the inhour equation, within 0.5% |
 | Xenon after shutdown: whole curve, peak value and peak time | Closed-form Bateman solution, within 1% |
@@ -426,8 +450,9 @@ with the C++ core, so the agreement between the two is a real check.
 - Boron acts instantly in the core. Mixing and transport delays are ignored.
 - Representative parameters. Coefficients describe a generic PWR, not a specific
   core design or burnup state.
-- SMR preset. Fixed coolant flow instead of natural circulation, PWR feedback
-  coefficients, and no once-through steam generator, so it runs on the point task only.
+- SMR preset. Quasi-static natural-circulation flow (no loop inertia or riser delay,
+  so no flow oscillations), PWR feedback coefficients, and no once-through steam
+  generator, so it runs on the point task only.
 
 ## References
 
@@ -440,3 +465,5 @@ with the C++ core, so the agreement between the two is a real check.
 - European Utility Requirements for LWR Nuclear Power Plants (EUR), manoeuvrability requirements.
 - Z. Guo, S. Xiao, K. Y. Chung, "Steady-state thermal hydraulic modelling and turbine trip transient simulation of the NuScale integral pressurised water reactor using the ASTEC code", *Front. Energy Res.* 10:1036142, 2022, doi:10.3389/fenrg.2022.1036142.
 - NuScale Power, LLC, *NuScale Standard Plant Design Certification Application*, Chapter 4: Reactor, U.S. NRC, 2020.
+- Y. M. Farawila, D. R. Todd, M. J. Ades, "Analytical stability analogue for a single-phase natural circulation loop", *Proc. NURETH-16*, Chicago, 2015, pp. 5546–5558.
+- P. K. Vijayan, A. K. Nayak, D. Saha, M. R. Gartia, "Effect of loop diameter on the steady state and stability behaviour of single-phase and two-phase natural circulation loops", *Sci. Technol. Nucl. Install.* 2008:672704, 2008, doi:10.1155/2008/672704.

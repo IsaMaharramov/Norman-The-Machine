@@ -103,8 +103,10 @@ The point task on the 160 MWt integral SMR preset (`design="SMR"`, see
 reward, limits and protocol are those of `Norman/LoadFollow-v1`, with one exception:
 the fuel temperature limit is 478 °C, the same margin over the full-power fuel
 temperature as the PWR's 690 °C. All powers are fractions of the SMR's rating, and
-energy deficits are in MWh of its 160 MW. The axial and plant tasks are not available
-for this design.
+energy deficits are in MWh of its 160 MW. The coolant flow is natural circulation, so
+it falls with power and the core runs hotter at part load than it would with pumps (an
+average coolant temperature of 274.4 °C at half power instead of 271 °C). The axial and
+plant tasks are not available for this design.
 
 ```bash
 norman evaluate --design SMR --controller pid --out results/smr_pid.json

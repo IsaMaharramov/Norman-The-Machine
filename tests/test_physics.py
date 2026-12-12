@@ -30,9 +30,11 @@ def test_equilibrium_is_steady(backend, power, design):
     assert r.reactivity() == pytest.approx(source_supported, rel=1e-6, abs=1e-15)
 
 
-@pytest.mark.parametrize("secondary,load", [(False, 1.0), (True, 0.7), (True, 1.2)])
-def test_jacobian_matches_finite_differences(secondary, load):
-    p = ReactorParams(secondary=secondary)
+@pytest.mark.parametrize("p,load", [
+    (ReactorParams(), 1.0), (ReactorParams(secondary=True), 0.7), (ReactorParams(secondary=True), 1.2),
+    (design_params("SMR"), 1.0),
+], ids=["point", "plant-0.7", "plant-1.2", "natural-circulation"])
+def test_jacobian_matches_finite_differences(p, load):
     size = model.STATE_SIZE
     y = model.equilibrium_state(p, 0.7) * (1.0 + 0.002 * np.random.default_rng(1).standard_normal(size))
     J = model.jacobian(p, y, 0.3, 600.0, 0.08, load)
@@ -58,9 +60,9 @@ def test_cpp_defaults_match_python():
 
 
 @needs_cpp
-@pytest.mark.parametrize("secondary", [False, True])
-def test_cpp_derivatives_match_python(secondary):
-    p = ReactorParams(secondary=secondary)
+@pytest.mark.parametrize("p", [ReactorParams(), ReactorParams(secondary=True), design_params("SMR")],
+                         ids=["point", "plant", "natural-circulation"])
+def test_cpp_derivatives_match_python(p):
     cpp, ref = CppReactor(p), PythonReactor(p)
     cpp.reset(1.0, 0.25, 650.0)
     ref.reset(1.0, 0.25, 650.0)
@@ -72,8 +74,9 @@ def test_cpp_derivatives_match_python(secondary):
 
 
 @needs_cpp
-def test_cpp_transient_matches_scipy_radau():
-    p = ReactorParams()
+@pytest.mark.parametrize("design", sorted(DESIGN_PRESETS))
+def test_cpp_transient_matches_scipy_radau(design):
+    p = design_params(design)
     cpp, ref = CppReactor(p), PythonReactor(p)
     for r in (cpp, ref):
         r.reset(1.0, 0.25, 650.0)
@@ -171,6 +174,38 @@ def test_smr_preset_reproduces_the_published_heat_balance():
     assert saturation_pressure(p.t_saturation_full) == pytest.approx(3.45, abs=0.01)
     tau = p.fuel_heat_capacity / p.fuel_to_coolant_conductance
     assert tau == pytest.approx(pwr.fuel_heat_capacity / pwr.fuel_to_coolant_conductance, rel=0.01)
+
+
+@pytest.mark.parametrize("power", [0.3, 0.5, 1.0])
+def test_natural_circulation_flow_follows_the_cube_root_of_power(power):
+    p = design_params("SMR")
+    y = model.equilibrium_state(p, power)
+    flow = p.coolant_flow(y[model.TC], p.t_inlet)
+    assert flow / p.coolant_flow_capacity == pytest.approx(power ** (1.0 / 3.0), rel=1e-12)
+    assert 2.0 * flow * (y[model.TC] - p.t_inlet) == pytest.approx(p.rated_power * power, rel=1e-12)
+
+
+def test_natural_circulation_heats_the_coolant_less_per_unit_of_power():
+    natural = design_params("SMR")
+    forced = natural.replace(flow_exponent=0.0)
+
+    def heating(p):
+        return (model.equilibrium_state(p, 1.0)[model.TC] - model.equilibrium_state(p, 0.999)[model.TC]) / 0.001
+
+    assert heating(natural) / heating(forced) == pytest.approx(1.0 / 1.5, rel=1e-3)
+    assert natural.tavg_reference(0.0) == forced.tavg_reference(0.0) == natural.t_inlet
+
+
+@pytest.mark.parametrize("changes", [dict(flow_exponent=1.5), dict(flow_exponent=-0.1),
+                                     dict(flow_exponent=0.5, secondary=True), dict(t_inlet=320.0)])
+def test_invalid_flow_and_temperature_settings_are_rejected(changes):
+    with pytest.raises(ValueError):
+        ReactorParams(**changes).validate()
+    if cpp_available():
+        from norman.physics.backend import native_params
+
+        with pytest.raises(ValueError):
+            native_params(ReactorParams(**changes)).validate()
 
 
 def test_lower_flux_gives_a_smaller_xenon_peak():

@@ -63,8 +63,19 @@
   The preset runs on the point task; the axial and plant tasks reject it. Results for
   PID, MPC, PID + shield and Hold are in `results/smr_*.json`, and `docs/MODEL.md`
   lists every value with its source.
+- Natural-circulation coolant flow (`flow_exponent`, 0.5 in the SMR preset): the flow
+  follows the core temperature rise through a quasi-static momentum balance, so at
+  steady state it scales with the cube root of power. The T_avg reference, the
+  equilibrium state and the analytic Jacobian follow it in both backends. Pumped flow
+  stays the default, and every PWR result is unchanged. The SMR results were
+  regenerated with it: near full power the module now has less feedback and trips at
+  a lower rod speed, but it needs less reactivity to return from half power, and the
+  PID's fast-ramp RMSE falls from 1.27% to 1.01%.
 
 ### Fixed
+- `ReactorParams.validate` accepted temperatures in the wrong order, because a chained
+  comparison only caught a fully reversed ordering. It now requires fuel above coolant
+  above inlet, as the C++ core does.
 - `norman evaluate` wrote no results file on Windows consoles when the table contained
   non-ASCII characters. Results are now written first and the table header is ASCII.
 - Validation during `norman train --plant` ran on the point task.

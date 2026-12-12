@@ -6,9 +6,10 @@ The most valuable ones are:
 1. Physics review. If a parameter, equation or simplification is wrong or
    misleading for a PWR, open an issue with a reference. Model credibility comes first.
 2. Model extensions. The open roadmap items in the README (a microreactor preset,
-   natural-circulation flow for the SMR, comparison with published load-follow
+   once-through steam generators for the SMR, comparison with published load-follow
    transients), or removing one of the simplifications listed in the paper, such as
-   the single rod bank or the missing pressurizer.
+   the single rod bank, the missing pressurizer or the quasi-static natural-circulation
+   flow.
 3. New controllers. LQR or gain-scheduled controllers, axial-offset control, model-based
    or offline RL, and imitation of the PID with safe improvement. The existing
    baselines, including the MPC and the four RL agents, are described in

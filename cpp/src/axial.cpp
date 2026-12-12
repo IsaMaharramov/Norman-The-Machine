@@ -69,6 +69,8 @@ double smallest_eigenvalue(const std::vector<double>& d, const std::vector<doubl
 AxialCore::AxialCore(const Params& params, const AxialParams& axial) : params_(params), axial_(axial) {
     params_.validate();
     axial_.validate();
+    if (params_.flow_exponent != 0.0)
+        throw std::invalid_argument("natural-circulation flow is modeled for the point core only");
     const int n = axial_.nodes;
     h_ = axial_.height / n;
     build_leakage();
