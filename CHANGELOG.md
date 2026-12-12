@@ -136,6 +136,14 @@
   `--eval-cycles` chooses the cycle states, and `--eval-cycles MOC` gives the old
   selection. The selection score now uses violation steps per day, so on the old four
   days it is the same as before.
+- The safety shield acts on a trip and on the limits that the next minute decides
+  (overpower, ramp rate, fuel temperature, steam pressure), and no longer on the ΔI
+  band. Protecting the band minute by minute held the rods still on the axial
+  `fast_ramp`, and with `caoc` power fell up to 40% behind demand. The shield still ends
+  the ramp-rate and overpower violations there, and the RMSE falls from 5.35% to 0.86%
+  with `caoc` and from 2.86% to 0.89% with the PID. `SafetyShield(protected=...)`
+  chooses the limits. The axial results with the shield were regenerated; those of the
+  point and plant tasks and of the learned agents are unchanged.
 - Learned agents use two hidden layers of 128 units (was 256).
 - `norman train` defaults to the training protocol of the baselines: 250 episodes for
   the SAC agents and 750 for PPO (was 300 for all).

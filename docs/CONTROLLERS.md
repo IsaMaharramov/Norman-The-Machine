@@ -19,10 +19,9 @@ controller with `norman evaluate --controller <name>`.
 
 `--shield` wraps any of them in the one-step safety shield. The point-task controllers
 run unchanged on the small modular reactor (`--design SMR`), and `caoc` on its axial
-core: the PID, `caoc` and the shield act on the observation, and the MPC simulates
-whichever plant it is bound to. The released
-learned agents were trained on the PWR only; `norman train --design SMR` trains and
-validates on the small modular reactor.
+core: the PID and `caoc` act on the observation, and the MPC and the shield simulate
+whichever plant they run on. The released learned agents were trained on the PWR only;
+`norman train --design SMR` trains and validates on the small modular reactor.
 
 ## PID (`pid`)
 
@@ -249,11 +248,18 @@ the same speed.
 ## Safety shield (`--shield`)
 
 Runtime assurance in the Simplex style. Before each step, the proposed action is
-simulated for one control interval on a copy of the plant. If the prediction breaks a
-limit, the shield tries scaled-down versions of the action (0.5, 0.25, 0.1), then the
-fallback controller's action, then holding still, and applies the least severe one.
-Interventions are counted in the results.
+simulated for one control interval on a copy of the plant. If the prediction trips the
+reactor or breaks a limit that the next minute decides (overpower, ramp rate, fuel
+temperature, steam pressure), the shield tries scaled-down versions of the action (0.5,
+0.25, 0.1), then the fallback controller's action, then holding still, and applies the
+least severe one. Interventions are counted in the results.
 
-Apart from a trip, every limit counts the same. On the axial `fast_ramp` the shield
-therefore gives up power to keep ΔI in band: with `caoc`, power falls up to 40% behind
-demand.
+The shield leaves the ΔI band to the controller. ΔI follows boron and xenon over hours,
+so within one minute the only way to protect it is to hold the rods and give up power.
+With the band on the shield's list, power falls up to 40% behind demand on the axial
+`fast_ramp` with `caoc`, and at end of cycle full power comes back two hours late in the
+PWR and four in the SMR. Plants do not treat the band as a minute-by-minute limit
+either. Under constant axial offset control, the NRC's standard technical
+specifications for Westinghouse plants allow one hour outside it in any 24 hours, within
+wider limits, while power is between 50% and 90% (NUREG-1431, Vol. 1, Rev. 5, 2021,
+LCO 3.2.3A). `SafetyShield(env, protected=...)` takes another list of limits.

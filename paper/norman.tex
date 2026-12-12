@@ -864,10 +864,15 @@ seeds.
 
 \paragraph{Runtime-assurance shield.} Following the Simplex
 architecture~\cite{sha2001}, the shield (\cref{alg:shield}) simulates each proposed
-action one step ahead on a copy of the plant. If the prediction violates a limit, it
-substitutes the least-modified safe alternative: first scaled-down versions of the
-proposal, then the classical controller's action, then holding still. Interventions
-are counted and reported.
+action one step ahead on a copy of the plant. If the prediction trips the reactor or
+breaks a limit that the next minute decides (overpower, ramp rate, fuel temperature,
+steam pressure), it substitutes the least-modified safe alternative: first scaled-down
+versions of the proposal, then the classical controller's action, then holding still.
+Interventions are counted and reported. The $\Delta I$ band is left to the controller,
+because $\Delta I$ follows boron and xenon over hours. Plants do not treat the band as a
+minute-by-minute limit either: under constant axial offset control, the standard
+technical specifications for Westinghouse plants allow one hour outside it in any
+24 hours, within wider limits, while power is between 50\% and 90\%~\cite{nureg1431}.
 
 \begin{algorithm}[!htbp]
   \caption{One-step runtime-assurance shield}
@@ -881,7 +886,7 @@ are counted and reported.
       \If{$v' < v$} $(\bm a, v) \gets (\bm a', v')$ \EndIf
       \If{$v' = 0$} \textbf{break} \EndIf
     \EndFor
-    \State \Return $\bm a$ \Comment{Severity: $10\times$trip $+$ number of violated limits}
+    \State \Return $\bm a$ \Comment{Severity: $10\times$trip $+$ broken limits other than $\Delta I$}
   \end{algorithmic}
 \end{algorithm}
 
@@ -927,12 +932,14 @@ error is 6 to 7\% in every cycle state; with the S-curve it would be 23\% at EOC
 estimate does not solve the axial task on its own. With it the PID stays within 8\% of
 demand, but it violates the band for as long as before.
 
-The shield combines poorly with CAOC. It looks one minute ahead and counts every limit
-the same, so on the fast ramp it holds the rods almost still as long as that keeps
-$\Delta I$ in band. Power falls up to 40\% behind demand, and the RMSE of the scenario
-grows from 0.80\% to 5.35\%. At EOC the violations drop from 97 to 24 minutes, but full
-power comes back two hours late; at BOC and MOC they grow by 12 and 10 minutes. On the
-other scenarios the shield never intervenes.
+The shield steps in only on the fast ramp, where it ends the ramp-rate and overpower
+violations of both controllers, on average 14 minutes a day with the PID and 4 with
+CAOC. It also stops the PID's overshoot, which breaks the ramp-rate limit: the worst
+error falls from 63\% to 10\%, and the RMSE of the scenario from 1.70\% to 0.89\%. With
+CAOC the RMSE hardly changes, and $\Delta I$ is out of its band for up to 8 minutes
+longer. A shield that also protects the $\Delta I$ band does worse. With CAOC it holds the rods
+almost still as long as that keeps $\Delta I$ in band, power falls up to 40\% behind
+demand, and at EOC full power comes back two hours late.
 
 
 \begin{table}[!htbp]
@@ -986,13 +993,13 @@ CAOC & EUR daily & 0.20 & 2.01 & 0 & 1.69 & 0/9 \\
  & Duck curve & 0.28 & 2.16 & 0 & 1.65 & 0/9 \\
  & Frequency & 0.34 & 1.60 & 0 & 1.60 & 0/9 \\
 \midrule
-PID + shield & EUR daily & 0.22 & 11.57 & 577 & 1.99 & 0/9 \\
- & Fast ramp & 2.86 & 12.55 & 936 & 1.98 & 0/9 \\
- & Duck curve & 0.68 & 9.35 & 650 & 1.85 & 0/9 \\
- & Frequency & 0.30 & 2.34 & 36 & 1.61 & 0/9 \\
+PID + shield & EUR daily & 0.21 & 11.57 & 579 & 1.99 & 0/9 \\
+ & Fast ramp & 0.89 & 13.18 & 963 & 2.00 & 0/9 \\
+ & Duck curve & 0.22 & 10.10 & 698 & 1.86 & 0/9 \\
+ & Frequency & 0.29 & 2.34 & 42 & 1.61 & 0/9 \\
 \midrule
 CAOC + shield & EUR daily & 0.20 & 2.01 & 0 & 1.69 & 0/9 \\
- & Fast ramp & 5.35 & 3.65 & 37 & 1.80 & 0/9 \\
+ & Fast ramp & 0.86 & 4.18 & 60 & 1.79 & 0/9 \\
  & Duck curve & 0.28 & 2.16 & 0 & 1.65 & 0/9 \\
  & Frequency & 0.34 & 1.60 & 0 & 1.60 & 0/9 \\
 \midrule

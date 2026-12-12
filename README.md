@@ -206,12 +206,12 @@ factor.
 | | fast_ramp | 0.80 | 4.04 | 54 | 1.77 | 0/9 |
 | | duck_curve | 0.28 | 2.16 | 0 | 1.65 | 0/9 |
 | | frequency_response | 0.34 | 1.60 | 0 | 1.60 | 0/9 |
-| PID + safety shield | eur_daily | 0.22 | 11.57 | 577 | 1.99 | 0/9 |
-| | fast_ramp | 2.86 | 12.55 | 936 | 1.98 | 0/9 |
-| | duck_curve | 0.68 | 9.35 | 650 | 1.85 | 0/9 |
-| | frequency_response | 0.30 | 2.34 | 36 | 1.61 | 0/9 |
+| PID + safety shield | eur_daily | 0.21 | 11.57 | 579 | 1.99 | 0/9 |
+| | fast_ramp | 0.89 | 13.18 | 963 | 2.00 | 0/9 |
+| | duck_curve | 0.22 | 10.10 | 698 | 1.86 | 0/9 |
+| | frequency_response | 0.29 | 2.34 | 42 | 1.61 | 0/9 |
 | CAOC + safety shield | eur_daily | 0.20 | 2.01 | 0 | 1.69 | 0/9 |
-| | fast_ramp | 5.35 | 3.65 | 37 | 1.80 | 0/9 |
+| | fast_ramp | 0.86 | 4.18 | 60 | 1.79 | 0/9 |
 | | duck_curve | 0.28 | 2.16 | 0 | 1.65 | 0/9 |
 | | frequency_response | 0.34 | 1.60 | 0 | 1.60 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 0.00 | 0 | 1.56 | 0/9 |
@@ -225,9 +225,9 @@ Except on `fast_ramp`, the PID tracks *total* power as well as on the point core
 it ignores *where* the power is. Inserting rods for the power reduction pushes power to
 the bottom; xenon then builds up there, and after the rods come out the power swings to
 the top of the core (ΔI up to +22%, peaking 2.0). It spends 40–66% of each load-follow
-day outside the ΔI band. The shield cannot fix this: it looks one minute ahead, and the
-swing is set up hours before ΔI leaves the band. Holding power perfectly constant never
-leaves the band, but it ignores the grid.
+day outside the ΔI band. The shield cannot fix this, and it does not try: it looks one
+minute ahead, and the swing is set up hours before ΔI leaves the band. Holding power
+perfectly constant never leaves the band, but it ignores the grid.
 
 ![Constant axial offset control on the axial core](https://raw.githubusercontent.com/IsaMaharramov/Norman-The-Machine/main/docs/figures/axial_caoc_eur_daily_moc.png)
 
@@ -252,11 +252,14 @@ bank from the axial offset, and its worst error is 6 to 7% in every cycle state.
 the same estimate the PID stays within 8% of demand, but it leaves the ΔI band for as
 long as before.
 
-The shield does not suit CAOC. It counts every limit the same, so on `fast_ramp` it
-holds the rods almost still as long as that keeps ΔI in band, and power falls up to 40%
-behind demand. At end of cycle the violations drop from 97 to 24 minutes, but full power
-comes back two hours late; at beginning and middle of cycle they grow by 12 and 10
-minutes. On the other scenarios the shield never intervenes.
+The shield steps in only on `fast_ramp`, where it ends the ramp-rate and overpower
+violations of both controllers, on average 14 minutes a day with the PID and 4 with
+CAOC. It also stops the PID's overshoot, which breaks the ramp-rate limit: the worst
+error falls from 63% to 10% and the RMSE from 1.70% to 0.89%. With CAOC the RMSE hardly
+changes, and ΔI is out of its band for up to 8 minutes longer. The shield leaves the ΔI
+band to the controller, because protecting it minute by minute means holding the rods
+still: with CAOC, power then falls up to 40% behind demand (see
+[docs/CONTROLLERS.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/CONTROLLERS.md#safety-shield---shield)).
 
 ### Plant task (`Norman/PlantLoadFollow-v1`)
 
@@ -359,12 +362,12 @@ SMR is 2.0 m tall instead of 3.66 m, and the rest of the axial model is unchange
 | | fast_ramp | 0.78 | 2.28 | 16 | 1.55 | 0/9 |
 | | duck_curve | 0.19 | 1.79 | 0 | 1.52 | 0/9 |
 | | frequency_response | 0.21 | 0.84 | 0 | 1.51 | 0/9 |
-| PID + safety shield | eur_daily | 0.22 | 2.51 | 139 | 1.52 | 0/9 |
-| | fast_ramp | 1.35 | 3.30 | 77 | 1.56 | 0/9 |
-| | duck_curve | 0.37 | 2.48 | 48 | 1.53 | 0/9 |
+| PID + safety shield | eur_daily | 0.22 | 2.51 | 140 | 1.52 | 0/9 |
+| | fast_ramp | 0.90 | 3.31 | 86 | 1.56 | 0/9 |
+| | duck_curve | 0.18 | 2.47 | 60 | 1.53 | 0/9 |
 | | frequency_response | 0.21 | 0.86 | 0 | 1.51 | 0/9 |
 | CAOC + safety shield | eur_daily | 0.22 | 1.69 | 0 | 1.52 | 0/9 |
-| | fast_ramp | 5.47 | 2.52 | 12 | 1.56 | 0/9 |
+| | fast_ramp | 0.77 | 2.39 | 19 | 1.56 | 0/9 |
 | | duck_curve | 0.19 | 1.79 | 0 | 1.52 | 0/9 |
 | | frequency_response | 0.21 | 0.84 | 0 | 1.51 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 0.00 | 0 | 1.50 | 0/9 |
@@ -393,8 +396,8 @@ axial problem on the SMR is mostly an end-of-cycle problem.
 CAOC runs on the SMR with the values chosen for the PWR. ΔI leaves its band in 0.3% of
 all minutes, again only on `fast_ramp`: 11, 13 and 23 minutes at beginning, middle and
 end of cycle. It costs less boron here than in the PWR, 41 ppm of dilution a day
-against 34 ppm with the PID. With the shield the end-of-cycle ramp stays in band, but
-full power comes back four hours late.
+against 34 ppm with the PID. The shield works as on the PWR: no ramp-rate violations
+remain, and the PID's worst error on `fast_ramp` falls from 54% to 15%.
 
 Raw per-episode data, including rod travel, boron used and energy deficit, is in
 [`results/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/results).
@@ -544,7 +547,7 @@ reactor.
 
 ## Verification
 
-`pytest` runs 181 checks in a few minutes, including:
+`pytest` runs 183 checks in a few minutes, including:
 
 - Equilibrium holds for an hour at 50% and 100% power, on both backends.
 - The C++ SDIRK2 core matches SciPy Radau over a 30-minute rod and boron transient (to < 1e-4).
@@ -564,7 +567,8 @@ reactor.
   analytic feedback balance to 1e-4 K.
 - The analytic Jacobian matches finite differences, and C++/Python right-hand sides agree to round-off.
 - The environment passes Gymnasium's checker, is seed-deterministic, and trips and
-  terminates correctly; the shield prevents trips that a reckless controller causes.
+  terminates correctly; the shield prevents trips that a reckless controller causes
+  and stops the PID's overshoot on the axial core.
   At full power, one minute of rod withdrawal at 12%, 17% or 25% of maximum speed
   (beginning, middle, end of cycle) is the boundary between holding and tripping.
 - CAOC keeps ΔI in band on a day when the PID leaves it for hours, and its rod worth

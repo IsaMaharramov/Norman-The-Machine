@@ -5,15 +5,14 @@ import numpy as np
 
 from norman.control.pid import PIDController
 
-
-def _severity(prediction: dict) -> float:
-    return 10.0 * prediction["trip"] + sum(prediction["violations"].values())
+FAST_LIMITS = ("overpower", "ramp_rate", "fuel_temperature", "steam_pressure")
 
 
 class SafetyShield(gym.Wrapper):
-    def __init__(self, env: gym.Env, fallback=None):
+    def __init__(self, env: gym.Env, fallback=None, protected=FAST_LIMITS):
         super().__init__(env)
         self.fallback = fallback or PIDController(boron_control=env.unwrapped.boron_control)
+        self.protected = tuple(protected)
         self.interventions = 0
         self._obs = None
 
@@ -24,18 +23,21 @@ class SafetyShield(gym.Wrapper):
         self._obs = obs
         return obs, info
 
+    def severity(self, prediction: dict) -> float:
+        broken = prediction["violations"]
+        return 10.0 * prediction["trip"] + sum(broken.get(limit, False) for limit in self.protected)
+
     def choose(self, action, fallback_action) -> tuple[np.ndarray, bool]:
         plant = self.env.unwrapped
         dims = plant.action_space.shape[0]
         proposed = np.asarray(action, dtype=np.float32)
-        prediction = plant.peek(proposed)
-        if _severity(prediction) == 0:
+        best, best_score = proposed, self.severity(plant.peek(proposed))
+        if best_score == 0:
             return proposed, False
         candidates = [proposed * s for s in (0.5, 0.25, 0.1)]
         candidates += [np.asarray(fallback_action, dtype=np.float32)[:dims], np.zeros(dims, dtype=np.float32)]
-        best, best_score = proposed, _severity(prediction)
         for candidate in candidates:
-            score = _severity(plant.peek(candidate))
+            score = self.severity(plant.peek(candidate))
             if score < best_score:
                 best, best_score = candidate, score
             if score == 0:

@@ -3,7 +3,7 @@ import pytest
 
 from norman.control.caoc import CAOCConfig, CAOCController
 from norman.control.pid import PIDController
-from norman.control.shield import SafetyShield
+from norman.control.shield import FAST_LIMITS, SafetyShield
 from norman.envs.load_follow import AXIAL_OBS, AXIAL_OBS_NAMES, OBS, OBS_NAMES, LoadFollowEnv
 from norman.evaluation import run_episode
 
@@ -101,6 +101,27 @@ def test_shield_prevents_the_trip():
     assert not m["trip"]
     assert m["shield_interventions"] > 0
     assert m["rmse_pct"] < 1.0
+
+
+def test_shield_stops_the_overshoot_of_the_pid_on_the_axial_core():
+    env = LoadFollowEnv(scenario="fast_ramp", cycle="MOC", core="axial", hours=7.0)
+    _, plain = run_episode(env, PIDController(), seed=0)
+    _, shielded = run_episode(SafetyShield(env), PIDController(), seed=0)
+    assert plain["viol_ramp_rate"] > 0
+    assert plain["max_abs_error_pct"] > 30
+    assert shielded["viol_ramp_rate"] == 0
+    assert shielded["viol_overpower"] == 0
+    assert shielded["max_abs_error_pct"] < 12
+
+
+def test_shield_leaves_the_axial_offset_to_the_controller():
+    env = LoadFollowEnv(scenario="fast_ramp", cycle="MOC", core="axial", hours=3.0)
+    _, m = run_episode(SafetyShield(env), CAOCController(), seed=0)
+    assert m["viol_axial_offset"] > 0
+    assert m["viol_ramp_rate"] == 0
+    assert m["max_abs_error_pct"] < 8
+    _, strict = run_episode(SafetyShield(env, protected=(*FAST_LIMITS, "axial_offset")), CAOCController(), seed=0)
+    assert strict["max_abs_error_pct"] > 30
 
 
 def test_sac_agent_roundtrip(tmp_path):

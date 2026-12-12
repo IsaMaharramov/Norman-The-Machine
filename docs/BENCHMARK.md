@@ -59,7 +59,9 @@ the power is, not only how much there is. The observation gains four entries:
 | 17 | `peaking_excess` | axial peaking factor $F_z - 1$ |
 
 One limit is added: `axial_offset`, when $|\Delta I - \Delta I_{target}| > 5\%$ of rated
-power. Episodes also report `delta_i_rms_pct`, `max_peaking` and `xenon_ao_swing`.
+power. Episodes also report `delta_i_rms_pct`, `max_peaking` and `xenon_ao_swing`. The
+safety shield leaves this limit to the controller (see
+[CONTROLLERS.md](CONTROLLERS.md#safety-shield---shield)).
 
 ```bash
 norman evaluate --core axial --controller pid --out results/axial_pid.json
