@@ -71,6 +71,16 @@
   regenerated with it: near full power the module now has less feedback and trips at
   a lower rod speed, but it needs less reactivity to return from half power, and the
   PID's fast-ramp RMSE falls from 1.27% to 1.01%.
+- An estimate of the natural-circulation loop dynamics in `docs/MODEL.md` and the
+  paper, from the MASLWR loop geometry in Ishii et al. (2016) and the dynamic analogue
+  of Farawila et al. (2015): the flow mode has a period of 10 to 16 s and a decay
+  ratio of 0.19, and during a load ramp the flow lags its quasi-static value by 3 to
+  5 s.
+- Wheel builds (`.github/workflows/wheels.yml`): cibuildwheel builds wheels for
+  CPython 3.10 to 3.14 on Linux x86_64, Windows and macOS, runs the test suite against
+  each one, and publishes them with the sdist to PyPI when a GitHub release is
+  published. The sdist leaves out the paper, results, checkpoints, figures and the
+  legacy code. CONTRIBUTING describes the release steps.
 
 ### Fixed
 - `ReactorParams.validate` accepted temperatures in the wrong order, because a chained
@@ -108,9 +118,8 @@
   days, seed 1000) instead of at middle of cycle only. Checkpoints selected at middle of
   cycle tripped at the other cycle states, where the trip margin is different.
   `--eval-cycles` chooses the cycle states, and `--eval-cycles MOC` gives the old
-  selection. The
-  selection score now uses violation steps per day, so on the old four days it is the
-  same as before.
+  selection. The selection score now uses violation steps per day, so on the old four
+  days it is the same as before.
 - Learned agents use two hidden layers of 128 units (was 256).
 - `norman train` defaults to the training protocol of the baselines: 250 episodes for
   the SAC agents and 750 for PPO (was 300 for all).
@@ -118,6 +127,9 @@
 - Core-average thermal flux raised from 3e13 to 5e13 n/cm²/s. Equilibrium xenon worth
   rises from 2160 to 2360 pcm, closer to real PWRs, and the axial oscillation period
   reaches the 25 h characteristic of large PWRs. All baseline results were regenerated.
+- `norman.__version__` is read from the installed package metadata, so the version is
+  set in `pyproject.toml` only.
+- README links and figures use absolute GitHub URLs, so they also work on PyPI.
 
 ## 1.0.0 (2026-11-11)
 

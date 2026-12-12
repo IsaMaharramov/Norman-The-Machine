@@ -43,3 +43,22 @@ clang elsewhere. Without one, use the pure-Python backend: pass `backend="python
   dynamics they see, retrain them from scratch (`norman train`, three seeds each, see
   [docs/CONTROLLERS.md](docs/CONTROLLERS.md)), or say in the pull request that their
   results are now out of date.
+
+## Releasing
+
+1. Set the new version in `pyproject.toml` and in `CITATION.cff` together with
+   `date-released`, and give the `Unreleased` section of `CHANGELOG.md` the version
+   and the date. `norman.__version__` is read from the package metadata.
+2. Publish a GitHub release whose tag is the version with a `v` in front, for example
+   `v2.0.0`.
+
+The release starts `.github/workflows/wheels.yml`. It builds wheels for CPython 3.10
+to 3.14 on Linux x86_64, Windows and macOS (Intel and Apple silicon) with
+cibuildwheel, runs the test suite against every wheel, builds the sdist and checks
+that it installs and runs, and uploads everything to PyPI through trusted publishing.
+It stops before the upload if the tag does not match the version in `pyproject.toml`.
+Started by hand from the Actions tab, it builds and tests without publishing.
+
+Before the first release, register the workflow as a trusted publisher on PyPI
+(project `norman-reactor`, workflow `wheels.yml`, environment `pypi`) and create an
+environment named `pypi` in the repository settings.

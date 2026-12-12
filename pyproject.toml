@@ -46,6 +46,19 @@ wheel.packages = ["src/norman"]
 build-dir = "build/{wheel_tag}"
 cmake.build-type = "Release"
 minimum-version = "build-system.requires"
+sdist.exclude = [".github/", "docs/figures/", "docs/notes/", "legacy/", "models/", "paper/", "results/"]
+
+[tool.cibuildwheel]
+build = ["cp310-*", "cp311-*", "cp312-*", "cp313-*", "cp314-*"]
+skip = ["*-musllinux_*"]
+test-extras = ["test"]
+test-command = "pytest {project}/tests -q"
+
+[tool.cibuildwheel.linux]
+archs = ["x86_64"]
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

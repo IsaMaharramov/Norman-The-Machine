@@ -4,7 +4,7 @@ A benchmark for pressurized water reactor load-following control, built on a ver
 reduced-order plant model with an optional axial core and secondary side, and a second
 design preset for a small modular reactor.
 
-Paper: [paper/norman.pdf](paper/norman.pdf) (LaTeX source in [`paper/`](paper/))
+Paper: [paper/norman.pdf](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/paper/norman.pdf) (LaTeX source in [`paper/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/paper))
 
 ![CI](https://github.com/IsaMaharramov/Norman-The-Machine/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)
@@ -12,7 +12,7 @@ Paper: [paper/norman.pdf](paper/norman.pdf) (LaTeX source in [`paper/`](paper/))
 ![Gymnasium](https://img.shields.io/badge/Gymnasium-env-lightgrey.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
-![PID baseline on the fast-ramp task](docs/figures/pid_fast_ramp_moc.png)
+![PID baseline on the fast-ramp task](https://raw.githubusercontent.com/IsaMaharramov/Norman-The-Machine/main/docs/figures/pid_fast_ramp_moc.png)
 
 *PID baseline on the fast-ramp scenario at middle of cycle: power drops to 50% and
 returns at 5%/min, while xenon builds up and then burns out.*
@@ -29,7 +29,7 @@ plant, task definition and evaluation protocol for that comparison.
 
 - Plant model: six-group point kinetics, fuel and coolant temperature feedback, the
   I-135/Xe-135 and Pm-149/Sm-149 chains, an S-curve control bank and soluble boron.
-  Equations, parameters and sources are in [docs/MODEL.md](docs/MODEL.md).
+  Equations, parameters and sources are in [docs/MODEL.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/MODEL.md).
 - Optional 1-D axial core (40 nodes) with a one-group diffusion eigenvalue shape. It
   produces axial xenon oscillations with a period of about 25 h, and the integral rod
   worth follows from the flux shape instead of being prescribed.
@@ -49,7 +49,7 @@ plant, task definition and evaluation protocol for that comparison.
   predictive controller that plans boron four hours ahead, four reinforcement-learning
   agents (SAC, PPO and their Lagrangian variants, which are trained to keep to a daily
   budget of violation minutes) and a one-step Simplex safety shield. See
-  [docs/CONTROLLERS.md](docs/CONTROLLERS.md).
+  [docs/CONTROLLERS.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/CONTROLLERS.md).
 - Evaluation: 4 scenarios × 3 fuel-cycle states × 3 seeds, written to JSON.
 
 ## Quick start
@@ -137,7 +137,7 @@ The image uses CPU-only PyTorch. For GPU training, install locally with `pip ins
 Every step is 60 s of plant time. The agent sets rod speed and boron
 dilution/boration rate, and sees power, the next hour of the dispatch schedule,
 rod position, boron, temperatures, xenon, iodine and reactivity. Full specification:
-[docs/BENCHMARK.md](docs/BENCHMARK.md).
+[docs/BENCHMARK.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/BENCHMARK.md).
 
 | Scenario | What it tests |
 |---|---|
@@ -207,7 +207,7 @@ factor.
 | | duck_curve | 21.28 | 0.00 | 0 | 1.56 | 0/9 |
 | | frequency_response | 3.43 | 0.72 | 0 | 1.57 | 0/9 |
 
-![PID on the axial core](docs/figures/axial_pid_eur_daily_moc.png)
+![PID on the axial core](https://raw.githubusercontent.com/IsaMaharramov/Norman-The-Machine/main/docs/figures/axial_pid_eur_daily_moc.png)
 
 The PID tracks *total* power as well as on the point core, but it ignores *where* the
 power is. Inserting rods for the power reduction pushes power to the bottom; xenon
@@ -246,7 +246,7 @@ over the 9 days of each scenario.
 | | duck_curve | 0.00 | 7.15 | 29.3 | 4.56–9.58 | 228.0 | 0/9 |
 | | frequency_response | 0.01 | 1.50 | 6.0 | 6.38–7.64 | 0.0 | 0/9 |
 
-![T_avg control on the fast ramp with the full plant](docs/figures/plant_tavg_fast_ramp_moc.png)
+![T_avg control on the fast ramp with the full plant](https://raw.githubusercontent.com/IsaMaharramov/Norman-The-Machine/main/docs/figures/plant_tavg_fast_ramp_moc.png)
 
 With the turbine in the loop the plant follows the grid almost by itself: even "hold"
 delivers the demanded power on three scenarios, because the reactor self-regulates.
@@ -261,7 +261,7 @@ before the rods catch up.
 ### Small modular reactor (`Norman/SMRLoadFollow-v1`)
 
 The point task on the 160 MWt SMR preset (see
-[docs/MODEL.md](docs/MODEL.md#design-presets-designsmr)), with the controllers
+[docs/MODEL.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/MODEL.md#design-presets-designsmr)), with the controllers
 unchanged.
 
 | Controller | Scenario | RMSE % | Max error % | Within ±1% | Cost steps | Trips |
@@ -283,7 +283,7 @@ unchanged.
 | | duck_curve | 21.28 | 47.68 | 28.8% | 0.0 | 0/9 |
 | | frequency_response | 3.43 | 6.15 | 17.9% | 0.0 | 0/9 |
 
-![PID on the fast ramp in the small modular reactor](docs/figures/smr_pid_fast_ramp_moc.png)
+![PID on the fast ramp in the small modular reactor](https://raw.githubusercontent.com/IsaMaharramov/Norman-The-Machine/main/docs/figures/smr_pid_fast_ramp_moc.png)
 
 Both controllers track the SMR at least as well as the PWR on every scenario, and
 the return to full power on the fast ramp shows why. Two things make it easier in the
@@ -307,7 +307,7 @@ about as much boron as in the PWR and tracks about as well. Over the 36 days it 
 the ramp-rate limit for 12 minutes against 9.
 
 Raw per-episode data, including rod travel, boron used and energy deficit, is in
-[`results/`](results/).
+[`results/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/results).
 
 ### Learned controllers
 
@@ -317,8 +317,8 @@ variants, which are trained to keep to a budget of 5 violation minutes per day. 
 agents train for 250 episodes and PPO agents for 750 (one episode is one simulated day
 unless the reactor trips), each with three seeds. Checkpoints are selected on the four
 benchmark scenarios in all three cycle states with seed 1000, which is not one of the
-benchmark seeds. The released checkpoints in [`models/`](models/) are seed 0; their
-training logs and settings are next to them. [docs/CONTROLLERS.md](docs/CONTROLLERS.md)
+benchmark seeds. The released checkpoints in [`models/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/models) are seed 0; their
+training logs and settings are next to them. [docs/CONTROLLERS.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/CONTROLLERS.md)
 lists every hyperparameter.
 
 All 36 benchmark days, seed-0 checkpoints. Max error is the largest error of a day,
@@ -366,7 +366,7 @@ where the temperature feedback is weakest. From full power, one minute of withdr
 keeps an earlier policy that does not trip; the fifth never passed validation. The
 right panel below shows PPO runs moving into the trip and out of it again.
 
-![Validation during training, median and range over three seeds; dashed: PID](docs/figures/learning_curves.png)
+![Validation during training, median and range over three seeds; dashed: PID](https://raw.githubusercontent.com/IsaMaharramov/Norman-The-Machine/main/docs/figures/learning_curves.png)
 
 Where the checkpoint is selected matters as much as how the agent is trained.
 Validation uses its own seed and deterministic actions, so it does not change the
@@ -406,7 +406,7 @@ norman evaluate --controller sac-lag --checkpoint models/sac_lagrangian_baseline
 
 The other agents use `sac` with `models/sac_baseline.pt`, `ppo` with
 `models/ppo_baseline.pt` and `ppo-lag` with `models/ppo_lagrangian_baseline.pt`.
-Per-seed results are in [`results/seeds/`](results/seeds/), and
+Per-seed results are in [`results/seeds/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/results/seeds), and
 `norman train --eval-cycles MOC` reproduces selection at middle of cycle.
 
 ### Model predictive control
@@ -439,7 +439,7 @@ starts badly, and whether a PPO run is safe depends on which checkpoint is kept.
 
 The PID is a simple, reasonably tuned reference, not an optimized industrial
 controller. Simpler control fails in instructive ways. The proportional rod
-controller in [`examples/quickstart.py`](examples/quickstart.py) moves no boron. On
+controller in [`examples/quickstart.py`](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/examples/quickstart.py) moves no boron. On
 `eur_daily` it tracks well until about two hours after the reduction to 50%. Then
 xenon builds up, the rods reach the top of the core, and three hours later the power
 is close to zero (29% RMSE over the day). With ten times the gain the loop is unstable
@@ -493,12 +493,12 @@ describe a generic PWR, not a specific plant. The SMR preset takes its temperatu
 and flow from a published design but keeps the PWR's feedback coefficients, its
 natural-circulation flow is quasi-static (no flow oscillations), and it has no steam
 generator model. See
-[docs/MODEL.md](docs/MODEL.md#known-limitations).
+[docs/MODEL.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/MODEL.md#known-limitations).
 
 ## Roadmap
 
 - [x] 1-D axial core model with spatial xenon oscillations and axial offset control
-- [x] Research paper ([`paper/`](paper/))
+- [x] Research paper ([`paper/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/paper))
 - [x] Steam generator, turbine and T_avg program, so demand is set at the turbine
 - [x] Model predictive control baseline
 - [x] Constrained-RL baselines (Lagrangian SAC and PPO)
@@ -510,7 +510,7 @@ generator model. See
 - [ ] Pre-built wheels on PyPI (`pip install norman-reactor`)
 
 Contributions, especially physics review from nuclear engineers, are welcome. See
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/CONTRIBUTING.md).
 
 ## Project history
 
@@ -521,7 +521,7 @@ environment. Xenon had no reactivity effect, power followed the rods instantly, 
 xenon limit could never be reached, and the reward made inaction the cheapest
 option. Version 1 rebuilds the plant around real feedback physics and separates
 reward from safety cost, so a policy only scores well by actually controlling the
-reactor. The original code is kept in [`legacy/v0/`](legacy/v0/). The lesson behind the rebuild is that a learned controller is only as
+reactor. The original code is kept in [`legacy/v0/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/legacy/v0). The lesson behind the rebuild is that a learned controller is only as
 trustworthy as the plant model and the objective it was trained on.
 
 ## Project layout
@@ -557,8 +557,8 @@ Norman-The-Machine/
 
 ## Citing
 
-If you use Norman in research, please cite it using [CITATION.cff](CITATION.cff).
+If you use Norman in research, please cite it using [CITATION.cff](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/CITATION.cff).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/LICENSE).

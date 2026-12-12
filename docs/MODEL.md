@@ -178,12 +178,24 @@ Two differences matter for load following. Both are checked by the tests.
 The preset is limited to the point task. The natural-circulation flow is quasi-static:
 it follows the core temperature at once, without the inertia of the loop or the delay
 while warmer water fills the riser, so the model cannot show the flow oscillations whose
-stability Farawila et al. (2015) analyze. The exponent assumes losses that grow with the
-square of the flow, as form losses do; if wall friction with a Blasius factor dominated
-instead, the steady flow would scale as $P^{0.364}$ (Vijayan et al., 2008), about 2%
-less at half power. The helical-coil once-through steam generators and their
-superheated steam are not modeled, so the plant task and the axial task use the PWR
-only.
+stability Farawila et al. (2015) analyze. Their dynamic analogue,
+$I\,\dot m = g L \beta Q / (c_p\, m(t-\tau)) - \xi m^2$ with $\tau = M_{riser}/2m$,
+shows how much this leaves out. Ishii et al. (2016) give the loop of MASLWR, the
+NuScale prototype, section by section: a loop inertia $I = \sum L/A$ of 18.7 m⁻¹, a
+riser of 6.6 m³ that holds 4.6 t of water, and 7.7 m between the thermal centers of
+core and steam generator. With these values a flow disturbance at full power
+oscillates with a period of 9.5 s and a decay ratio of 0.19, and it dies out within
+about 30 s. At 20% power the period is 16 s and the decay ratio is the same, because
+the riser delay and the loop's own response time both scale as $P^{-1/3}$. During a
+load ramp the flow lags its quasi-static value by 3.2 s at full power and 5.4 s at 20%
+power. Load changes take minutes, so the quasi-static flow is adequate for load
+following, though not for transients of a few seconds.
+
+The exponent assumes losses that grow with the square of the flow, as form losses do;
+if wall friction with a Blasius factor dominated instead, the steady flow would scale
+as $P^{0.364}$ (Vijayan et al., 2008), about 2% less at half power. The helical-coil
+once-through steam generators and their superheated steam are not modeled, so the
+plant task and the axial task use the PWR only.
 
 ## Axial core (`core="axial"`)
 
@@ -451,8 +463,9 @@ with the C++ core, so the agreement between the two is a real check.
 - Representative parameters. Coefficients describe a generic PWR, not a specific
   core design or burnup state.
 - SMR preset. Quasi-static natural-circulation flow (no loop inertia or riser delay,
-  so no flow oscillations), PWR feedback coefficients, and no once-through steam
-  generator, so it runs on the point task only.
+  so no flow oscillations; in the real loop they die out within 30 to 45 s), PWR
+  feedback coefficients, and no once-through steam generator, so it runs on the point
+  task only.
 
 ## References
 
@@ -467,3 +480,4 @@ with the C++ core, so the agreement between the two is a real check.
 - NuScale Power, LLC, *NuScale Standard Plant Design Certification Application*, Chapter 4: Reactor, U.S. NRC, 2020.
 - Y. M. Farawila, D. R. Todd, M. J. Ades, "Analytical stability analogue for a single-phase natural circulation loop", *Proc. NURETH-16*, Chicago, 2015, pp. 5546–5558.
 - P. K. Vijayan, A. K. Nayak, D. Saha, M. R. Gartia, "Effect of loop diameter on the steady state and stability behaviour of single-phase and two-phase natural circulation loops", *Sci. Technol. Nucl. Install.* 2008:672704, 2008, doi:10.1155/2008/672704.
+- M. Ishii, W. S. Yang, S. Shi et al., *Investigation of Natural Circulation Instability and Transients in Passively Safe Small Modular Reactors*, final report, NEUP project 12-3496, Purdue University, PU/NE-16-24, 2016.

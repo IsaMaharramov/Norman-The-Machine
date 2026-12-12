@@ -1,6 +1,8 @@
+from importlib.metadata import version
+
 from gymnasium.envs.registration import register
 
-__version__ = "1.0.0"
+__version__ = version("norman-reactor")
 
 register(id="Norman/LoadFollow-v1", entry_point="norman.envs.load_follow:LoadFollowEnv")
 register(id="Norman/AxialLoadFollow-v1", entry_point="norman.envs.load_follow:LoadFollowEnv",
