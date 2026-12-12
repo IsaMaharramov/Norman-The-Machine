@@ -270,7 +270,7 @@ def test_training_on_the_smr_validates_on_the_smr(tmp_path, monkeypatch):
     assert seen == ["SMR", "SMR"]
     assert json.loads((out / "config.json").read_text())["design"] == "SMR"
     with pytest.raises(SystemExit):
-        main(["train", "--design", "SMR", "--core", "axial", "--out", str(tmp_path / "axial")])
+        main(["train", "--design", "SMR", "--plant", "--out", str(tmp_path / "plant")])
 
 
 @needs_torch

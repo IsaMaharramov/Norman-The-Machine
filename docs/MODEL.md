@@ -175,7 +175,7 @@ Two differences matter for load following. Both are checked by the tests.
   withdrawal trips the SMR at 7.8, 11.1 and 16.8% of maximum speed, against 12.3, 16.6
   and 24.7% for the PWR. With pumped flow the SMR would trip at 9.2, 14.2 and 24.0%.
 
-The preset is limited to the point task. The natural-circulation flow is quasi-static:
+The natural-circulation flow is quasi-static:
 it follows the core temperature at once, without the inertia of the loop or the delay
 while warmer water fills the riser, so the model cannot show the flow oscillations whose
 stability Farawila et al. (2015) analyze. Their dynamic analogue,
@@ -195,7 +195,8 @@ The exponent assumes losses that grow with the square of the flow, as form losse
 if wall friction with a Blasius factor dominated instead, the steady flow would scale
 as $P^{0.364}$ (Vijayan et al., 2008), about 2% less at half power. The helical-coil
 once-through steam generators and their superheated steam are not modeled, so the
-plant task and the axial task use the PWR only.
+plant task uses the PWR only. The SMR's axial core is described in
+[The SMR on the axial core](#the-smr-on-the-axial-core).
 
 ## Axial core (`core="axial"`)
 
@@ -229,8 +230,10 @@ $$\rho_i = b + \tau\left(\tfrac{z_i}{H} - \tfrac12\right) - W\,c_i + \alpha_B B 
   model's *current, lagged* core-average temperatures distributed by the flux shape:
   the coolant rise uses the thermal power $n_c = (T_c - T_{in})/(T_{c,0} - T_{in})$
   and the fuel-to-coolant difference uses $n_f = (T_f - T_c)/(T_{f,0} - T_{c,0})$. At
-  steady state $n_c = n_f = n$. In a transient, the spatial model sees the same thermal
-  lag as the amplitude (see the coupling section for why this matters).
+  steady state $n_f = n$, and $n_c = n$ with pumped flow. With natural circulation
+  $n_c = n^{1/(1+k)}$, the steady coolant rise of the point model, so the local
+  temperatures follow the same flow model. In a transient, the spatial model sees the
+  same thermal lag as the amplitude (see the coupling section for why this matters).
 - Local poisons follow the point-model equations driven by local flux
   $n\,\psi_i\,\varphi_0$. They are integrated across the step with exact exponentials
   (I, Pm) and the trapezoidal rule (Xe, Sm).
@@ -297,8 +300,8 @@ it shares no numerical method with the C++ core.
 
 | Parameter | Value | Source / rationale |
 |---|---|---|
-| Active core height $H$ | 366 cm | 12 ft, standard four-loop PWR |
-| Nodes $N$ | 40 | 9.15 cm each; eigenvalue converges at 2nd order |
+| Active core height $H$ | 366 cm (SMR: 200 cm) | 12 ft, standard four-loop PWR; 2.0 m of fuel in the NuScale module |
+| Nodes $N$ | 40 | 9.15 cm each (SMR: 5.0 cm); eigenvalue converges at 2nd order |
 | Reflector savings $\delta$ | 8 cm | Typical light-water reflector |
 | Migration area $M^2$ | 50 cm² | One-group $L^2 + \tau$ for a PWR lattice; sets axial stability |
 | Design axial offset | −3% | Typical full-power target |
@@ -330,6 +333,36 @@ PWRs following load keep $\Delta I = \text{AO} \times P$ within a band around it
 target (constant axial offset control). The axial environment adds an `axial_offset`
 violation when $|\Delta I - \Delta I_{target}|$ exceeds 5% of rated power, with
 $\Delta I_{target} = \text{AO}_{design} \times P$.
+
+### The SMR on the axial core
+
+With `design="SMR"` the axial core is 200 cm tall, the 2.0 m of fuel of the module.
+Every other axial parameter keeps its PWR value, so the nodes are 5.0 cm each and the
+design axial offset is −3%. The natural-circulation flow carries over through $n_c$,
+and the outlet temperature matches the heat balance exactly at 50% and 100% power
+(tested).
+
+The short core is much stiffer against shape changes. A local perturbation excites
+the higher modes, mainly the first harmonic, by an amount inversely proportional to
+the harmonic's distance from the fundamental, and the same distance damps axial xenon
+oscillations (Randall and St. John, 1958). In one-group diffusion it is
+
+$$\Delta\rho_1 \approx \frac{3M^2\pi^2}{H_e^2}, \qquad H_e = H + 2\delta,$$
+
+so with the fundamental critical the first harmonic is 3142 pcm subcritical in the
+SMR, against 1009 pcm in the PWR. The tests check the eigenvalue gap of the discrete
+operator against this formula to 1%. The SMR is $H/M \approx 28$ migration lengths
+tall instead of 52. In the stability test at MOC, the rod pulse that displaces the
+PWR's axial offset by 22 points moves the SMR's by 2.8. The SMR overshoots its final
+offset once, by 0.8 point after 9 h, and settles. The PWR overshoots by 12.9 points
+and still swings by 1.8 points two days later.
+
+Load following shows the same difference. With the PID, ΔI leaves its band in 5% of
+all minutes, against 39% in the PWR, and the peaking factor stays below 1.56. Most of
+the remaining violations come at end of cycle, through the moderator coefficient. At
+half power the coolant rise shrinks and the top of the core cools most, so with
+$\alpha_m$ = −45 pcm/K the power shifts upward until ΔI leaves the band. With the MOC
+coefficient of −25 pcm/K, the same end-of-cycle day stays in band.
 
 ## Steam generators and turbine (`secondary=True`)
 
@@ -429,11 +462,13 @@ with the C++ core, so the agreement between the two is a real check.
 | Axial: fundamental mode matches the diffusion cosine | Analytic, within 2e-3 |
 | Axial: leakage eigenvalue converges at 2nd order to the Robin-condition solution | $B\tan(BH/2) = 1/\delta$ |
 | Axial: Sturm bisection matches LAPACK | Agreement to 1e-13 |
-| Axial: C++ core matches the Python reference over 1 h of transient | Difference < 1e-5 |
+| Axial: C++ core matches the Python reference over 1 h of transient, both designs | Difference < 1e-5 |
 | Axial: rod worth emerges as an S-curve with total $W$ | Within 2% |
-| Axial: initialization hits the design offset and criticality; equilibrium is steady | Exact |
+| Axial: initialization hits the design offset and criticality; equilibrium is steady, both designs | Exact |
 | Axial: xenon oscillation period after a rod pulse, BOC/MOC/EOC | 20–32 h, decaying |
-| Axial: coolant energy balance at 60% and 100% power | Exact outlet temperature |
+| Axial: first-harmonic eigenvalue gap, both designs | $3M^2\pi^2/H_e^2$, within 1% |
+| Axial: after the same rod pulse the SMR settles while the PWR oscillates | Offset swing after 12 h below 1 point, against above 10 |
+| Axial: coolant energy balance at 60% and 100% power, and with natural circulation at 50% and 100% | Exact outlet temperature |
 | Axial: coupling holds equilibrium at intervals of 60, 5 and 1 s | Steady to 1e-7 |
 | Axial: coupling converges as the interval shrinks | Error < 2% at 5 s, decreasing |
 | Axial: rod worth table, C++ vs Python | Agreement to 1e-12 |
@@ -464,8 +499,9 @@ with the C++ core, so the agreement between the two is a real check.
   core design or burnup state.
 - SMR preset. Quasi-static natural-circulation flow (no loop inertia or riser delay,
   so no flow oscillations; in the real loop they die out within 30 to 45 s), PWR
-  feedback coefficients, and no once-through steam generator, so it runs on the point
-  task only.
+  feedback coefficients, and on the axial core the PWR's migration area, reflector
+  savings and burnup tilt. There is no once-through steam generator, so it does not
+  run on the plant task.
 
 ## References
 
@@ -478,6 +514,7 @@ with the C++ core, so the agreement between the two is a real check.
 - European Utility Requirements for LWR Nuclear Power Plants (EUR), manoeuvrability requirements.
 - Z. Guo, S. Xiao, K. Y. Chung, "Steady-state thermal hydraulic modelling and turbine trip transient simulation of the NuScale integral pressurised water reactor using the ASTEC code", *Front. Energy Res.* 10:1036142, 2022, doi:10.3389/fenrg.2022.1036142.
 - NuScale Power, LLC, *NuScale Standard Plant Design Certification Application*, Chapter 4: Reactor, U.S. NRC, 2020.
+- D. Randall, D. S. St. John, "Xenon spatial oscillations", *Nucleonics* 16(3), 82–86, 1958.
 - Y. M. Farawila, D. R. Todd, M. J. Ades, "Analytical stability analogue for a single-phase natural circulation loop", *Proc. NURETH-16*, Chicago, 2015, pp. 5546–5558.
 - P. K. Vijayan, A. K. Nayak, D. Saha, M. R. Gartia, "Effect of loop diameter on the steady state and stability behaviour of single-phase and two-phase natural circulation loops", *Sci. Technol. Nucl. Install.* 2008:672704, 2008, doi:10.1155/2008/672704.
 - M. Ishii, W. S. Yang, S. Shi et al., *Investigation of Natural Circulation Instability and Transients in Passively Safe Small Modular Reactors*, final report, NEUP project 12-3496, Purdue University, PU/NE-16-24, 2016.

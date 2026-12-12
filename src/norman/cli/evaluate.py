@@ -25,13 +25,13 @@ def configure(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--core", default="point", choices=["point", "axial"])
     ap.add_argument("--plant", action="store_true", help="model the steam generators and turbine")
     ap.add_argument("--design", default="PWR", choices=sorted(DESIGN_PRESETS),
-                    help="plant design preset; SMR runs on the point core only")
+                    help="plant design preset; SMR runs without --plant")
     ap.add_argument("--out", help="write per-episode results to this JSON file")
 
 
 def main(args: argparse.Namespace) -> None:
-    if args.design != "PWR" and (args.core != "point" or args.plant):
-        raise SystemExit(f"the {args.design} design is available for the point core without --plant")
+    if args.design != "PWR" and args.plant:
+        raise SystemExit(f"the {args.design} design is not available with --plant")
     label = args.controller + ("+shield" if args.shield else "") + (" (axial)" if args.core == "axial" else "")
     label += " (plant)" if args.plant else ""
     label += f" ({args.design})" if args.design != "PWR" else ""

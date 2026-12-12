@@ -76,6 +76,7 @@ struct Params {
 
     double sg_conductance() const;
     double steam_pressure_full() const;
+    double coolant_rise(double power) const;
     double tavg_reference(double load) const;
     double coolant_flow_capacity() const;
     double coolant_flow(double t_coolant, double t_in) const;

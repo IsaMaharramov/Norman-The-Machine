@@ -96,7 +96,7 @@ violation is counted outside 5.5–8.0 MPa. Combine with the axial core through
 norman evaluate --plant --controller tavg --out results/plant_tavg.json
 ```
 
-## SMR task: `Norman/SMRLoadFollow-v1`
+## SMR tasks: `Norman/SMRLoadFollow-v1` and `Norman/SMRAxialLoadFollow-v1`
 
 The point task on the 160 MWt integral SMR preset (`design="SMR"`, see
 [MODEL.md](MODEL.md#design-presets-designsmr)). Actions, observations, scenarios,
@@ -105,11 +105,17 @@ the fuel temperature limit is 478 °C, the same margin over the full-power fuel
 temperature as the PWR's 690 °C. All powers are fractions of the SMR's rating, and
 energy deficits are in MWh of its 160 MW. The coolant flow is natural circulation, so
 it falls with power and the core runs hotter at part load than it would with pumps (an
-average coolant temperature of 274.4 °C at half power instead of 271 °C). The axial and
-plant tasks are not available for this design.
+average coolant temperature of 274.4 °C at half power instead of 271 °C).
+
+The axial task runs on the SMR as `Norman/SMRAxialLoadFollow-v1` (`design="SMR",
+core="axial"`), with the observation, ΔI band and target of
+`Norman/AxialLoadFollow-v1` on a 2.0 m core (see
+[MODEL.md](MODEL.md#the-smr-on-the-axial-core)). The plant task is not available for
+this design.
 
 ```bash
 norman evaluate --design SMR --controller pid --out results/smr_pid.json
+norman evaluate --design SMR --core axial --controller pid --out results/smr_axial_pid.json
 norman train --design SMR --algo sac-lag --threads 1 --out runs/smr-sac-lag
 ```
 

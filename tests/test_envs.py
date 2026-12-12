@@ -116,8 +116,17 @@ def test_smr_task_is_registered_and_uses_the_smr_plant():
         assert plant.limits.fuel_temperature == 478.0
 
 
-@pytest.mark.parametrize("kwargs", [{"design": "BWR"}, {"design": "SMR", "core": "axial"},
-                                    {"design": "SMR", "secondary": True}])
+def test_smr_runs_on_the_axial_core():
+    env = gym.make("Norman/SMRAxialLoadFollow-v1", hours=1.0).unwrapped
+    check_env(env, skip_render_check=True)
+    env.reset(seed=0)
+    assert env.axial.height == 200.0
+    assert env.reactor.params.flow_exponent == 0.5
+    assert env.reactor.axial_offset == pytest.approx(env.axial.design_axial_offset, abs=1e-6)
+
+
+@pytest.mark.parametrize("kwargs", [{"design": "BWR"}, {"design": "SMR", "secondary": True},
+                                    {"design": "SMR", "core": "axial", "secondary": True}])
 def test_unsupported_design_combinations_are_rejected(kwargs):
     with pytest.raises(ValueError):
         LoadFollowEnv(**kwargs)

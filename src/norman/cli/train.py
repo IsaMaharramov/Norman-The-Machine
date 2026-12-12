@@ -23,7 +23,7 @@ def configure(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--core", default="point", choices=["point", "axial"])
     ap.add_argument("--plant", action="store_true", help="model the steam generators and turbine")
     ap.add_argument("--design", default="PWR", choices=sorted(DESIGN_PRESETS),
-                    help="plant design preset; SMR runs on the point core only")
+                    help="plant design preset; SMR runs without --plant")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--eval-every", type=int, help="validate every N episodes (default 10, PPO 50)")
     ap.add_argument("--eval-hours", type=float, default=24.0)
@@ -67,8 +67,8 @@ def main(args: argparse.Namespace) -> None:
 
     if args.resume:
         args = resumed(args)
-    if args.design != "PWR" and (args.core != "point" or args.plant):
-        raise SystemExit(f"the {args.design} design is available for the point core without --plant")
+    if args.design != "PWR" and args.plant:
+        raise SystemExit(f"the {args.design} design is not available with --plant")
     if args.episodes is None:
         args.episodes = 750 if args.algo.startswith("ppo") else 250
     if args.threads:

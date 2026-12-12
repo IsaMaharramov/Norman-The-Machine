@@ -21,16 +21,18 @@ def test_evaluate_writes_results_on_a_legacy_windows_console(tmp_path, core):
     assert len(data["episodes"]) == 1
 
 
-def test_evaluate_runs_the_smr_design(tmp_path):
+@pytest.mark.parametrize("core", ["point", "axial"])
+def test_evaluate_runs_the_smr_design(tmp_path, core):
     out = tmp_path / "result.json"
     proc = subprocess.run(
-        [sys.executable, "-m", "norman", "evaluate", "--design", "SMR", "--scenarios", "eur_daily",
+        [sys.executable, "-m", "norman", "evaluate", "--design", "SMR", "--core", core, "--scenarios", "eur_daily",
          "--cycles", "MOC", "--seeds", "0", "--hours", "0.5", "--out", str(out)],
         capture_output=True, timeout=600,
     )
     assert proc.returncode == 0, proc.stderr.decode(errors="replace")
     data = json.loads(out.read_text())
     assert data["meta"]["design"] == "SMR"
+    assert data["meta"]["core"] == core
     assert data["episodes"][0]["energy_deficit_mwh"] < 160.0
 
 

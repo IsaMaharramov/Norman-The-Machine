@@ -55,7 +55,8 @@ properties from IAPWS-IF97, makes the reactor follow the turbine through moderat
 feedback, as a real PWR does. A second design preset describes a 160\,MWth integral
 small modular reactor cooled by natural circulation, built from its published heat
 balance: at half the flux its xenon transients are about half as large, but weaker
-Doppler feedback and the natural-circulation flow narrow its margin to a trip.
+Doppler feedback and the natural-circulation flow narrow its margin to a trip, and
+its 2\,m core damps the axial xenon oscillations that the large core sustains.
 Every numerical component is verified against analytic results: the inhour equation
 (error below 0.10\%), the closed-form xenon transient after shutdown (below
 0.01\%), and the second-order convergence of the eigenvalue (observed
@@ -71,7 +72,9 @@ controller, and its safety depends on checkpoint selection: with training held f
 policies selected at middle of cycle tripped the reactor 28 times at the other cycle
 states, and selection over all three cycle states removed these trips. On the axial task, the classical controller tracks power to within
 0.61\% RMS yet violates the axial-offset band in 39\% of all
-minutes, leaving a clear and physically meaningful gap for advanced controllers. On
+minutes, leaving a clear and physically meaningful gap for advanced controllers; in
+the small modular reactor it violates the band in 5\% of minutes, mostly at end of
+cycle. On
 the plant task, controlling reactor power lets the average coolant temperature drift
 50\,K off its program, while a temperature controller holds it within 1\,K.
 \end{abstract}
@@ -291,7 +294,8 @@ flow, and the power coefficient is $-6.3$, $-9.1$ and $-13.3$\,pcm/\% (BOC, MOC,
 against $-9.8$, $-13.0$ and $-17.6$\,pcm/\% in the large PWR. One minute of rod
 withdrawal from full power trips the module at 7.8, 11.1 and 16.8\% of maximum speed,
 against 12.3, 16.6 and 24.7\% for the large PWR (9.2, 14.2 and 24.0\% for the module
-with pumped flow). The preset runs on the point task only. Its flow is quasi-static,
+with pumped flow). On the axial core only the height changes, to the 2.0\,m of fuel
+(\cref{sec:axial}). Its flow is quasi-static,
 without loop inertia or the transport delay through the riser, so it cannot show
 natural-circulation flow oscillations~\cite{farawila2015}. With the loop geometry of
 MASLWR, the module's prototype~\cite{ishii2016}, their dynamic analogue gives a flow
@@ -300,7 +304,7 @@ a load ramp the flow lags its quasi-static value by
 3 to 5\,s, which is small against load changes that take minutes. If wall friction with
 a Blasius factor dominated the losses, the steady flow would scale as
 $P^{0.364}$~\cite{vijayan2008}, about 2\% less at half power. The helical-coil
-once-through steam generators are not modeled.
+once-through steam generators are not modeled, so the module has no plant task.
 
 \section{Axial core}\label{sec:axial}
 
@@ -420,6 +424,20 @@ xenon-driven axial oscillations in large PWRs~\cite{randall1958,stacey2018}. The
 is $H/M \approx 52$ migration lengths tall, and a smaller migration area or a higher
 flux brings it closer to instability. Both are model parameters.
 
+The small modular reactor changes only the core height, to $H$ = 200\,cm. The
+natural-circulation flow enters the local temperatures through $n_c$, and the outlet
+temperature matches the heat balance exactly. A short core is far stiffer against
+shape changes. A local perturbation excites the first harmonic in inverse proportion
+to its distance from the fundamental, and the same distance damps xenon
+oscillations~\cite{randall1958}. In one-group diffusion the distance is
+$\Delta\rho_1 \approx 3M^2\pi^2/H_e^2$ with $H_e = H + 2\delta$: with the fundamental
+critical, the first harmonic is 3142\pcm{} subcritical in the module against
+1009\pcm{} in the large core, and the tests check the eigenvalue gap of the discrete
+operator against this formula to 1\%. After the same rod pulse (dashed curve in
+\cref{fig:oscillation}) the axial offset of the module moves by 2.8 points instead
+of 22, overshoots its final value once by 0.8 point and settles. The large core
+overshoots by 12.9 points and still swings by 1.8 points two days later.
+
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{rod_worth.pdf}
@@ -440,7 +458,8 @@ flux brings it closer to instability. Both are model parameters.
   \centering
   \includegraphics[width=\linewidth]{xenon_oscillation.pdf}
   \caption{Axial xenon oscillations after a rod pulse, with total power held constant by
-  boron, for the three fuel-cycle states.}
+  boron, for the three fuel-cycle states of the large PWR and, dashed, for the small
+  modular reactor at MOC.}
   \label{fig:oscillation}
 \end{figure}
 
@@ -554,9 +573,10 @@ continuous-integration suite.
     Uniform local reactivity & exact global reactivity & $<10^{-12}$ \\
     Fundamental axial mode & diffusion cosine & $<2\times10^{-3}$ \\
     Eigenvalue convergence & Robin-condition solution & order 1.999 \\
+    First-harmonic gap, both designs & $3M^2\pi^2/H_e^2$ & $<1\%$ \\
     Sturm bisection vs.\ LAPACK & independent solver & $<10^{-13}$ \\
-    Axial C++ vs.\ Python, 1\,h transient & independent solver & $<10^{-5}$ \\
-    Coolant energy balance & $T_{out} = T_{in} + nP_0/\dot m c_p$ & $<10^{-9}$ \\
+    Axial C++ vs.\ Python, 1\,h transient, both designs & independent solver & $<10^{-5}$ \\
+    Coolant energy balance, both flow models & $T_{out} = T_{in} + nP_0/\dot m c_p$ & $<10^{-9}$ \\
     Coupling equilibrium, $\Delta t_c$ = 60, 5, 1\,s & steady state & $<10^{-7}$ \\
     Coupling convergence in $\Delta t_c$ & finer interval & first order \\
     Rod worth table, C++ vs.\ Python & independent solver & $<10^{-12}$ \\
@@ -1019,6 +1039,17 @@ falls from 0.39\% to 0.27\%, mostly on the fast ramp at EOC, where both designs 
 40\,ppm of boron left to dilute and the worst error falls from 16.3\% to 5.2\%. The
 controllers were designed for the large PWR and have not been retuned for the module.
 
+On the axial task the short core changes the picture (\cref{tab:results-smr-axial}).
+The classical controller, which ignores the power shape, leaves the $\Delta I$ band in
+5\% of all minutes against 39\% in the large PWR, stays in band all day on 20 of the
+36 days, and the peaking factor stays below 1.56. At BOC and MOC only the return to
+full power on the fast ramp leaves the band. Nearly all other violations come at EOC,
+through the moderator coefficient. At half power the coolant rise shrinks and the top
+of the core cools most, so with $\alpha_m = -45$\,pcm/K the power shifts upward
+until $\Delta I$ leaves the band. With the MOC coefficient of $-25$\,pcm/K the same
+EOC day stays in band. In the module, controlling the power distribution is mainly
+an end-of-cycle problem.
+
 \begin{table}[!htbp]
   \centering
   \caption{Fast ramp on both designs: worst tracking error and boron diluted in each
@@ -1047,6 +1078,26 @@ controllers were designed for the large PWR and have not been retuned for the mo
   controller at the return to full power on the fast ramp, MOC, seed 0.}
   \label{fig:smr}
 \end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Axial task with the classical controller on both designs: minutes per day
+  outside the $\Delta I$ band in each cycle state (mean over four scenarios and three
+  seeds), and over all 36 days the $\Delta I$ RMS deviation, the largest peaking
+  factor and the tracking RMSE.}
+  \label{tab:results-smr-axial}
+  \small
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{$\Delta I$ viol.\ [min/day]} & $\Delta I$ RMS & Max & RMSE \\
+    \cmidrule(lr){2-4}
+    Design & BOC & MOC & EOC & dev.\ [\%] & $F_z$ & [\%] \\
+    \midrule
+    PWR & 603 & 561 & 542 & 9.14 & 2.00 & 0.61 \\
+    SMR & 6 & 9 & 197 & 2.27 & 1.56 & 0.47 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \paragraph{Learned controllers.} \Cref{tab:results-learned} reports the four learned
 agents on the point task. None approaches the classical controller. The best, PPO,
@@ -1160,8 +1211,8 @@ been validated against plant data. Its main simplifications are:
   dynamics and no pressurizer;
   \item boron that acts instantly in the core;
   \item representative rather than plant-specific parameters; the small modular reactor
-  preset takes its heat balance from a published design but keeps the large PWR's
-  feedback coefficients;
+  preset takes its heat balance and core height from a published design but keeps
+  the large PWR's feedback coefficients and migration area;
   \item quasi-static natural-circulation flow, with no loop inertia or riser delay and
   therefore no flow oscillations.
 \end{itemize}
@@ -1178,10 +1229,11 @@ skewed rod worth curve. Its CMDP formulation separates safety from performance. 
 baselines expose three gaps. The first, anticipating xenon after fast power changes, is
 largely closed by boron planning except at end of cycle, where the plant has no boron
 left to dilute. The second, controlling the axial power distribution during load
-following, remains open. The third concerns learned control: agents trained from
-scratch track power almost four times worse than the classical controller, and whether
-a PPO policy is safe at full power depends on which checkpoint is kept, so checkpoints
-must be validated in every cycle state. We hope that a shared,
+following, remains open in the large PWR; in the small modular reactor the short
+core leaves it mainly at end of cycle. The third concerns learned control: agents
+trained from scratch track power almost four times worse than the classical
+controller, and whether a PPO policy is safe at full power depends on which checkpoint
+is kept, so checkpoints must be validated in every cycle state. We hope that a shared,
 checkable plant will help results on learned and classical reactor controllers become
 comparable, and that review by reactor engineers will improve the model further.
 

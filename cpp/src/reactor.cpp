@@ -58,9 +58,14 @@ double Params::sg_conductance() const { return rated_power / (t_inlet - t_satura
 
 double Params::steam_pressure_full() const { return saturation_pressure(t_saturation_full); }
 
+double Params::coolant_rise(double power) const {
+    if (flow_exponent == 0.0) return power;
+    if (power <= std::pow(kFlowRiseFloor, 1.0 + flow_exponent)) return power / std::pow(kFlowRiseFloor, flow_exponent);
+    return std::pow(power, 1.0 / (1.0 + flow_exponent));
+}
+
 double Params::tavg_reference(double load) const {
-    const double rise = flow_exponent == 0.0 ? load : std::pow(std::max(load, 0.0), 1.0 / (1.0 + flow_exponent));
-    return t_inlet + (t_coolant_nominal - t_inlet) * rise;
+    return t_inlet + (t_coolant_nominal - t_inlet) * coolant_rise(load);
 }
 
 double inlet_temperature(const Params& p, const Vec& y) { return p.secondary ? y[kColdLeg] : p.t_inlet; }

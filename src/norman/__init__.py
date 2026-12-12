@@ -11,3 +11,5 @@ register(id="Norman/PlantLoadFollow-v1", entry_point="norman.envs.load_follow:Lo
          kwargs={"secondary": True})
 register(id="Norman/SMRLoadFollow-v1", entry_point="norman.envs.load_follow:LoadFollowEnv",
          kwargs={"design": "SMR"})
+register(id="Norman/SMRAxialLoadFollow-v1", entry_point="norman.envs.load_follow:LoadFollowEnv",
+         kwargs={"design": "SMR", "core": "axial"})

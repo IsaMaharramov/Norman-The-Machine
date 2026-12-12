@@ -3,12 +3,21 @@ import math
 import numpy as np
 import pytest
 from gymnasium.utils.env_checker import check_env
+from scipy.linalg import eigh_tridiagonal
 
 from norman.control.pid import PIDController
 from norman.control.shield import SafetyShield
 from norman.envs.load_follow import AXIAL_OBS, LoadFollowEnv
 from norman.evaluation import run_episode
-from norman.physics.axial import AxialParams, CppAxialCore, PythonAxialCore, leakage_matrix, make_axial_core
+from norman.physics import model
+from norman.physics.axial import (
+    AxialParams,
+    CppAxialCore,
+    PythonAxialCore,
+    design_axial_params,
+    leakage_matrix,
+    make_axial_core,
+)
 from norman.physics.backend import cpp_available
 from norman.physics.params import CYCLE_INITIAL_BORON, cycle_params, design_params
 from norman.physics.plant import AxialPlant
@@ -17,16 +26,29 @@ BACKENDS = ["python"] + (["cpp"] if cpp_available() else [])
 needs_cpp = pytest.mark.skipif(not cpp_available(), reason="C++ core not built")
 
 
-@pytest.mark.parametrize("backend", BACKENDS)
-def test_axial_core_rejects_natural_circulation(backend):
-    with pytest.raises(ValueError):
-        make_axial_core(design_params("SMR"), backend=backend)
-    if backend == "cpp":
-        from norman import _core
-        from norman.physics.backend import native_params
+def axial_design(design: str, cycle: str = "MOC"):
+    return cycle_params(cycle, design_params(design)), design_axial_params(design)
 
-        with pytest.raises(ValueError):
-            _core.AxialCore(native_params(design_params("SMR")), _core.AxialParams())
+
+@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("power", [1.0, 0.5])
+def test_natural_circulation_coolant_energy_balance(backend, power):
+    p, axial = axial_design("SMR")
+    core = make_axial_core(p, axial, backend=backend)
+    core.initialize(power, 0.25, 650.0)
+    t_in = p.t_inlet
+    for tc in core.coolant_temperature:
+        t_in = 2.0 * tc - t_in
+    flow = p.coolant_flow(p.tavg_reference(power), p.t_inlet)
+    assert t_in - p.t_inlet == pytest.approx(power * p.rated_power / flow, rel=1e-9)
+    assert t_in - p.t_inlet == pytest.approx(2.0 * (p.t_coolant_nominal - p.t_inlet) * power ** (2.0 / 3.0))
+
+
+def test_design_axial_presets():
+    assert design_axial_params("PWR") == AxialParams()
+    assert design_axial_params("smr").height == 200.0
+    with pytest.raises(ValueError):
+        design_axial_params("BWR")
 
 
 @pytest.mark.parametrize("backend", BACKENDS)
@@ -74,8 +96,6 @@ def test_sturm_bisection_matches_lapack():
     for _ in range(20):
         d = rng.uniform(1.0, 3.0, 40)
         e = rng.uniform(-1.0, 0.0, 39)
-        from scipy.linalg import eigh_tridiagonal
-
         exact = eigh_tridiagonal(d, e, eigvals_only=True, select="i", select_range=(0, 0))[0]
         assert _core.smallest_eigenvalue(list(d), list(e)) == pytest.approx(exact, abs=1e-13)
     diag, off = leakage_matrix(AxialParams())
@@ -84,9 +104,10 @@ def test_sturm_bisection_matches_lapack():
 
 
 @needs_cpp
-def test_cpp_axial_core_matches_python_reference():
-    p = cycle_params("MOC")
-    cpp, ref = CppAxialCore(p), PythonAxialCore(p)
+@pytest.mark.parametrize("design", ["PWR", "SMR"])
+def test_cpp_axial_core_matches_python_reference(design):
+    p, axial = axial_design(design)
+    cpp, ref = CppAxialCore(p, axial), PythonAxialCore(p, axial)
     for core in (cpp, ref):
         core.initialize(0.8, 0.25, 650.0)
     assert np.allclose(cpp.shape, ref.shape, atol=1e-10)
@@ -147,9 +168,11 @@ def test_coolant_energy_balance(backend, power):
 
 
 @pytest.mark.parametrize("backend", BACKENDS)
-def test_axial_plant_equilibrium_is_steady(backend):
-    plant = AxialPlant(cycle_params("MOC"), backend=backend)
+@pytest.mark.parametrize("design", ["PWR", "SMR"])
+def test_axial_plant_equilibrium_is_steady(backend, design):
+    plant = AxialPlant(*axial_design(design), backend=backend)
     plant.reset(0.8, 0.25, 650.0)
+    assert plant.point.state[model.TC] == pytest.approx(plant.params.tavg_reference(0.8), abs=1e-9)
     ao = plant.axial_offset
     for _ in range(30):
         plant.advance(60.0, 0.0, 0.0)
@@ -207,10 +230,9 @@ def test_point_model_uses_the_installed_rod_worth_table(backend):
     assert r.reactivity_components()["rods"] == pytest.approx(-0.006)
 
 
-@needs_cpp
-@pytest.mark.parametrize("cycle", ["BOC", "MOC", "EOC"])
-def test_axial_xenon_oscillation_period(cycle):
-    plant = AxialPlant(cycle_params(cycle).replace(boron_rate_max=1.0))
+def offsets_after_rod_dip(design: str, cycle: str, hours: int) -> np.ndarray:
+    p, axial = axial_design(design, cycle)
+    plant = AxialPlant(p.replace(boron_rate_max=1.0), axial)
     plant.reset(1.0, 0.25, CYCLE_INITIAL_BORON[cycle] + 200.0)
 
     def hold_power():
@@ -221,16 +243,40 @@ def test_axial_xenon_oscillation_period(cycle):
         plant.advance(60.0, 0.0, hold_power())
     plant.advance(60.0, 0.45, 0.0)
     offsets = []
-    for _ in range(72 * 60):
+    for _ in range(hours * 60):
         plant.advance(60.0, 0.0, hold_power())
         offsets.append(plant.axial_offset)
-    offsets = np.array(offsets)
+    return np.array(offsets)
+
+
+@needs_cpp
+@pytest.mark.parametrize("cycle", ["BOC", "MOC", "EOC"])
+def test_axial_xenon_oscillation_period(cycle):
+    offsets = offsets_after_rod_dip("PWR", cycle, 72)
     centered = offsets - offsets[-600:].mean()
     crossings = np.where(np.diff(np.sign(centered)))[0]
     period_h = 2.0 * np.median(np.diff(crossings)) / 60.0
     assert 20.0 < period_h < 32.0
     first, later = np.ptp(offsets[:1500]), np.ptp(offsets[-1500:])
     assert later < first
+
+
+@pytest.mark.parametrize("design", ["PWR", "SMR"])
+def test_first_axial_harmonic_separation_matches_diffusion_theory(design):
+    a = design_axial_params(design)
+    diag, off = leakage_matrix(a)
+    lam = eigh_tridiagonal(diag, off, eigvals_only=True, select="i", select_range=(0, 1))
+    extrapolated = a.height + 2.0 * a.extrapolation
+    assert lam[1] - lam[0] == pytest.approx(3.0 * a.migration_area * (math.pi / extrapolated) ** 2, rel=0.01)
+
+
+@needs_cpp
+def test_short_smr_core_damps_axial_xenon_oscillations():
+    pwr, smr = offsets_after_rod_dip("PWR", "MOC", 30), offsets_after_rod_dip("SMR", "MOC", 30)
+    assert np.ptp(smr) < 0.15 * np.ptp(pwr)
+    assert np.ptp(pwr[12 * 60:]) > 0.1
+    assert np.ptp(smr[12 * 60:]) < 0.01
+    assert smr[-1] == pytest.approx(design_axial_params("SMR").design_axial_offset, abs=1e-3)
 
 
 def test_axial_env_passes_gymnasium_checks():

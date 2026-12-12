@@ -71,9 +71,16 @@ class ReactorParams:
     def steam_pressure_full(self) -> float:
         return saturation_pressure(self.t_saturation_full)
 
+    def coolant_rise(self, power: float) -> float:
+        k = self.flow_exponent
+        if k == 0.0:
+            return power
+        if power <= FLOW_RISE_FLOOR ** (1.0 + k):
+            return power / FLOW_RISE_FLOOR**k
+        return power ** (1.0 / (1.0 + k))
+
     def tavg_reference(self, load: float) -> float:
-        rise = load if self.flow_exponent == 0.0 else max(load, 0.0) ** (1.0 / (1.0 + self.flow_exponent))
-        return self.t_inlet + (self.t_coolant_nominal - self.t_inlet) * rise
+        return self.t_inlet + (self.t_coolant_nominal - self.t_inlet) * self.coolant_rise(load)
 
     @property
     def betas(self) -> np.ndarray:

@@ -37,8 +37,9 @@ plant, task definition and evaluation protocol for that comparison.
   steam pressure from IAPWS-IF97. The reactor follows the turbine through moderator
   feedback.
 - Two designs: a generic 3000 MW four-loop PWR and a 160 MWt integral SMR cooled by
-  natural circulation, whose temperatures and full-power flow are those published for
-  the NuScale module (`Norman/SMRLoadFollow-v1`, `--design SMR`).
+  natural circulation, whose temperatures, full-power flow and core height are those
+  published for the NuScale module (`Norman/SMRLoadFollow-v1`, `--design SMR`). The
+  SMR runs on the point and the axial core.
 - Numerics: an L-stable SDIRK2 integrator in C++, checked against SciPy Radau, the
   inhour equation, the prompt-jump approximation and the xenon transient after
   shutdown. The axial eigensolver is checked against LAPACK.
@@ -87,16 +88,18 @@ print(info["power"], info["target"], info["cost"], info["violations"])
 axial = gym.make("Norman/AxialLoadFollow-v1", scenario="eur_daily")
 plant = gym.make("Norman/PlantLoadFollow-v1", scenario="fast_ramp")
 smr = gym.make("Norman/SMRLoadFollow-v1", scenario="duck_curve")
+smr_axial = gym.make("Norman/SMRAxialLoadFollow-v1", scenario="eur_daily")
 ```
 
 Every command takes `--core axial` for the 1-D core and `--plant` for the steam
-generators and turbine (they combine). `--design SMR` switches the point task to the
-small modular reactor:
+generators and turbine (they combine). `--design SMR` switches the point and axial
+tasks to the small modular reactor:
 
 ```bash
 norman run --core axial --controller pid --scenario eur_daily --plot axial_day.png
 norman run --plant --controller tavg --scenario fast_ramp --plot plant_day.png
 norman evaluate --design SMR --controller pid --out results/smr_pid.json
+norman evaluate --design SMR --core axial --controller pid --out results/smr_axial_pid.json
 ```
 
 Benchmark your own controller. Any class with `reset()` and `act(obs)` works:
@@ -306,6 +309,42 @@ the fast ramp falls from 16.3% to 5.2%. At beginning and middle of cycle the MPC
 about as much boron as in the PWR and tracks about as well. Over the 36 days it breaks
 the ramp-rate limit for 12 minutes against 9.
 
+On the axial core (`Norman/SMRAxialLoadFollow-v1`, `--design SMR --core axial`) the
+SMR is 2.0 m tall instead of 3.66 m, and the rest of the axial model is unchanged.
+
+| Controller | Scenario | RMSE % | ΔI RMS deviation % | ΔI violations [min] | Max F_z | Trips |
+|---|---|---|---|---|---|---|
+| PID | eur_daily | 0.22 | 2.51 | 140 | 1.52 | 0/9 |
+| | fast_ramp | 1.26 | 3.22 | 82 | 1.56 | 0/9 |
+| | duck_curve | 0.18 | 2.47 | 60 | 1.53 | 0/9 |
+| | frequency_response | 0.21 | 0.86 | 0 | 1.51 | 0/9 |
+| PID + safety shield | eur_daily | 0.22 | 2.51 | 139 | 1.52 | 0/9 |
+| | fast_ramp | 1.35 | 3.30 | 77 | 1.56 | 0/9 |
+| | duck_curve | 0.37 | 2.48 | 48 | 1.53 | 0/9 |
+| | frequency_response | 0.21 | 0.86 | 0 | 1.51 | 0/9 |
+| Hold (no control) | eur_daily | 28.87 | 0.00 | 0 | 1.50 | 0/9 |
+| | fast_ramp | 20.70 | 0.00 | 0 | 1.50 | 0/9 |
+| | duck_curve | 21.28 | 0.00 | 0 | 1.50 | 0/9 |
+| | frequency_response | 3.43 | 0.40 | 0 | 1.50 | 0/9 |
+
+![PID on the axial core of the small modular reactor](https://raw.githubusercontent.com/IsaMaharramov/Norman-The-Machine/main/docs/figures/smr_axial_pid_eur_daily_moc.png)
+
+The same PID, which ignores the power distribution, leaves the ΔI band in 5% of all
+minutes, against 39% in the PWR, and stays in band all day on 20 of the 36 days. Its
+ΔI RMS deviation is a quarter of the PWR's, and the peaking factor never exceeds 1.56,
+against 2.00. The short core holds its shape. With the fundamental mode critical, its
+first axial harmonic is 3142 pcm subcritical, against 1009 pcm in the PWR. A rod
+pulse that displaces the PWR's axial offset by 22 points and sets off day-long xenon
+oscillations moves the SMR's by 2.8 points, and it settles after one overshoot of 0.8
+point. At beginning and middle of cycle only the 5%/min return to full power on the
+fast ramp leaves the band, for 22 and 35 minutes. Nearly all other violations come at
+end of cycle, where the moderator coefficient is −45 pcm/K instead of −25 pcm/K. At
+half power the coolant rise across the core shrinks and the top of the core cools
+most, so the stronger coefficient adds more reactivity at the top: on the daily cycle
+ΔI drifts up to 7 points above its target during the hours at 50%. With the
+middle-of-cycle coefficient, the same end-of-cycle day stays in band. On the SMR, the
+axial problem is mostly an end-of-cycle problem.
+
 Raw per-episode data, including rod travel, boron used and energy deficit, is in
 [`results/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/results).
 
@@ -448,7 +487,7 @@ reactor.
 
 ## Verification
 
-`pytest` runs 161 checks in a few minutes, including:
+`pytest` runs 172 checks in a few minutes, including:
 
 - Equilibrium holds for an hour at 50% and 100% power, on both backends.
 - The C++ SDIRK2 core matches SciPy Radau over a 30-minute rod and boron transient (to < 1e-4).
@@ -476,7 +515,11 @@ reactor.
   PWR's fuel time constant; the natural-circulation flow follows the cube root of
   power with an exact heat balance, and the backends agree on it; xenon after shutdown
   matches the Bateman solution and its peak is less than half the PWR's; the trip
-  boundary is 8%, 11% and 17% of maximum rod speed.
+  boundary is 8%, 11% and 17% of maximum rod speed. On the axial core the backends
+  agree, equilibrium holds, the coolant energy balance stays exact with natural
+  circulation, the first axial harmonic is 3142 pcm subcritical as diffusion theory
+  predicts (1009 pcm in the PWR), and a rod pulse that sets off day-long oscillations
+  in the PWR dies out in the SMR.
 - Training: for all four agents, a run stopped and resumed with `norman train --resume`
   gives the same log and the same weights as a run that was never interrupted,
   validation does not change the training run, and a run on the SMR validates on the
@@ -489,10 +532,10 @@ equations are verified, but it has not been validated against plant data. The
 axial core is one-group and one-dimensional, with a quasi-static shape and burnup
 represented by a linear tilt. The secondary side is a lumped steam generator and a
 valve-model turbine, without level dynamics or a pressurizer. Parameters
-describe a generic PWR, not a specific plant. The SMR preset takes its temperatures
-and flow from a published design but keeps the PWR's feedback coefficients, its
-natural-circulation flow is quasi-static (no flow oscillations), and it has no steam
-generator model. See
+describe a generic PWR, not a specific plant. The SMR preset takes its temperatures,
+flow and core height from a published design but keeps the PWR's feedback
+coefficients and axial migration area, its natural-circulation flow is quasi-static
+(no flow oscillations), and it has no steam generator model. See
 [docs/MODEL.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/MODEL.md#known-limitations).
 
 ## Roadmap
@@ -504,6 +547,7 @@ generator model. See
 - [x] Constrained-RL baselines (Lagrangian SAC and PPO)
 - [x] Small modular reactor preset (160 MWt integral PWR)
 - [x] Natural-circulation flow for the SMR
+- [x] SMR on the axial task
 - [ ] Microreactor preset (needs a heat-pipe or gas-cooled thermal model instead of the PWR coolant loop)
 - [ ] Once-through steam generators for the SMR
 - [ ] Comparison with published load-follow transients

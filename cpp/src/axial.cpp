@@ -69,8 +69,6 @@ double smallest_eigenvalue(const std::vector<double>& d, const std::vector<doubl
 AxialCore::AxialCore(const Params& params, const AxialParams& axial) : params_(params), axial_(axial) {
     params_.validate();
     axial_.validate();
-    if (params_.flow_exponent != 0.0)
-        throw std::invalid_argument("natural-circulation flow is modeled for the point core only");
     const int n = axial_.nodes;
     h_ = axial_.height / n;
     build_leakage();
@@ -248,13 +246,13 @@ void AxialCore::initialize(double power, double rod, double boron) {
         iterate_shape(1.0, rod, boron, true, true, 1.0, 1.0);
         f1 = axial_offset() - axial_.design_axial_offset;
     }
-    reactivity_ = iterate_shape(power, rod, boron, true, true, power, power);
+    reactivity_ = iterate_shape(power, rod, boron, true, true, params_.coolant_rise(power), power);
 }
 
 double AxialCore::update(double power, double rod, double boron, double coolant_power, double fuel_power,
                          double inlet) {
     inlet_ = inlet < 0.0 ? params_.t_inlet : inlet;
-    if (coolant_power < 0.0) coolant_power = power;
+    if (coolant_power < 0.0) coolant_power = params_.coolant_rise(power);
     if (fuel_power < 0.0) fuel_power = power;
     reactivity_ = iterate_shape(power, rod, boron, false, false, coolant_power, fuel_power);
     return reactivity_;

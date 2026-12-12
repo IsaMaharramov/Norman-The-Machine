@@ -60,7 +60,7 @@
   NuScale module. Heat capacities, fuel temperature and flux are scaled from the PWR
   preset by fuel rod length and linear heat rate; kinetics and feedback coefficients
   are the PWR's. The fuel temperature limit keeps the PWR's relative margin (478 °C).
-  The preset runs on the point task; the axial and plant tasks reject it. Results for
+  The preset runs on the point and axial tasks; the plant task rejects it. Results for
   PID, MPC, PID + shield and Hold are in `results/smr_*.json`, and `docs/MODEL.md`
   lists every value with its source.
 - Natural-circulation coolant flow (`flow_exponent`, 0.5 in the SMR preset): the flow
@@ -81,6 +81,15 @@
   each one, and publishes them with the sdist to PyPI when a GitHub release is
   published. The sdist leaves out the paper, results, checkpoints, figures and the
   legacy code. CONTRIBUTING describes the release steps.
+- The SMR preset on the axial core (`Norman/SMRAxialLoadFollow-v1`, `--design SMR
+  --core axial`): a 2.0 m core with the other axial parameters unchanged. The axial
+  core takes the natural-circulation coolant rise from the point model
+  (`ReactorParams.coolant_rise`), so its outlet temperature matches the heat balance
+  at every power. Its first axial harmonic is 3142 pcm subcritical against 1009 pcm in
+  the PWR, and a rod pulse that sets off 25 h xenon oscillations in the PWR moves the
+  SMR's axial offset an eighth as far and settles after one small overshoot. With the
+  PID, ΔI leaves its band in 5% of all minutes against 39% in the PWR, mostly at end
+  of cycle. Results for PID, PID + shield and Hold are in `results/smr_axial_*.json`.
 
 ### Fixed
 - `ReactorParams.validate` accepted temperatures in the wrong order, because a chained

@@ -10,7 +10,7 @@ from norman.envs import safety
 from norman.envs.safety import SafetyLimits
 from norman.envs.scenarios import make_profile
 from norman.physics import model
-from norman.physics.axial import AxialParams
+from norman.physics.axial import AxialParams, design_axial_params
 from norman.physics.backend import make_reactor
 from norman.physics.params import (
     CYCLE_INITIAL_BORON,
@@ -71,8 +71,8 @@ class LoadFollowEnv(gym.Env):
         self.design = design.upper()
         if self.design not in DESIGN_PRESETS:
             raise ValueError(f"unknown design '{design}', expected one of {sorted(DESIGN_PRESETS)}")
-        if self.design != "PWR" and (core != "point" or secondary):
-            raise ValueError(f"the {self.design} design is available for the point core without the plant model")
+        if self.design != "PWR" and secondary:
+            raise ValueError(f"the {self.design} design is not available with the plant model")
         self.scenario = scenario
         self.cycle = cycle
         self.control_interval = float(control_interval)
@@ -92,7 +92,7 @@ class LoadFollowEnv(gym.Env):
         if core not in ("point", "axial"):
             raise ValueError("core must be 'point' or 'axial'")
         self.core = core
-        self.axial = axial or AxialParams()
+        self.axial = axial or design_axial_params(self.design)
         self.coupling_interval = coupling_interval
         self.secondary = secondary
         self.tavg_weight = tavg_weight

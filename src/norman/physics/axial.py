@@ -37,6 +37,16 @@ class AxialParams:
         return dataclasses.replace(self, **changes)
 
 
+DESIGN_AXIAL = {"PWR": {}, "SMR": {"height": 200.0}}
+
+
+def design_axial_params(name: str = "PWR") -> AxialParams:
+    key = name.upper()
+    if key not in DESIGN_AXIAL:
+        raise ValueError(f"unknown design '{name}', expected one of {sorted(DESIGN_AXIAL)}")
+    return AxialParams(**DESIGN_AXIAL[key])
+
+
 def leakage_matrix(a: AxialParams) -> tuple[np.ndarray, np.ndarray]:
     h = a.height / a.nodes
     inner = a.migration_area / h**2
@@ -62,8 +72,6 @@ class PythonAxialCore:
         self.axial = axial or AxialParams()
         self.params.validate()
         self.axial.validate()
-        if self.params.flow_exponent:
-            raise ValueError("natural-circulation flow is modeled for the point core only")
         n = self.axial.nodes
         self.node_height = self.axial.height / n
         self.a_diag, self.a_off = leakage_matrix(self.axial)
@@ -162,7 +170,7 @@ class PythonAxialCore:
 
     def _iterate(self, power: float, rod: float, boron: float, equilibrium: bool, hold_critical: bool,
                  coolant_power: float | None = None, fuel_power: float | None = None) -> float:
-        coolant_power = power if coolant_power is None else coolant_power
+        coolant_power = self.params.coolant_rise(power) if coolant_power is None else coolant_power
         fuel_power = power if fuel_power is None else fuel_power
         a = self.axial
         for _ in range(a.max_shape_iterations):
@@ -251,8 +259,6 @@ class CppAxialCore:
         self.axial = axial or AxialParams()
         self.params.validate()
         self.axial.validate()
-        if self.params.flow_exponent:
-            raise ValueError("natural-circulation flow is modeled for the point core only")
         native = _core.AxialParams()
         for name in AxialParams.__dataclass_fields__:
             setattr(native, name, getattr(self.axial, name))
