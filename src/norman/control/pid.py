@@ -35,12 +35,17 @@ class PIDController:
     def reset(self) -> None:
         self.integral = 0.0
 
+    def bank_reference(self, obs: np.ndarray) -> float:
+        return self.cfg.rod_reference
+
+    def differential_worth(self, obs: np.ndarray) -> float:
+        return s_curve_worth(float(obs[OBS["rod_insertion"]]), self.cfg.rod_worth_pcm)
+
     def act(self, obs: np.ndarray) -> np.ndarray:
         c = self.cfg
         power = float(obs[OBS["power"]])
         target = float(obs[OBS["target_next"]])
         target_15 = float(obs[OBS["target_15min"]])
-        rod = float(obs[OBS["rod_insertion"]])
 
         error = target - power
         if abs(error) > c.deadband:
@@ -51,15 +56,12 @@ class PIDController:
         if abs(error) <= c.deadband and abs(trend) < 1e-4:
             demand = 0.0
         d_rho = c.power_coefficient_pcm * demand
-        differential = c.rod_worth_pcm * (1.0 - math.cos(2.0 * math.pi * rod))
-        differential = max(differential, 0.05 * c.rod_worth_pcm)
-        d_withdraw = d_rho / differential
-        rod_cmd = float(np.clip(d_withdraw / (c.rod_speed * c.interval_s), -1.0, 1.0))
+        rod_cmd = rod_command(d_rho, self.differential_worth(obs), c.rod_speed, c.interval_s)
 
         boron_cmd = 0.0
-        offset = rod - c.rod_reference
-        if self.boron_control and abs(offset) > c.rod_band:
-            boron_cmd = float(np.clip(-c.boron_gain * (offset - math.copysign(c.rod_band, offset)), -1.0, 1.0))
+        if self.boron_control:
+            rod = float(obs[OBS["rod_insertion"]])
+            boron_cmd = boron_for_rod_band(rod, self.bank_reference(obs), c.rod_band, c.boron_gain)
         return np.array([rod_cmd, boron_cmd], dtype=np.float32)
 
 
@@ -70,10 +72,12 @@ def boron_for_rod_band(rod: float, reference: float, band: float, gain: float) -
     return float(np.clip(-gain * (offset - math.copysign(band, offset)), -1.0, 1.0))
 
 
-def rod_command(d_rho_pcm: float, rod: float, rod_worth_pcm: float, rod_speed: float, interval_s: float) -> float:
-    differential = rod_worth_pcm * (1.0 - math.cos(2.0 * math.pi * rod))
-    differential = max(differential, 0.05 * rod_worth_pcm)
-    return float(np.clip(d_rho_pcm / differential / (rod_speed * interval_s), -1.0, 1.0))
+def s_curve_worth(rod: float, rod_worth_pcm: float) -> float:
+    return max(rod_worth_pcm * (1.0 - math.cos(2.0 * math.pi * rod)), 0.05 * rod_worth_pcm)
+
+
+def rod_command(d_rho_pcm: float, worth_pcm: float, rod_speed: float, interval_s: float) -> float:
+    return float(np.clip(d_rho_pcm / worth_pcm / (rod_speed * interval_s), -1.0, 1.0))
 
 
 @dataclass
@@ -113,7 +117,7 @@ class TavgController:
             error = 0.0
         d_rho = (c.tavg_gain * c.temperature_coefficient_pcm * error
                  + c.mismatch_gain * c.power_coefficient_pcm * (load - power))
-        rod_cmd = rod_command(d_rho, rod, c.rod_worth_pcm, c.rod_speed, c.interval_s)
+        rod_cmd = rod_command(d_rho, s_curve_worth(rod, c.rod_worth_pcm), c.rod_speed, c.interval_s)
         boron_cmd = 0.0
         if self.boron_control:
             boron_cmd = boron_for_rod_band(rod, c.rod_reference, c.rod_band, c.boron_gain)

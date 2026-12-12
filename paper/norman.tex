@@ -72,7 +72,7 @@ controller, and its safety depends on checkpoint selection: with training held f
 policies selected at middle of cycle tripped the reactor 28 times at the other cycle
 states, and selection over all three cycle states removed these trips. On the axial task, the classical controller tracks power to within
 0.61\% RMS yet violates the axial-offset band in 39\% of all
-minutes. Constant axial offset control cuts this to 1.0\% for about twice the boron,
+minutes. Constant axial offset control cuts this to 0.9\% for about twice the boron,
 and only the 5\%/min ramps still leave the band. In the small modular reactor the two
 controllers violate the band in 4.9\% and 0.3\% of minutes. On
 the plant task, controlling reactor power lets the average coolant temperature drift
@@ -746,8 +746,21 @@ power loop inserts the bank to hold power. In the inner half of the band the con
 leaves $\Delta I$ alone. The gain and the deadband were chosen on the large PWR with
 seed 1000. The EUR daily cycle and the fast ramp do not depend on the seed, so those
 tuning days are benchmark days as well, but the choice matters little: gains from 0.2
-to 0.5 with deadbands from 0.2 to 0.6 violate the band for 146 to 279 minutes over the
+to 0.5 with deadbands from 0.2 to 0.6 violate the band for 148 to 280 minutes over the
 twelve tuning days, against 7286 for the PID.
+
+CAOC also replaces the S-curve in the rod loop, because the worth of the bank follows
+the power shape (\cref{sec:axial}). To first order, the differential worth is
+proportional to the square of the flux at the tip of the bank. With the flux
+approximated by its first two modes, $\phi = \sin\pi z + a\sin 2\pi z$, the amplitude
+$a$ is the axial offset itself, which the controller observes, and the differential
+worth is
+\begin{equation}
+  \frac{\mathrm{d}\rho}{\mathrm{d}z} = \frac{2W}{1 + a^2}\,\big(\sin\pi z + a\sin 2\pi z\big)^2 ,
+  \label{eq:worth-estimate}
+\end{equation}
+which is the S-curve for $a = 0$. The flux vanishes a little outside the core, so $z$ is
+measured on a core extended by 2\% at both ends.
 
 \paragraph{Temperature controller.} For the plant task, a controller in the style of
 PWR rod control acts on the temperature error $e_T = T_{ref}(L) - T_{avg}$ and on the
@@ -897,28 +910,29 @@ accumulates in the lower half. Once the rods are withdrawn, the power swings to 
 of the core.
 
 Constant axial offset control prevents most of this swing (\cref{fig:caoc}). It leaves
-the band in 1.0\% of all minutes and stays in band all day on 27 of the 36 days. The
+the band in 0.9\% of all minutes and stays in band all day on 27 of the 36 days. The
 xenon axial offset moves over a range of 5 points a day on average instead of 22, and
-the peaking factor stays below 1.77. The price is boron: 85\,ppm of dilution a day
+the largest peaking factor is 1.77. The price is boron: 85\,ppm of dilution a day
 against 42\,ppm. All remaining violations fall on the fast ramp, which moves demand by
 50\% in ten minutes. At MOC boron can add at most 240\pcm{} in that time, while the
 power change takes about 650\pcm, so the rods must supply the rest. $\Delta I$ leaves
-its band for 16 to 21 minutes at each ramp, and for 77 minutes on the return at EOC.
+its band for 15 to 20 minutes at each ramp, and for 77 minutes on the return at EOC.
 
-The fast ramp also exposes a weakness of the rod loop. Both controllers size their rod
-moves with a fixed S-curve. When the power has swung to the top of the core, around the
-tip of the bank, the bank is worth up to 12 times what this curve predicts
-(\cref{sec:axial}), and the PID overshoots at the end of the return: at MOC power drops
-to 37\% before it settles. With the live rod worth in place of the curve, the same PID
-stays within 8\% of demand in every cycle state and violates the band for as long as
-before. CAOC keeps the power near the shape the curve assumes, and its worst error is
-6\% at BOC and MOC; at EOC it is 23\%, or 6.5\% with the live worth.
+The fast ramp also exposes a weakness of the PID, which sizes its rod moves with a fixed
+S-curve. When the power has swung to the top of the core, around the tip of the bank,
+the bank is worth up to 12 times what this curve predicts (\cref{sec:axial}), and the
+PID overshoots at the end of the return: at MOC power drops to 37\% before it settles.
+CAOC estimates the worth from the axial offset (\cref{eq:worth-estimate}), and its worst
+error is 6 to 7\% in every cycle state; with the S-curve it would be 23\% at EOC. The
+estimate does not solve the axial task on its own. With it the PID stays within 8\% of
+demand, but it violates the band for as long as before.
 
 The shield combines poorly with CAOC. It looks one minute ahead and counts every limit
 the same, so on the fast ramp it holds the rods almost still as long as that keeps
 $\Delta I$ in band. Power falls up to 40\% behind demand, and the RMSE of the scenario
-grows from 0.93\% to 5.39\%. The violations drop from 98 to 24 minutes at EOC but grow
-by 10 and 12 minutes at BOC and MOC. On the other scenarios the shield never intervenes.
+grows from 0.80\% to 5.35\%. At EOC the violations drop from 97 to 24 minutes, but full
+power comes back two hours late; at BOC and MOC they grow by 12 and 10 minutes. On the
+other scenarios the shield never intervenes.
 
 
 \begin{table}[!htbp]
@@ -967,20 +981,20 @@ Hold & EUR daily & 28.87 & 50.0 & 50.5 & 0.0 & 0/9 \\
  & Duck curve & 0.22 & 10.10 & 698 & 1.86 & 0/9 \\
  & Frequency & 0.29 & 2.34 & 42 & 1.61 & 0/9 \\
 \midrule
-CAOC & EUR daily & 0.19 & 2.01 & 0 & 1.69 & 0/9 \\
- & Fast ramp & 0.93 & 4.01 & 55 & 1.77 & 0/9 \\
+CAOC & EUR daily & 0.20 & 2.01 & 0 & 1.69 & 0/9 \\
+ & Fast ramp & 0.80 & 4.04 & 54 & 1.77 & 0/9 \\
  & Duck curve & 0.28 & 2.16 & 0 & 1.65 & 0/9 \\
- & Frequency & 0.35 & 1.59 & 0 & 1.60 & 0/9 \\
+ & Frequency & 0.34 & 1.60 & 0 & 1.60 & 0/9 \\
 \midrule
 PID + shield & EUR daily & 0.22 & 11.57 & 577 & 1.99 & 0/9 \\
  & Fast ramp & 2.86 & 12.55 & 936 & 1.98 & 0/9 \\
  & Duck curve & 0.68 & 9.35 & 650 & 1.85 & 0/9 \\
  & Frequency & 0.30 & 2.34 & 36 & 1.61 & 0/9 \\
 \midrule
-CAOC + shield & EUR daily & 0.19 & 2.01 & 0 & 1.69 & 0/9 \\
- & Fast ramp & 5.39 & 3.66 & 38 & 1.79 & 0/9 \\
+CAOC + shield & EUR daily & 0.20 & 2.01 & 0 & 1.69 & 0/9 \\
+ & Fast ramp & 5.35 & 3.65 & 37 & 1.80 & 0/9 \\
  & Duck curve & 0.28 & 2.16 & 0 & 1.65 & 0/9 \\
- & Frequency & 0.35 & 1.59 & 0 & 1.60 & 0/9 \\
+ & Frequency & 0.34 & 1.60 & 0 & 1.60 & 0/9 \\
 \midrule
 Hold & EUR daily & 28.87 & 0.00 & 0 & 1.56 & 0/9 \\
  & Fast ramp & 20.70 & 0.00 & 0 & 1.56 & 0/9 \\
@@ -1157,8 +1171,8 @@ in 0.3\% of all minutes, again only on the fast ramp, and dilutes 41\,ppm a day 
     \midrule
     PID & PWR & 602.7 & 560.6 & 542.1 & 9.14 & 2.00 & 0.61 & 42 \\
      & SMR & 5.5 & 9.0 & 196.6 & 2.27 & 1.56 & 0.47 & 34 \\
-    CAOC & PWR & 8.0 & 9.0 & 24.5 & 2.44 & 1.77 & 0.44 & 85 \\
-     & SMR & 2.5 & 3.3 & 6.0 & 1.65 & 1.55 & 0.37 & 41 \\
+    CAOC & PWR & 7.8 & 8.8 & 24.3 & 2.45 & 1.77 & 0.41 & 85 \\
+     & SMR & 2.8 & 3.3 & 5.8 & 1.65 & 1.55 & 0.35 & 41 \\
     \bottomrule
   \end{tabular}
 \end{table}

@@ -202,18 +202,18 @@ factor.
 | | fast_ramp | 1.70 | 12.57 | 955 | 2.00 | 0/9 |
 | | duck_curve | 0.22 | 10.10 | 698 | 1.86 | 0/9 |
 | | frequency_response | 0.29 | 2.34 | 42 | 1.61 | 0/9 |
-| CAOC | eur_daily | 0.19 | 2.01 | 0 | 1.69 | 0/9 |
-| | fast_ramp | 0.93 | 4.01 | 55 | 1.77 | 0/9 |
+| CAOC | eur_daily | 0.20 | 2.01 | 0 | 1.69 | 0/9 |
+| | fast_ramp | 0.80 | 4.04 | 54 | 1.77 | 0/9 |
 | | duck_curve | 0.28 | 2.16 | 0 | 1.65 | 0/9 |
-| | frequency_response | 0.35 | 1.59 | 0 | 1.60 | 0/9 |
+| | frequency_response | 0.34 | 1.60 | 0 | 1.60 | 0/9 |
 | PID + safety shield | eur_daily | 0.22 | 11.57 | 577 | 1.99 | 0/9 |
 | | fast_ramp | 2.86 | 12.55 | 936 | 1.98 | 0/9 |
 | | duck_curve | 0.68 | 9.35 | 650 | 1.85 | 0/9 |
 | | frequency_response | 0.30 | 2.34 | 36 | 1.61 | 0/9 |
-| CAOC + safety shield | eur_daily | 0.19 | 2.01 | 0 | 1.69 | 0/9 |
-| | fast_ramp | 5.39 | 3.66 | 38 | 1.79 | 0/9 |
+| CAOC + safety shield | eur_daily | 0.20 | 2.01 | 0 | 1.69 | 0/9 |
+| | fast_ramp | 5.35 | 3.65 | 37 | 1.80 | 0/9 |
 | | duck_curve | 0.28 | 2.16 | 0 | 1.65 | 0/9 |
-| | frequency_response | 0.35 | 1.59 | 0 | 1.60 | 0/9 |
+| | frequency_response | 0.34 | 1.60 | 0 | 1.60 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 0.00 | 0 | 1.56 | 0/9 |
 | | fast_ramp | 20.70 | 0.00 | 0 | 1.56 | 0/9 |
 | | duck_curve | 21.28 | 0.00 | 0 | 1.56 | 0/9 |
@@ -235,29 +235,28 @@ Constant axial offset control ([`caoc`](https://github.com/IsaMaharramov/Norman-
 solves most of the task from the same observation. The reference position of the bank
 follows the ΔI error, so boron carries the reactivity while the bank holds the power
 shape. ΔI leaves its band in 1% of all minutes instead of 39%, and only on `fast_ramp`;
-the other 27 days stay in band throughout. The peaking factor never exceeds 1.77. The
+the other 27 days stay in band throughout. The largest peaking factor is 1.77. The
 price is boron: 85 ppm of dilution a day against 42 ppm.
 
 What remains is the ramp itself, which moves demand by 50% in ten minutes. At middle of
 cycle boron can add 240 pcm in that time and the power change takes about 650 pcm, so
 the rods must do the rest, and they take the power shape with them. ΔI is out of its
-band for 16 to 21 minutes at each ramp, and for 77 minutes on the return at end of
+band for 15 to 20 minutes at each ramp, and for 77 minutes on the return at end of
 cycle.
 
-`fast_ramp` also shows a weakness of the rod loop. The PID sizes its rod moves with a
-fixed S-curve. When the power sits at the top of the core, around the tip of the bank,
-the bank is worth up to 12 times what the curve says, and the loop overshoots: at middle
-of cycle power drops to 37% at the end of the return ramp. With the actual rod worth in
-place of the curve, the same PID stays within 8% of demand in every cycle state and
-leaves the ΔI band for as long as before. CAOC keeps the power near the shape the curve
-assumes, and its worst error is 6% at beginning and middle of cycle. At end of cycle it
-is 23%, or 6.5% with the actual rod worth.
+`fast_ramp` also shows a weakness of the PID, which sizes its rod moves with a fixed
+S-curve. When the power sits at the top of the core, around the tip of the bank, the
+bank is worth up to 12 times what the curve says, and the loop overshoots: at middle of
+cycle power drops to 37% at the end of the return ramp. CAOC estimates the worth of the
+bank from the axial offset, and its worst error is 6 to 7% in every cycle state. With
+the same estimate the PID stays within 8% of demand, but it leaves the ΔI band for as
+long as before.
 
 The shield does not suit CAOC. It counts every limit the same, so on `fast_ramp` it
 holds the rods almost still as long as that keeps ΔI in band, and power falls up to 40%
-behind demand. The violations drop from 98 to 24 minutes at end of cycle but grow by 10
-and 12 minutes at beginning and middle of cycle. On the other scenarios the shield never
-intervenes.
+behind demand. At end of cycle the violations drop from 97 to 24 minutes, but full power
+comes back two hours late; at beginning and middle of cycle they grow by 12 and 10
+minutes. On the other scenarios the shield never intervenes.
 
 ### Plant task (`Norman/PlantLoadFollow-v1`)
 
@@ -357,7 +356,7 @@ SMR is 2.0 m tall instead of 3.66 m, and the rest of the axial model is unchange
 | | duck_curve | 0.18 | 2.47 | 60 | 1.53 | 0/9 |
 | | frequency_response | 0.21 | 0.86 | 0 | 1.51 | 0/9 |
 | CAOC | eur_daily | 0.22 | 1.69 | 0 | 1.52 | 0/9 |
-| | fast_ramp | 0.85 | 2.27 | 16 | 1.55 | 0/9 |
+| | fast_ramp | 0.78 | 2.28 | 16 | 1.55 | 0/9 |
 | | duck_curve | 0.19 | 1.79 | 0 | 1.52 | 0/9 |
 | | frequency_response | 0.21 | 0.84 | 0 | 1.51 | 0/9 |
 | PID + safety shield | eur_daily | 0.22 | 2.51 | 139 | 1.52 | 0/9 |
@@ -365,7 +364,7 @@ SMR is 2.0 m tall instead of 3.66 m, and the rest of the axial model is unchange
 | | duck_curve | 0.37 | 2.48 | 48 | 1.53 | 0/9 |
 | | frequency_response | 0.21 | 0.86 | 0 | 1.51 | 0/9 |
 | CAOC + safety shield | eur_daily | 0.22 | 1.69 | 0 | 1.52 | 0/9 |
-| | fast_ramp | 2.44 | 2.48 | 21 | 1.55 | 0/9 |
+| | fast_ramp | 5.47 | 2.52 | 12 | 1.56 | 0/9 |
 | | duck_curve | 0.19 | 1.79 | 0 | 1.52 | 0/9 |
 | | frequency_response | 0.21 | 0.84 | 0 | 1.51 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 0.00 | 0 | 1.50 | 0/9 |
@@ -392,9 +391,10 @@ middle-of-cycle coefficient, the same end-of-cycle day stays in band. For the PI
 axial problem on the SMR is mostly an end-of-cycle problem.
 
 CAOC runs on the SMR with the values chosen for the PWR. ΔI leaves its band in 0.3% of
-all minutes, again only on `fast_ramp`: 10, 13 and 24 minutes at beginning, middle and
+all minutes, again only on `fast_ramp`: 11, 13 and 23 minutes at beginning, middle and
 end of cycle. It costs less boron here than in the PWR, 41 ppm of dilution a day
-against 34 ppm with the PID.
+against 34 ppm with the PID. With the shield the end-of-cycle ramp stays in band, but
+full power comes back four hours late.
 
 Raw per-episode data, including rod travel, boron used and energy deficit, is in
 [`results/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/results).
@@ -525,9 +525,9 @@ is too slow to catch up. The MPC recovers about half of that gap with a
 physical.
 
 On the axial task CAOC holds ΔI on every scenario but `fast_ramp`. Holding it through a
-5%/min ramp is open, and so is doing it with as little boron as the PID uses, or with a
-rod loop that allows for the changing rod worth. The MPC does not predict the power
-shape, and the learned agents have not been trained on the axial task.
+5%/min ramp is open, and so is doing it with as little boron as the PID uses. The MPC
+does not predict the power shape, and the learned agents have not been trained on the
+axial task.
 
 The learned agents leave a wide gap even on the point task: the best tracks almost four
 times worse than the PID, all of them handle full-power starts badly, and whether a PPO
@@ -544,7 +544,7 @@ reactor.
 
 ## Verification
 
-`pytest` runs 178 checks in a few minutes, including:
+`pytest` runs 181 checks in a few minutes, including:
 
 - Equilibrium holds for an hour at 50% and 100% power, on both backends.
 - The C++ SDIRK2 core matches SciPy Radau over a 30-minute rod and boron transient (to < 1e-4).
@@ -567,6 +567,8 @@ reactor.
   terminates correctly; the shield prevents trips that a reckless controller causes.
   At full power, one minute of rod withdrawal at 12%, 17% or 25% of maximum speed
   (beginning, middle, end of cycle) is the boundary between holding and tripping.
+- CAOC keeps ΔI in band on a day when the PID leaves it for hours, and its rod worth
+  estimate follows the axial core through the fast ramp in both designs.
 - SMR preset: equilibrium holds on both backends; the preset reproduces the published
   heat balance (cold and hot leg at 531 and 583 K, 587 kg/s, 3.45 MPa steam) with the
   PWR's fuel time constant; the natural-circulation flow follows the cube root of

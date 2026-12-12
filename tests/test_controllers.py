@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from norman.control.caoc import CAOCController
+from norman.control.caoc import CAOCConfig, CAOCController
 from norman.control.pid import PIDController
 from norman.control.shield import SafetyShield
 from norman.envs.load_follow import AXIAL_OBS, AXIAL_OBS_NAMES, OBS, OBS_NAMES, LoadFollowEnv
@@ -17,12 +17,13 @@ def test_pid_follows_the_eur_daily_cycle(cycle):
     assert m["rmse_pct"] < 0.5
 
 
-def axial_observation(delta_i_error, rod):
+def axial_observation(delta_i_error, rod, axial_offset=0.0):
     obs = np.zeros(len(OBS_NAMES) + len(AXIAL_OBS_NAMES), dtype=np.float32)
     for name in ("power", "target_next", "target_15min"):
         obs[OBS[name]] = 1.0
     obs[OBS["rod_insertion"]] = rod
     obs[AXIAL_OBS["delta_i_error_band"]] = delta_i_error
+    obs[AXIAL_OBS["axial_offset_10pct"]] = 10.0 * axial_offset
     return obs
 
 
@@ -32,7 +33,37 @@ def test_caoc_moves_the_bank_toward_the_axial_offset_target():
     assert controller.act(axial_observation(0.4, 0.25))[1] == 0.0
     assert controller.act(axial_observation(1.0, 0.25))[1] > 0.0
     assert controller.act(axial_observation(-1.0, 0.25))[1] < 0.0
-    assert controller.act(axial_observation(1.0, controller.rod_reference(1.0)))[1] == 0.0
+    deeper = controller.bank_reference(axial_observation(1.0, 0.25))
+    assert deeper == pytest.approx(0.4)
+    assert controller.act(axial_observation(1.0, deeper))[1] == 0.0
+
+
+def test_caoc_rod_worth_reduces_to_the_s_curve_without_axial_offset():
+    controller = CAOCController(CAOCConfig(extrapolation_fraction=0.0))
+    for rod in (0.02, 0.1, 0.25, 0.5, 0.8):
+        obs = axial_observation(0.0, rod)
+        assert controller.differential_worth(obs) == pytest.approx(PIDController().differential_worth(obs))
+
+
+@pytest.mark.parametrize("design", ["PWR", "SMR"])
+def test_caoc_follows_the_rod_worth_on_the_fast_ramp(design):
+    env = LoadFollowEnv(scenario="fast_ramp", cycle="EOC", core="axial", design=design, hours=8.0)
+    caoc, pid = CAOCController(), PIDController()
+    obs, _ = env.reset(seed=0)
+    estimate, s_curve = [], []
+    done = False
+    while not done:
+        table = np.array(env.reactor.rod_worth_table)
+        depth = np.linspace(0.0, 1.0, len(table))
+        slopes = 1e5 * np.abs(np.diff(table) / np.diff(depth))
+        worth = np.interp(env.reactor.rod, (depth[1:] + depth[:-1]) / 2, slopes)
+        estimate.append(worth / caoc.differential_worth(obs))
+        s_curve.append(worth / pid.differential_worth(obs))
+        obs, _, terminated, truncated, _ = env.step(caoc.act(obs))
+        done = terminated or truncated
+    assert max(estimate) < 2.5
+    assert max(s_curve) > 3.5
+    assert max(abs(h["power"] - h["target"]) for h in env.history) < 0.08
 
 
 @pytest.mark.parametrize("secondary", [False, True])

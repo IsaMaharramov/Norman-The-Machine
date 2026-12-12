@@ -35,7 +35,7 @@ band around 25% insertion, so the rods keep margin in both directions.
 
 The S-curve is fixed. On the axial core the worth of the bank follows the power shape,
 and with the power at the top of the core it can reach 12 times what the curve says. The
-loop then overshoots on fast ramps.
+loop then overshoots on fast ramps. `caoc` estimates the worth instead.
 
 ## Constant axial offset control (`caoc`)
 
@@ -44,8 +44,8 @@ The classical answer to the axial task, after the load-follow strategy of Morita
 target while power changes, xenon stays in balance between the two halves of the core
 and no axial oscillation starts.
 
-The rods follow power exactly as in the PID. What changes is the reference position of
-the bank, which the PID keeps at 25%. With the ΔI error in units of the band,
+The controller is the PID with two changes. The first is the reference position of the
+bank, which the PID keeps at 25%. With the ΔI error in units of the band,
 $e_I = (\Delta I - \Delta I_{target})/5\%$, it becomes
 
 $$r_{ref} = 0.25 + 0.3\,\operatorname{sgn}(e_I)\,\max(|e_I| - 0.5,\ 0), \qquad 0.05 \le r_{ref} \le 0.6$$
@@ -55,12 +55,26 @@ core, the reference moves deeper, boron dilutes, and the power loop inserts the 
 hold power, which pushes the power back down. In the inner half of the band the
 controller leaves ΔI alone.
 
+The second is the rod worth. The differential worth of the bank is proportional to the
+square of the flux at its tip. With the flux written as its first two modes,
+$\phi = \sin \pi z + a \sin 2\pi z$, the amplitude $a$ is the axial offset itself, and the
+worth per unit of insertion $z$ is
+
+$$\frac{d\rho}{dz} = \frac{2W}{1 + a^2}\,(\sin \pi z + a \sin 2\pi z)^2$$
+
+For $a = 0$ this is the S-curve. The flux vanishes a little outside the core, so $z$ is
+measured on a core extended by 2% at both ends, the 8 cm extrapolation distance of the
+PWR. On `fast_ramp` at end of cycle the actual worth reaches 6 times the S-curve, but at
+most 2.1 times this estimate. The worst tracking error there is 6.7% in the PWR and 6.2%
+in the SMR; with the S-curve it would be 23% and 18%. Extensions from 2% to 6% keep it
+below 7% in both designs. Without one the SMR reaches 16%.
+
 The structure was explored on benchmark days of both designs. The gain and the deadband
 were then chosen on the PWR with seed 1000, over four scenarios and three cycle states.
 `eur_daily` and `fast_ramp` do not depend on the seed, so those days are benchmark days
 too. The SMR runs with the same values. The choice is not delicate: over the twelve
 tuning days, gains from 0.2 to 0.5 with deadbands from 0.2 to 0.6 leave ΔI outside its
-band for 146 to 279 minutes in total, against 7286 for the PID. A smaller deadband uses
+band for 148 to 280 minutes in total, against 7286 for the PID. A smaller deadband uses
 more boron.
 
 ## T_avg control (`tavg`)

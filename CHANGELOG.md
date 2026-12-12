@@ -92,10 +92,11 @@
   of cycle. Results for PID, PID + shield and Hold are in `results/smr_axial_*.json`.
 - Constant axial offset control (`--controller caoc`), the classical baseline for the
   axial task: the PID's power loop with a bank reference that follows the ΔI error, so
-  boron carries the reactivity while the bank holds the power shape. ΔI leaves its
-  band in 1.0% of all minutes on the PWR and 0.3% on the SMR, only on `fast_ramp`, for
-  about twice the PID's boron on the PWR. Results with and without the shield are in
-  `results/axial_caoc*.json` and `results/smr_axial_caoc*.json`.
+  boron carries the reactivity while the bank holds the power shape. Rod moves are sized
+  with a rod worth estimated from the axial offset instead of the PID's fixed S-curve.
+  ΔI leaves its band in 0.9% of all minutes on the PWR and 0.3% on the SMR, only on
+  `fast_ramp`, for about twice the PID's boron on the PWR. Results with and without the
+  shield are in `results/axial_caoc*.json` and `results/smr_axial_caoc*.json`.
 
 ### Fixed
 - `ReactorParams.validate` accepted temperatures in the wrong order, because a chained
