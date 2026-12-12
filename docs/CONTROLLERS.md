@@ -2,11 +2,13 @@
 
 All controllers implement `reset()` and `act(obs) -> action`. Controllers that need
 the plant, such as the MPC, also implement `bind(env)`, which the evaluation harness
-calls before each episode. Select one with `norman evaluate --controller <name>`.
+calls before each episode; `caoc` uses it to check that the axial core is on. Select a
+controller with `norman evaluate --controller <name>`.
 
 | Name | Class | Uses | Intended task |
 |---|---|---|---|
 | `pid` | `PIDController` | observation only | point, axial |
+| `caoc` | `CAOCController` | observation only | axial |
 | `tavg` | `TavgController` | observation only | plant |
 | `mpc` | `MPCController` | full plant state and model | point, plant |
 | `sac` | `SACAgent` | observation only | any |
@@ -16,8 +18,9 @@ calls before each episode. Select one with `norman evaluate --controller <name>`
 | `hold` | `HoldController` | nothing | reference |
 
 `--shield` wraps any of them in the one-step safety shield. The point-task controllers
-run unchanged on the small modular reactor (`--design SMR`): the PID and the shield act
-on the observation, and the MPC simulates whichever plant it is bound to. The released
+run unchanged on the small modular reactor (`--design SMR`), and `caoc` on its axial
+core: the PID, `caoc` and the shield act on the observation, and the MPC simulates
+whichever plant it is bound to. The released
 learned agents were trained on the PWR only; `norman train --design SMR` trains and
 validates on the small modular reactor.
 
@@ -29,6 +32,36 @@ reactivity change $\Delta\rho = \bar\alpha_P(k_p e + k_i I + s)$ and converts it
 rod displacement through the local differential worth of the S-curve. A 0.2% deadband
 limits rod wear. A slow boron loop dilutes or borates whenever the bank leaves its
 band around 25% insertion, so the rods keep margin in both directions.
+
+The S-curve is fixed. On the axial core the worth of the bank follows the power shape,
+and with the power at the top of the core it can reach 12 times what the curve says. The
+loop then overshoots on fast ramps.
+
+## Constant axial offset control (`caoc`)
+
+The classical answer to the axial task, after the load-follow strategy of Morita
+(Westinghouse, US patent 4,057,463, filed in 1974). If the axial offset stays at its
+target while power changes, xenon stays in balance between the two halves of the core
+and no axial oscillation starts.
+
+The rods follow power exactly as in the PID. What changes is the reference position of
+the bank, which the PID keeps at 25%. With the ΔI error in units of the band,
+$e_I = (\Delta I - \Delta I_{target})/5\%$, it becomes
+
+$$r_{ref} = 0.25 + 0.3\,\operatorname{sgn}(e_I)\,\max(|e_I| - 0.5,\ 0), \qquad 0.05 \le r_{ref} \le 0.6$$
+
+and the PID's boron loop carries the bank there. When power shifts to the top of the
+core, the reference moves deeper, boron dilutes, and the power loop inserts the bank to
+hold power, which pushes the power back down. In the inner half of the band the
+controller leaves ΔI alone.
+
+The structure was explored on benchmark days of both designs. The gain and the deadband
+were then chosen on the PWR with seed 1000, over four scenarios and three cycle states.
+`eur_daily` and `fast_ramp` do not depend on the seed, so those days are benchmark days
+too. The SMR runs with the same values. The choice is not delicate: over the twelve
+tuning days, gains from 0.2 to 0.5 with deadbands from 0.2 to 0.6 leave ΔI outside its
+band for 146 to 279 minutes in total, against 7286 for the PID. A smaller deadband uses
+more boron.
 
 ## T_avg control (`tavg`)
 
@@ -206,3 +239,7 @@ simulated for one control interval on a copy of the plant. If the prediction bre
 limit, the shield tries scaled-down versions of the action (0.5, 0.25, 0.1), then the
 fallback controller's action, then holding still, and applies the least severe one.
 Interventions are counted in the results.
+
+Apart from a trip, every limit counts the same. On the axial `fast_ramp` the shield
+therefore gives up power to keep ΔI in band: with `caoc`, power falls up to 40% behind
+demand.

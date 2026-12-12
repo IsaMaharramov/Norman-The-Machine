@@ -330,7 +330,8 @@ are one argument away.
 ### Operating limit: ΔI band
 
 PWRs following load keep $\Delta I = \text{AO} \times P$ within a band around its
-target (constant axial offset control). The axial environment adds an `axial_offset`
+target ([constant axial offset control](CONTROLLERS.md#constant-axial-offset-control-caoc)).
+The axial environment adds an `axial_offset`
 violation when $|\Delta I - \Delta I_{target}|$ exceeds 5% of rated power, with
 $\Delta I_{target} = \text{AO}_{design} \times P$.
 

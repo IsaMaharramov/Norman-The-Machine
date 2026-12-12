@@ -36,6 +36,15 @@ def test_evaluate_runs_the_smr_design(tmp_path, core):
     assert data["episodes"][0]["energy_deficit_mwh"] < 160.0
 
 
+@pytest.mark.parametrize("command", ["run", "evaluate"])
+def test_caoc_asks_for_the_axial_core(command):
+    proc = subprocess.run([sys.executable, "-m", "norman", command, "--controller", "caoc", "--hours", "0.5"],
+                          capture_output=True, text=True)
+    assert proc.returncode == 1
+    assert "the caoc controller needs --core axial" in proc.stderr
+    assert "Traceback" not in proc.stderr
+
+
 def test_version_command():
     proc = subprocess.run([sys.executable, "-m", "norman", "--version"], capture_output=True, text=True)
     assert proc.returncode == 0

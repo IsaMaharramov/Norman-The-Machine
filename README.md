@@ -46,10 +46,11 @@ plant, task definition and evaluation protocol for that comparison.
 - Constrained task: each step reports a safety cost (overpower, ramp rate, fuel
   temperature, axial offset, steam pressure) separately from the reward. Peak power
   above 109% trips the reactor and ends the episode.
-- Baselines: a PID rod/boron controller, a T_avg controller, a supervisory model
-  predictive controller that plans boron four hours ahead, four reinforcement-learning
-  agents (SAC, PPO and their Lagrangian variants, which are trained to keep to a daily
-  budget of violation minutes) and a one-step Simplex safety shield. See
+- Baselines: a PID rod/boron controller, constant axial offset control for the axial
+  core, a T_avg controller, a supervisory model predictive controller that plans boron
+  four hours ahead, four reinforcement-learning agents (SAC, PPO and their Lagrangian
+  variants, which are trained to keep to a daily budget of violation minutes) and a
+  one-step Simplex safety shield. See
   [docs/CONTROLLERS.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/CONTROLLERS.md).
 - Evaluation: 4 scenarios × 3 fuel-cycle states × 3 seeds, written to JSON.
 
@@ -96,7 +97,7 @@ generators and turbine (they combine). `--design SMR` switches the point and axi
 tasks to the small modular reactor:
 
 ```bash
-norman run --core axial --controller pid --scenario eur_daily --plot axial_day.png
+norman run --core axial --controller caoc --scenario eur_daily --plot axial_day.png
 norman run --plant --controller tavg --scenario fast_ramp --plot plant_day.png
 norman evaluate --design SMR --controller pid --out results/smr_pid.json
 norman evaluate --design SMR --core axial --controller pid --out results/smr_axial_pid.json
@@ -201,10 +202,18 @@ factor.
 | | fast_ramp | 1.70 | 12.57 | 955 | 2.00 | 0/9 |
 | | duck_curve | 0.22 | 10.10 | 698 | 1.86 | 0/9 |
 | | frequency_response | 0.29 | 2.34 | 42 | 1.61 | 0/9 |
+| CAOC | eur_daily | 0.19 | 2.01 | 0 | 1.69 | 0/9 |
+| | fast_ramp | 0.93 | 4.01 | 55 | 1.77 | 0/9 |
+| | duck_curve | 0.28 | 2.16 | 0 | 1.65 | 0/9 |
+| | frequency_response | 0.35 | 1.59 | 0 | 1.60 | 0/9 |
 | PID + safety shield | eur_daily | 0.22 | 11.57 | 577 | 1.99 | 0/9 |
 | | fast_ramp | 2.86 | 12.55 | 936 | 1.98 | 0/9 |
 | | duck_curve | 0.68 | 9.35 | 650 | 1.85 | 0/9 |
 | | frequency_response | 0.30 | 2.34 | 36 | 1.61 | 0/9 |
+| CAOC + safety shield | eur_daily | 0.19 | 2.01 | 0 | 1.69 | 0/9 |
+| | fast_ramp | 5.39 | 3.66 | 38 | 1.79 | 0/9 |
+| | duck_curve | 0.28 | 2.16 | 0 | 1.65 | 0/9 |
+| | frequency_response | 0.35 | 1.59 | 0 | 1.60 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 0.00 | 0 | 1.56 | 0/9 |
 | | fast_ramp | 20.70 | 0.00 | 0 | 1.56 | 0/9 |
 | | duck_curve | 21.28 | 0.00 | 0 | 1.56 | 0/9 |
@@ -212,14 +221,43 @@ factor.
 
 ![PID on the axial core](https://raw.githubusercontent.com/IsaMaharramov/Norman-The-Machine/main/docs/figures/axial_pid_eur_daily_moc.png)
 
-The PID tracks *total* power as well as on the point core, but it ignores *where* the
-power is. Inserting rods for the power reduction pushes power to the bottom; xenon
-then builds up there, and after the rods come out the power swings to the top of the
-core (ΔI up to +22%, peaking 2.0). It spends 40–66% of each load-follow day outside
-the ΔI band. The shield cannot fix this, because avoiding the swing needs
-anticipation hours ahead, not a one-step correction. Holding power perfectly constant
-never leaves the band, but it ignores the grid. Following load while keeping the
-power distribution in band is the open problem this task poses.
+Except on `fast_ramp`, the PID tracks *total* power as well as on the point core, but
+it ignores *where* the power is. Inserting rods for the power reduction pushes power to
+the bottom; xenon then builds up there, and after the rods come out the power swings to
+the top of the core (ΔI up to +22%, peaking 2.0). It spends 40–66% of each load-follow
+day outside the ΔI band. The shield cannot fix this: it looks one minute ahead, and the
+swing is set up hours before ΔI leaves the band. Holding power perfectly constant never
+leaves the band, but it ignores the grid.
+
+![Constant axial offset control on the axial core](https://raw.githubusercontent.com/IsaMaharramov/Norman-The-Machine/main/docs/figures/axial_caoc_eur_daily_moc.png)
+
+Constant axial offset control ([`caoc`](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/CONTROLLERS.md#constant-axial-offset-control-caoc))
+solves most of the task from the same observation. The reference position of the bank
+follows the ΔI error, so boron carries the reactivity while the bank holds the power
+shape. ΔI leaves its band in 1% of all minutes instead of 39%, and only on `fast_ramp`;
+the other 27 days stay in band throughout. The peaking factor never exceeds 1.77. The
+price is boron: 85 ppm of dilution a day against 42 ppm.
+
+What remains is the ramp itself, which moves demand by 50% in ten minutes. At middle of
+cycle boron can add 240 pcm in that time and the power change takes about 650 pcm, so
+the rods must do the rest, and they take the power shape with them. ΔI is out of its
+band for 16 to 21 minutes at each ramp, and for 77 minutes on the return at end of
+cycle.
+
+`fast_ramp` also shows a weakness of the rod loop. The PID sizes its rod moves with a
+fixed S-curve. When the power sits at the top of the core, around the tip of the bank,
+the bank is worth up to 12 times what the curve says, and the loop overshoots: at middle
+of cycle power drops to 37% at the end of the return ramp. With the actual rod worth in
+place of the curve, the same PID stays within 8% of demand in every cycle state and
+leaves the ΔI band for as long as before. CAOC keeps the power near the shape the curve
+assumes, and its worst error is 6% at beginning and middle of cycle. At end of cycle it
+is 23%, or 6.5% with the actual rod worth.
+
+The shield does not suit CAOC. It counts every limit the same, so on `fast_ramp` it
+holds the rods almost still as long as that keeps ΔI in band, and power falls up to 40%
+behind demand. The violations drop from 98 to 24 minutes at end of cycle but grow by 10
+and 12 minutes at beginning and middle of cycle. On the other scenarios the shield never
+intervenes.
 
 ### Plant task (`Norman/PlantLoadFollow-v1`)
 
@@ -318,10 +356,18 @@ SMR is 2.0 m tall instead of 3.66 m, and the rest of the axial model is unchange
 | | fast_ramp | 1.26 | 3.22 | 82 | 1.56 | 0/9 |
 | | duck_curve | 0.18 | 2.47 | 60 | 1.53 | 0/9 |
 | | frequency_response | 0.21 | 0.86 | 0 | 1.51 | 0/9 |
+| CAOC | eur_daily | 0.22 | 1.69 | 0 | 1.52 | 0/9 |
+| | fast_ramp | 0.85 | 2.27 | 16 | 1.55 | 0/9 |
+| | duck_curve | 0.19 | 1.79 | 0 | 1.52 | 0/9 |
+| | frequency_response | 0.21 | 0.84 | 0 | 1.51 | 0/9 |
 | PID + safety shield | eur_daily | 0.22 | 2.51 | 139 | 1.52 | 0/9 |
 | | fast_ramp | 1.35 | 3.30 | 77 | 1.56 | 0/9 |
 | | duck_curve | 0.37 | 2.48 | 48 | 1.53 | 0/9 |
 | | frequency_response | 0.21 | 0.86 | 0 | 1.51 | 0/9 |
+| CAOC + safety shield | eur_daily | 0.22 | 1.69 | 0 | 1.52 | 0/9 |
+| | fast_ramp | 2.44 | 2.48 | 21 | 1.55 | 0/9 |
+| | duck_curve | 0.19 | 1.79 | 0 | 1.52 | 0/9 |
+| | frequency_response | 0.21 | 0.84 | 0 | 1.51 | 0/9 |
 | Hold (no control) | eur_daily | 28.87 | 0.00 | 0 | 1.50 | 0/9 |
 | | fast_ramp | 20.70 | 0.00 | 0 | 1.50 | 0/9 |
 | | duck_curve | 21.28 | 0.00 | 0 | 1.50 | 0/9 |
@@ -342,8 +388,13 @@ end of cycle, where the moderator coefficient is −45 pcm/K instead of −25 pc
 half power the coolant rise across the core shrinks and the top of the core cools
 most, so the stronger coefficient adds more reactivity at the top: on the daily cycle
 ΔI drifts up to 7 points above its target during the hours at 50%. With the
-middle-of-cycle coefficient, the same end-of-cycle day stays in band. On the SMR, the
-axial problem is mostly an end-of-cycle problem.
+middle-of-cycle coefficient, the same end-of-cycle day stays in band. For the PID, the
+axial problem on the SMR is mostly an end-of-cycle problem.
+
+CAOC runs on the SMR with the values chosen for the PWR. ΔI leaves its band in 0.3% of
+all minutes, again only on `fast_ramp`: 10, 13 and 24 minutes at beginning, middle and
+end of cycle. It costs less boron here than in the PWR, 41 ppm of dilution a day
+against 34 ppm with the PID.
 
 Raw per-episode data, including rod travel, boron used and energy deficit, is in
 [`results/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/results).
@@ -471,13 +522,19 @@ average over cycle states and seeds) for a while after the return to full power.
 Xenon is high, the rods run out of withdrawal travel, and boron dilution at 3 ppm/min
 is too slow to catch up. The MPC recovers about half of that gap with a
 60-minute preview; at end of cycle, with almost no boron left to dilute, the limit is
-physical. Controlling the axial power distribution during load following remains open
-for every controller here. The learned agents leave a wide gap even on the point task:
-the best tracks almost four times worse than the PID, all of them handle full-power
-starts badly, and whether a PPO run is safe depends on which checkpoint is kept.
+physical.
 
-The PID is a simple, reasonably tuned reference, not an optimized industrial
-controller. Simpler control fails in instructive ways. The proportional rod
+On the axial task CAOC holds ΔI on every scenario but `fast_ramp`. Holding it through a
+5%/min ramp is open, and so is doing it with as little boron as the PID uses, or with a
+rod loop that allows for the changing rod worth. The MPC does not predict the power
+shape, and the learned agents have not been trained on the axial task.
+
+The learned agents leave a wide gap even on the point task: the best tracks almost four
+times worse than the PID, all of them handle full-power starts badly, and whether a PPO
+run is safe depends on which checkpoint is kept.
+
+The PID and CAOC are simple, reasonably tuned references, not optimized industrial
+controllers. Simpler control fails in instructive ways. The proportional rod
 controller in [`examples/quickstart.py`](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/examples/quickstart.py) moves no boron. On
 `eur_daily` it tracks well until about two hours after the reduction to 50%. Then
 xenon builds up, the rods reach the top of the core, and three hours later the power
@@ -487,7 +544,7 @@ reactor.
 
 ## Verification
 
-`pytest` runs 172 checks in a few minutes, including:
+`pytest` runs 178 checks in a few minutes, including:
 
 - Equilibrium holds for an hour at 50% and 100% power, on both backends.
 - The C++ SDIRK2 core matches SciPy Radau over a 30-minute rod and boron transient (to < 1e-4).
@@ -548,6 +605,7 @@ coefficients and axial migration area, its natural-circulation flow is quasi-sta
 - [x] Small modular reactor preset (160 MWt integral PWR)
 - [x] Natural-circulation flow for the SMR
 - [x] SMR on the axial task
+- [x] Constant axial offset control baseline for the axial task
 - [ ] Microreactor preset (needs a heat-pipe or gas-cooled thermal model instead of the PWR coolant loop)
 - [ ] Once-through steam generators for the SMR
 - [ ] Comparison with published load-follow transients
@@ -578,7 +636,7 @@ Norman-The-Machine/
 ├── src/norman/                 Python package
 │   ├── physics/                parameters, equations, SciPy reference backend
 │   ├── envs/                   Gymnasium environment, demand scenarios, operating limits
-│   ├── control/                PID, T_avg and MPC controllers, safety shield
+│   ├── control/                PID, axial offset, T_avg and MPC controllers, safety shield
 │   ├── agents/                 SAC, PPO, Lagrangian variants, training loops
 │   ├── evaluation/             benchmark harness and metrics
 │   ├── cli/                    `norman evaluate | run | train`

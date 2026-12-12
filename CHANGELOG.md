@@ -90,6 +90,12 @@
   SMR's axial offset an eighth as far and settles after one small overshoot. With the
   PID, ΔI leaves its band in 5% of all minutes against 39% in the PWR, mostly at end
   of cycle. Results for PID, PID + shield and Hold are in `results/smr_axial_*.json`.
+- Constant axial offset control (`--controller caoc`), the classical baseline for the
+  axial task: the PID's power loop with a bank reference that follows the ΔI error, so
+  boron carries the reactivity while the bank holds the power shape. ΔI leaves its
+  band in 1.0% of all minutes on the PWR and 0.3% on the SMR, only on `fast_ramp`, for
+  about twice the PID's boron on the PWR. Results with and without the shield are in
+  `results/axial_caoc*.json` and `results/smr_axial_caoc*.json`.
 
 ### Fixed
 - `ReactorParams.validate` accepted temperatures in the wrong order, because a chained

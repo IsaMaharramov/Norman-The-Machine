@@ -12,7 +12,7 @@ from norman.viz import plot_episode
 
 def configure(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--controller", default="pid",
-                    help="pid, tavg, mpc, hold, sac, sac-lag, ppo, ppo-lag, or module:Class")
+                    help="pid, caoc, tavg, mpc, hold, sac, sac-lag, ppo, ppo-lag, or module:Class")
     ap.add_argument("--checkpoint")
     ap.add_argument("--scenario", default="eur_daily", choices=sorted(SCENARIOS))
     ap.add_argument("--cycle", default="MOC", choices=["BOC", "MOC", "EOC"])
@@ -31,6 +31,8 @@ def configure(ap: argparse.ArgumentParser) -> None:
 def main(args: argparse.Namespace) -> None:
     if args.design != "PWR" and args.plant:
         raise SystemExit(f"the {args.design} design is not available with --plant")
+    if args.controller == "caoc" and args.core != "axial":
+        raise SystemExit("the caoc controller needs --core axial")
     env = LoadFollowEnv(scenario=args.scenario, cycle=args.cycle, hours=args.hours,
                         boron_control=not args.rods_only, core=args.core, secondary=args.plant,
                         design=args.design)

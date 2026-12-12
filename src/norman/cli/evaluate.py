@@ -13,7 +13,7 @@ from norman.physics.params import DESIGN_PRESETS
 
 def configure(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--controller", default="pid",
-                    help="pid, tavg, mpc, hold, sac, sac-lag, ppo, ppo-lag, or module:Class")
+                    help="pid, caoc, tavg, mpc, hold, sac, sac-lag, ppo, ppo-lag, or module:Class")
     ap.add_argument("--checkpoint")
     ap.add_argument("--scenarios", nargs="+", default=list(BENCHMARK_SCENARIOS), choices=sorted(SCENARIOS))
     ap.add_argument("--cycles", nargs="+", default=list(CYCLES), choices=list(CYCLES))
@@ -32,6 +32,8 @@ def configure(ap: argparse.ArgumentParser) -> None:
 def main(args: argparse.Namespace) -> None:
     if args.design != "PWR" and args.plant:
         raise SystemExit(f"the {args.design} design is not available with --plant")
+    if args.controller == "caoc" and args.core != "axial":
+        raise SystemExit("the caoc controller needs --core axial")
     label = args.controller + ("+shield" if args.shield else "") + (" (axial)" if args.core == "axial" else "")
     label += " (plant)" if args.plant else ""
     label += f" ({args.design})" if args.design != "PWR" else ""

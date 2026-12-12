@@ -4,6 +4,7 @@ import importlib
 import time
 
 from norman.agents import ALGORITHMS
+from norman.control.caoc import CAOCController
 from norman.control.pid import HoldController, PIDController, TavgController
 from norman.control.shield import SafetyShield
 from norman.envs.load_follow import LoadFollowEnv
@@ -15,6 +16,8 @@ CYCLES = ("BOC", "MOC", "EOC")
 def make_controller(name: str, checkpoint: str | None = None, boron_control: bool = True):
     if name == "pid":
         return PIDController(boron_control=boron_control)
+    if name == "caoc":
+        return CAOCController(boron_control=boron_control)
     if name == "mpc":
         from norman.control.mpc import MPCController
 

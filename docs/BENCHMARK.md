@@ -63,12 +63,13 @@ power. Episodes also report `delta_i_rms_pct`, `max_peaking` and `xenon_ao_swing
 
 ```bash
 norman evaluate --core axial --controller pid --out results/axial_pid.json
+norman evaluate --core axial --controller caoc --out results/axial_caoc.json
 ```
 
 Rods are the only actuator that changes the power shape: inserting them pushes power
 toward the bottom. Boron changes reactivity uniformly. Following load while holding
-ΔI in band therefore means using the rods for shape and boron for power, while
-anticipating the xenon redistribution that arrives hours later.
+ΔI in band therefore means using the rods for shape and boron for power. If ΔI drifts
+during the power change, xenon redistributes and moves the power again hours later.
 
 ## Plant task: `Norman/PlantLoadFollow-v1`
 
