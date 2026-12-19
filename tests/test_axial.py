@@ -20,7 +20,7 @@ from norman.physics.axial import (
 )
 from norman.physics.backend import cpp_available
 from norman.physics.params import CYCLE_INITIAL_BORON, cycle_params, design_params
-from norman.physics.plant import AxialPlant
+from norman.physics.plant import CppAxialPlant, PythonAxialPlant, make_axial_plant
 
 BACKENDS = ["python"] + (["cpp"] if cpp_available() else [])
 needs_cpp = pytest.mark.skipif(not cpp_available(), reason="C++ core not built")
@@ -170,7 +170,7 @@ def test_coolant_energy_balance(backend, power):
 @pytest.mark.parametrize("backend", BACKENDS)
 @pytest.mark.parametrize("design", ["PWR", "SMR"])
 def test_axial_plant_equilibrium_is_steady(backend, design):
-    plant = AxialPlant(*axial_design(design), backend=backend)
+    plant = make_axial_plant(*axial_design(design), backend=backend)
     plant.reset(0.8, 0.25, 650.0)
     assert plant.point.state[model.TC] == pytest.approx(plant.params.tavg_reference(0.8), abs=1e-9)
     ao = plant.axial_offset
@@ -182,7 +182,7 @@ def test_axial_plant_equilibrium_is_steady(backend, design):
 
 @pytest.mark.parametrize("interval", [60.0, 5.0, 1.0])
 def test_coupling_is_stable_at_any_interval(interval):
-    plant = AxialPlant(cycle_params("MOC"), coupling_interval=interval)
+    plant = make_axial_plant(cycle_params("MOC"), coupling_interval=interval)
     plant.reset(1.0, 0.25, 650.0)
     for _ in range(5):
         plant.advance(60.0, 0.0, 0.0)
@@ -196,7 +196,7 @@ def test_coupling_converges_with_the_interval():
     commands = [(rng.uniform(-0.6, 0.6), rng.uniform(-1, 1)) for _ in range(40)]
 
     def trajectory(interval):
-        plant = AxialPlant(cycle_params("MOC"), coupling_interval=interval)
+        plant = make_axial_plant(cycle_params("MOC"), coupling_interval=interval)
         plant.reset(1.0, 0.25, 650.0)
         out = []
         for rod, boron in commands:
@@ -208,6 +208,76 @@ def test_coupling_converges_with_the_interval():
     e_mid, e_coarse = np.max(np.abs(mid - fine)), np.max(np.abs(coarse - fine))
     assert e_coarse < 0.02
     assert e_coarse > 1.5 * e_mid
+
+
+@needs_cpp
+@pytest.mark.parametrize("design,secondary", [("PWR", False), ("PWR", True), ("SMR", False)])
+def test_cpp_plant_matches_the_python_coupling(design, secondary):
+    p, axial = axial_design(design)
+    p = p.replace(secondary=secondary)
+    plants = [CppAxialPlant(p, axial), PythonAxialPlant(p, axial, backend="cpp")]
+    rng = np.random.default_rng(6)
+    for plant in plants:
+        plant.reset(0.9, 0.25, 650.0)
+    for _ in range(60):
+        rod, boron, load = rng.uniform(-0.2, 0.2), rng.uniform(-1.0, 1.0), rng.uniform(0.7, 1.0)
+        for plant in plants:
+            plant.advance(60.0, rod, boron, load if secondary else None)
+    cpp, ref = plants
+    assert np.allclose(cpp.state, ref.state, rtol=1e-9)
+    assert np.allclose(cpp.shape, ref.shape, rtol=1e-9)
+    assert np.allclose(cpp.core.xenon, ref.core.xenon, rtol=1e-9)
+    assert np.allclose(cpp.rod_worth_table, ref.rod_worth_table, atol=1e-12)
+    assert cpp.peak_power == pytest.approx(ref.peak_power, rel=1e-9)
+    for part, value in ref.reactivity_components().items():
+        assert cpp.reactivity_components()[part] == pytest.approx(value, abs=1e-12)
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_axial_plant_copies_are_independent(backend):
+    plant = make_axial_plant(cycle_params("MOC"), backend=backend)
+    plant.reset(1.0, 0.25, 650.0)
+    clone = plant.copy()
+    clone.advance(60.0, -0.4, 0.0)
+    assert clone.power < 0.99 and clone.axial_offset < plant.axial_offset - 0.02
+    assert (plant.power, plant.rod, plant.time) == (pytest.approx(1.0), 0.25, 0.0)
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+@pytest.mark.parametrize("secondary", [False, True])
+def test_exact_axial_model_follows_the_plant(backend, secondary):
+    p = cycle_params("MOC").replace(secondary=secondary)
+    plant, model_plant = make_axial_plant(p, backend=backend), make_axial_plant(p, backend=backend)
+    for r in (plant, model_plant):
+        r.reset(1.0, 0.25, 650.0)
+    for k in range(6):
+        plant.advance(60.0, -0.3 if k < 3 else 0.2, 0.5, 0.9 if secondary else None)
+    model_plant.follow(plant)
+    assert model_plant.reactivity() == pytest.approx(plant.reactivity(), abs=1e-12)
+    for r in (plant, model_plant):
+        r.advance(60.0, -0.1, -0.5, 0.95 if secondary else None)
+    assert np.allclose(model_plant.state, plant.state, rtol=1e-7)
+    assert model_plant.axial_offset == pytest.approx(plant.axial_offset, abs=1e-7)
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_wrong_axial_model_starts_from_the_state_and_reactivity_of_the_plant(backend):
+    p = cycle_params("MOC")
+    plant = make_axial_plant(p, backend=backend)
+    wrong = make_axial_plant(p.replace(alpha_fuel=1.1 * p.alpha_fuel, rod_bank_worth=0.9 * p.rod_bank_worth),
+                             backend=backend)
+    for r in (plant, wrong):
+        r.reset(1.0, 0.25, 650.0)
+    for _ in range(3):
+        plant.advance(60.0, -0.4, 0.0)
+    wrong.follow(plant)
+    assert np.array_equal(wrong.state, plant.state)
+    assert np.array_equal(wrong.core.xenon, plant.core.xenon)
+    assert (wrong.rod, wrong.boron) == (plant.rod, plant.boron)
+    assert wrong.reactivity() == pytest.approx(plant.reactivity(), abs=1e-12)
+    for r in (plant, wrong):
+        r.advance(60.0, 0.2, 0.0)
+    assert 1e-4 < abs(wrong.power - plant.power) < 0.03
 
 
 @needs_cpp
@@ -232,7 +302,7 @@ def test_point_model_uses_the_installed_rod_worth_table(backend):
 
 def offsets_after_rod_dip(design: str, cycle: str, hours: int) -> np.ndarray:
     p, axial = axial_design(design, cycle)
-    plant = AxialPlant(p.replace(boron_rate_max=1.0), axial)
+    plant = make_axial_plant(p.replace(boron_rate_max=1.0), axial)
     plant.reset(1.0, 0.25, CYCLE_INITIAL_BORON[cycle] + 200.0)
 
     def hold_power():

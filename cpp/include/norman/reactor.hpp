@@ -134,6 +134,7 @@ public:
     void advance(double duration, double rod_command, double boron_command, double load = -1.0);
     void set_rod_worth_table(const std::vector<double>& table);
     void set_load(double load) { load_ = load; }
+    void follow(const Reactor& plant);
 
     const Params& params() const { return params_; }
     const Vec& state() const { return y_; }

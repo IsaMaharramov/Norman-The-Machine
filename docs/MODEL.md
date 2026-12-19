@@ -283,7 +283,11 @@ of 60, 20, 10 and 5 s against a 2.5 s reference shows first-order convergence: t
 error halves with the interval. At 5 s the worst deviation over the most violent
 scenario (`fast_ramp`) is about 1% of rated power and 0.3% in axial offset. At 60 s
 it reaches 12–18% of power, which is why the default is 5 s
-(`AxialPlant(coupling_interval=...)`, `LoadFollowEnv(coupling_interval=...)`).
+(`make_axial_plant(coupling_interval=...)`, `LoadFollowEnv(coupling_interval=...)`).
+
+With the default backend the coupling loop runs in C++ (`cpp/src/plant.cpp`).
+`PythonAxialPlant` in `src/norman/physics/plant.py` is the reference version of the same
+loop, and a test compares the two.
 
 ### Discretization and eigensolver
 
@@ -445,7 +449,7 @@ with the C++ core, so the agreement between the two is a real check.
 
 ## Verification
 
-`pytest` runs these checks on both backends:
+`pytest` runs these checks, where they apply on both backends:
 
 | Test | Reference |
 |---|---|
@@ -473,6 +477,7 @@ with the C++ core, so the agreement between the two is a real check.
 | Axial: coupling holds equilibrium at intervals of 60, 5 and 1 s | Steady to 1e-7 |
 | Axial: coupling converges as the interval shrinks | Error < 2% at 5 s, decreasing |
 | Axial: rod worth table, C++ vs Python | Agreement to 1e-12 |
+| Axial: C++ coupling loop matches the Python loop over 1 h of random rod, boron and load moves | Difference < 1e-9 |
 | Plant: IAPWS-IF97 saturation pressure, Python and C++ | IF97 verification table, 1e-8 |
 | Plant: steady state on the T_avg program at 50% and 100% power | Exact, held for 30 min |
 | Plant: energy balance core = steam generator = turbine | Exact |
@@ -481,6 +486,12 @@ with the C++ core, so the agreement between the two is a real check.
 | Plant: turbine output limited by steam pressure | Valve equation |
 | Plant: C++ matches SciPy Radau over 30 min of random rod, boron and load moves | Difference < 1e-4 |
 | Plant: load rejection without control lifts steam pressure above 8 MPa | Physical behavior |
+
+The C++ core also has native tests in `cpp/tests`, which need no Python: the Jacobian
+against central differences, the second-order convergence of the integrator, the inhour
+equation, the closed-form eigenvalues of a tridiagonal matrix, the heat balance of every
+axial node, steady equilibrium of the coupled plant, and the planner of the MPC. CI builds
+them with the address and undefined-behavior sanitizers. CONTRIBUTING.md has the commands.
 
 ## Known limitations
 

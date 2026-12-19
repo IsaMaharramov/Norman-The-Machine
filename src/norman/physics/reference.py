@@ -46,6 +46,11 @@ class PythonReactor:
         self.y = np.array(y, dtype=float)
         self.rod, self.boron, self.bias, self.time = float(rod), float(boron), float(bias), float(time)
 
+    def follow(self, plant) -> None:
+        self.load = plant.load
+        self.set_state(plant.state, plant.rod, plant.boron, 0.0, plant.time)
+        self.bias = plant.reactivity() - self.reactivity()
+
     @property
     def state(self) -> np.ndarray:
         return self.y.copy()

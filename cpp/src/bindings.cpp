@@ -1,15 +1,27 @@
+#include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
 #include "norman/axial.hpp"
+#include "norman/control.hpp"
+#include "norman/planner.hpp"
+#include "norman/plant.hpp"
 #include "norman/reactor.hpp"
 
 namespace py = pybind11;
 using norman::AxialCore;
 using norman::AxialParams;
+using norman::AxialPlant;
+using norman::BoronPlanner;
 using norman::Params;
+using norman::PidRodConfig;
+using norman::PidRods;
+using norman::PlannerConfig;
 using norman::Reactor;
 using norman::Reactivity;
+using norman::RodInputs;
+using norman::TavgRodConfig;
+using norman::TavgRods;
 
 namespace {
 
@@ -23,6 +35,16 @@ py::dict to_dict(const Reactivity& r) {
     d["xenon"] = r.xenon;
     d["samarium"] = r.samarium;
     return d;
+}
+
+py::array_t<double> to_array(const std::vector<double>& v) {
+    return py::array_t<double>(static_cast<py::ssize_t>(v.size()), v.data());
+}
+
+template <typename Work>
+auto without_gil(Work work) {
+    py::gil_scoped_release release;
+    return work();
 }
 
 }
@@ -93,6 +115,7 @@ PYBIND11_MODULE(_core, m) {
         .def_property_readonly("newton_failures", &Reactor::newton_failures)
         .def("set_rod_worth_table", &Reactor::set_rod_worth_table, py::arg("table"))
         .def("set_load", &Reactor::set_load, py::arg("load"))
+        .def("follow", &Reactor::follow, py::arg("plant"))
         .def("reactivity", &Reactor::reactivity)
         .def("reactivity_components", [](const Reactor& r) { return to_dict(r.reactivity_components()); })
         .def("derivatives", [](const Reactor& r, const norman::Vec& y, double rod, double boron) {
@@ -149,4 +172,103 @@ PYBIND11_MODULE(_core, m) {
         .def_property_readonly("peaking", &AxialCore::peaking)
         .def_property_readonly("inlet", &AxialCore::inlet)
         .def("copy", [](const AxialCore& c) { return AxialCore(c); });
+
+    py::class_<AxialPlant>(m, "AxialPlant")
+        .def(py::init<const Params&, const AxialParams&, double>(), py::arg("params"), py::arg("axial"),
+             py::arg("coupling_interval") = 5.0)
+        .def("reset", &AxialPlant::reset, py::arg("power"), py::arg("rod"), py::arg("boron"))
+        .def("advance", &AxialPlant::advance, py::arg("duration"), py::arg("rod_command"),
+             py::arg("boron_command"), py::arg("load") = -1.0, py::call_guard<py::gil_scoped_release>())
+        .def("follow", &AxialPlant::follow, py::arg("plant"))
+        .def_property_readonly("point", &AxialPlant::point)
+        .def_property_readonly("core", &AxialPlant::core)
+        .def_property_readonly("rod_worth_table", &AxialPlant::rod_worth_table)
+        .def_property_readonly("coupling_interval", &AxialPlant::coupling_interval)
+        .def_property_readonly("base_bias", &AxialPlant::base_bias)
+        .def_property_readonly("shape_correction", &AxialPlant::shape_correction)
+        .def_property_readonly("peak_power", &AxialPlant::peak_power)
+        .def("copy", [](const AxialPlant& p) { return AxialPlant(p); });
+
+    py::class_<RodInputs>(m, "RodInputs")
+        .def(py::init<>())
+        .def_readwrite("power", &RodInputs::power)
+        .def_readwrite("target", &RodInputs::target)
+        .def_readwrite("target_15min", &RodInputs::target_15min)
+        .def_readwrite("rod", &RodInputs::rod)
+        .def_readwrite("coolant_deviation_10k", &RodInputs::coolant_deviation_10k);
+
+    py::class_<PidRodConfig>(m, "PidRodConfig")
+        .def(py::init<>())
+        .def_readwrite("kp", &PidRodConfig::kp)
+        .def_readwrite("ki", &PidRodConfig::ki)
+        .def_readwrite("feedforward", &PidRodConfig::feedforward)
+        .def_readwrite("deadband", &PidRodConfig::deadband)
+        .def_readwrite("integral_limit", &PidRodConfig::integral_limit)
+        .def_readwrite("power_coefficient_pcm", &PidRodConfig::power_coefficient_pcm)
+        .def_readwrite("rod_worth_pcm", &PidRodConfig::rod_worth_pcm)
+        .def_readwrite("rod_speed", &PidRodConfig::rod_speed)
+        .def_readwrite("interval_s", &PidRodConfig::interval_s);
+
+    py::class_<TavgRodConfig>(m, "TavgRodConfig")
+        .def(py::init<>())
+        .def_readwrite("tavg_gain", &TavgRodConfig::tavg_gain)
+        .def_readwrite("mismatch_gain", &TavgRodConfig::mismatch_gain)
+        .def_readwrite("temperature_coefficient_pcm", &TavgRodConfig::temperature_coefficient_pcm)
+        .def_readwrite("power_coefficient_pcm", &TavgRodConfig::power_coefficient_pcm)
+        .def_readwrite("deadband_k", &TavgRodConfig::deadband_k)
+        .def_readwrite("nominal_rise_k", &TavgRodConfig::nominal_rise_k)
+        .def_readwrite("rod_worth_pcm", &TavgRodConfig::rod_worth_pcm)
+        .def_readwrite("rod_speed", &TavgRodConfig::rod_speed)
+        .def_readwrite("interval_s", &TavgRodConfig::interval_s);
+
+    py::class_<PidRods>(m, "PidRods")
+        .def(py::init<const PidRodConfig&, double>(), py::arg("config"), py::arg("integral") = 0.0)
+        .def("act", &PidRods::act, py::arg("inputs"))
+        .def_property_readonly("integral", &PidRods::integral);
+
+    py::class_<TavgRods>(m, "TavgRods")
+        .def(py::init<const TavgRodConfig&>(), py::arg("config"))
+        .def("act", &TavgRods::act, py::arg("inputs"));
+
+    py::class_<PlannerConfig>(m, "PlannerConfig")
+        .def(py::init<>())
+        .def_readwrite("block_steps", &PlannerConfig::block_steps)
+        .def_readwrite("interval_s", &PlannerConfig::interval_s)
+        .def_readwrite("tracking_scale", &PlannerConfig::tracking_scale)
+        .def_readwrite("ramp_limit", &PlannerConfig::ramp_limit)
+        .def_readwrite("overpower_limit", &PlannerConfig::overpower_limit)
+        .def_readwrite("rod_low", &PlannerConfig::rod_low)
+        .def_readwrite("rod_high", &PlannerConfig::rod_high)
+        .def_readwrite("rod_scale", &PlannerConfig::rod_scale)
+        .def_readwrite("tavg_scale", &PlannerConfig::tavg_scale)
+        .def_readwrite("pressure_low", &PlannerConfig::pressure_low)
+        .def_readwrite("pressure_high", &PlannerConfig::pressure_high)
+        .def_readwrite("boron_weight", &PlannerConfig::boron_weight)
+        .def_readwrite("failure_penalty", &PlannerConfig::failure_penalty);
+
+    py::class_<BoronPlanner>(m, "BoronPlanner")
+        .def(py::init<const PlannerConfig&, const Reactor&, const norman::RodController&, const norman::Preview&>(),
+             py::arg("config"), py::arg("plant"), py::arg("rods"), py::arg("preview"))
+        .def_property_readonly("steps", &BoronPlanner::steps)
+        .def("demand", &BoronPlanner::demand, py::arg("minute"))
+        .def("simulate", [](const BoronPlanner& p, const std::vector<double>& plan) {
+            const norman::Trajectory t = p.simulate(plan);
+            py::dict d;
+            d["target"] = to_array(t.target);
+            d["power"] = to_array(t.power);
+            d["peak_power"] = to_array(t.peak_power);
+            d["rod"] = to_array(t.rod);
+            d["electric"] = to_array(t.electric);
+            d["tavg_error"] = to_array(t.tavg_error);
+            d["steam_pressure"] = to_array(t.steam_pressure);
+            return d;
+        }, py::arg("plan"))
+        .def("residuals", [](const BoronPlanner& p, const std::vector<double>& plan) {
+            return to_array(without_gil([&] { return p.residuals(plan); }));
+        }, py::arg("plan"))
+        .def("sensitivities", [](const BoronPlanner& p, const std::vector<double>& plan,
+                                 const std::vector<double>& base, double step, int threads) {
+            const auto jacobian = without_gil([&] { return p.sensitivities(plan, base, step, threads); });
+            return to_array(jacobian).reshape({base.size(), plan.size()});
+        }, py::arg("plan"), py::arg("base"), py::arg("step"), py::arg("threads") = 0);
 }

@@ -91,6 +91,25 @@ def test_cpp_transient_matches_scipy_radau(design):
 
 
 @pytest.mark.parametrize("backend", BACKENDS)
+def test_model_follows_the_state_and_reactivity_of_the_plant(backend):
+    p = ReactorParams()
+    plant = make_reactor(p, backend)
+    exact = make_reactor(p, backend)
+    wrong = make_reactor(p.replace(alpha_fuel=1.1 * p.alpha_fuel, rod_bank_worth=0.9 * p.rod_bank_worth), backend)
+    for r in (plant, exact, wrong):
+        r.reset(1.0, 0.25, 650.0)
+    plant.advance(120.0, -0.3, 0.5)
+    for r in (exact, wrong):
+        r.follow(plant)
+        assert r.reactivity() == pytest.approx(plant.reactivity(), abs=1e-15)
+        assert r.power == plant.power
+    for r in (plant, exact, wrong):
+        r.advance(60.0, 0.2, 0.0)
+    assert exact.power == pytest.approx(plant.power, abs=1e-7)
+    assert abs(wrong.power - plant.power) > 1e-4
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
 def test_prompt_jump(backend):
     p = no_feedback(substep=0.001)
     r = make_reactor(p, backend)

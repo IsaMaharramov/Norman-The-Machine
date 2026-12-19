@@ -120,7 +120,8 @@ norman evaluate --controller sac-lag --checkpoint runs/sac-lag/best.pt
 ```
 
 The C++ core needs a C++17 compiler at install time. Without one, Norman falls back
-to a pure-Python SciPy backend that is slower but gives the same results.
+to a pure-Python SciPy backend that is slower but gives the same results. Only the MPC
+needs the compiled core.
 
 ### Docker
 
@@ -404,6 +405,15 @@ end of cycle. It costs less boron here than in the PWR, 41 ppm of dilution a day
 against 34 ppm with the PID. The shield works as on the PWR: no ramp-rate violations
 remain, and the PID's worst error on `fast_ramp` falls from 54% to 12%.
 
+### A shield with a wrong model
+
+In the tables above the shield predicts with an exact copy of the plant. With a model
+whose coefficients are off by up to 10% it loses about two fifths of its effect on the
+point core and three quarters on the axial core. A margin of half a point of full power
+restores almost all of it and costs at most 0.02 points of RMSE. On the plant task a
+margin helps less, because the turbine itself ramps at the limit. The numbers are in
+[docs/CONTROLLERS.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/CONTROLLERS.md#a-shield-with-a-wrong-model).
+
 Raw per-episode data, including rod travel, boron used and energy deficit, is in
 [`results/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/results).
 
@@ -520,8 +530,8 @@ in a plant means more water to process. On the plant task it cuts the fast-ramp
 output error from 5.1% to 0.8% and keeps steam pressure above 6.4 MPa. On
 `duck_curve`, however, its boron moves push T_avg up to 6.4 K off program, where the
 simpler T_avg controller stays within 1 K. Reproduce with
-`norman evaluate --controller mpc` (add `--plant` for the plant task); a day takes a
-few minutes per process.
+`norman evaluate --controller mpc` (add `--plant` for the plant task); a day takes one
+to two minutes on a laptop.
 
 ### Open problems
 
@@ -552,7 +562,7 @@ reactor.
 
 ## Verification
 
-`pytest` runs 188 checks in a few minutes, including:
+`pytest` runs 218 checks in a few minutes, including:
 
 - Equilibrium holds for an hour at 50% and 100% power, on both backends.
 - The C++ SDIRK2 core matches SciPy Radau over a 30-minute rod and boron transient (to < 1e-4).
@@ -571,10 +581,14 @@ reactor.
   load step with rods frozen, the self-regulated coolant temperature matches the
   analytic feedback balance to 1e-4 K.
 - The analytic Jacobian matches finite differences, and C++/Python right-hand sides agree to round-off.
+- The coupling loop of the axial plant and the rod controllers inside the MPC's planner
+  agree between C++ and Python. The C++ core also has 23 native tests, which CI runs with
+  the address and undefined-behavior sanitizers.
 - The environment passes Gymnasium's checker, is seed-deterministic, and trips and
   terminates correctly; the shield applies the largest safe tenth of an action, prevents
   trips that a reckless controller causes and stops the PID's overshoot on the axial
-  core.
+  core. With a margin it stays inside the tighter limits, and it gives the margin up
+  before it breaks a limit.
   At full power, one minute of rod withdrawal at 12%, 17% or 25% of maximum speed
   (beginning, middle, end of cycle) is the boundary between holding and tripping.
 - CAOC keeps ΔI in band on a day when the PID leaves it for hours, and its rod worth
@@ -642,9 +656,10 @@ trustworthy as the plant model and the objective it was trained on.
 
 ```
 Norman-The-Machine/
-├── cpp/                        C++17 plant core
-│   ├── include/norman/         reactor.hpp
-│   └── src/                    reactor.cpp (SDIRK2 solver), bindings.cpp (pybind11)
+├── cpp/                        C++17 core
+│   ├── include/norman/         headers
+│   ├── src/                    SDIRK2 reactor, axial core, coupled plant, MPC planner, bindings
+│   └── tests/                  native tests
 ├── src/norman/                 Python package
 │   ├── physics/                parameters, equations, SciPy reference backend
 │   ├── envs/                   Gymnasium environment, demand scenarios, operating limits

@@ -19,11 +19,11 @@ DESIGN_LIMITS = {"PWR": SafetyLimits(), "SMR": SafetyLimits(fuel_temperature=478
 
 def check(limits: SafetyLimits, *, peak_power: float, power: float, previous_power: float,
           minutes: float, fuel_temperature: float, delta_i_error: float | None = None,
-          steam_pressure: float | None = None) -> dict:
+          steam_pressure: float | None = None, margin: float = 0.0) -> dict:
     ramp = abs(power - previous_power) / minutes
     out = {
-        "overpower": peak_power > limits.overpower,
-        "ramp_rate": ramp > limits.ramp_rate,
+        "overpower": peak_power > limits.overpower - margin,
+        "ramp_rate": ramp > limits.ramp_rate - margin,
         "fuel_temperature": fuel_temperature > limits.fuel_temperature,
     }
     if delta_i_error is not None:

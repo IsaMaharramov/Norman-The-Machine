@@ -97,6 +97,18 @@
   ΔI leaves its band in 0.9% of all minutes on the PWR and 0.3% on the SMR, only on
   `fast_ramp`, for about twice the PID's boron on the PWR. Results with and without the
   shield are in `results/axial_caoc*.json` and `results/smr_axial_caoc*.json`.
+- The safety shield can predict with a model of its own that is wrong by a chosen amount
+  (`SafetyShield(model_error=...)`, `norman evaluate --shield-model-error`), and keep a
+  margin to the overpower and ramp-rate limits (`margin`, `--shield-margin`). On
+  `fast_ramp`, errors of up to 10% let 0.7 to 4.3 minutes a day above the ramp-rate
+  limit on the point and axial cores, and a margin of half a point of full power brings
+  that down to 0.1 or less. `docs/CONTROLLERS.md` has the study and `results/margin/`
+  its results. The defaults are an exact model and no margin, as before.
+- `follow(plant)` on the reactor and the axial plant: a model takes over the state and
+  the reactivity of another plant.
+- Native tests of the C++ core in `cpp/tests`, built with
+  `cmake -DNORMAN_BUILD_TESTS=ON`. CI runs them with the address and undefined-behavior
+  sanitizers.
 
 ### Fixed
 - `ReactorParams.validate` accepted temperatures in the wrong order, because a chained
@@ -153,6 +165,11 @@
   1.7. The RMSE on the SMR point task rises from 0.95% to 0.98%, and the learned agents
   hardly change. All results with the shield were regenerated.
 - `LoadFollowEnv.peek` also returns the reward of the predicted step.
+- The coupling loop of the axial plant and the predictions of the MPC run in C++. The
+  results do not change. The MPC computes its sensitivities on parallel threads and
+  plans more than twice as fast, and it now needs the compiled extension.
+  `make_axial_plant` creates the axial plant, and `PythonAxialPlant` is the reference
+  version of the loop.
 - Learned agents use two hidden layers of 128 units (was 256).
 - `norman train` defaults to the training protocol of the baselines: 250 episodes for
   the SAC agents and 750 for PPO (was 300 for all).

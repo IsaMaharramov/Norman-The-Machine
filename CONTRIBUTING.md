@@ -29,12 +29,25 @@ pytest
 ```
 
 Building the C++ core needs a C++17 compiler: MSVC Build Tools on Windows, gcc or
-clang elsewhere. Without one, use the pure-Python backend: pass `backend="python"`.
+clang elsewhere. Without one, use the pure-Python backend: pass `backend="python"`. Only
+the MPC needs the compiled core.
+
+The C++ code has its own tests, which need CMake but no Python:
+
+```bash
+cmake -S . -B build/native -DNORMAN_BUILD_PYTHON=OFF -DNORMAN_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native --config Release
+ctest --test-dir build/native -C Release --output-on-failure
+```
 
 ## Rules for physics changes
 
-- Change the equations in both `src/norman/physics/model.py` and `cpp/src/reactor.cpp`.
-  The parity tests fail if they disagree.
+- Every equation exists in Python and in C++: the plant in `src/norman/physics/model.py`
+  and `cpp/src/reactor.cpp`, the axial core in `axial.py` and `axial.cpp`, and their
+  coupling in `plant.py` and `plant.cpp`. Change both. The parity tests fail if they
+  disagree.
+- The MPC predicts with its own C++ version of the PID and T_avg rod controllers
+  (`cpp/src/control.cpp`). A change to `src/norman/control/pid.py` belongs there too.
 - Add a verification test against an analytic or published result.
 - Update the parameter table and equations in `docs/MODEL.md`.
 - If a change moves the baseline numbers, regenerate `results/` and the README table

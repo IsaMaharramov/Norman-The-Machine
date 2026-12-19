@@ -334,6 +334,12 @@ void Reactor::set_state(const Vec& y, double rod, double boron, double bias, dou
     peak_power_ = y[kPower];
 }
 
+void Reactor::follow(const Reactor& plant) {
+    load_ = plant.load_;
+    set_state(plant.y_, plant.rod_, plant.boron_, 0.0, plant.time_);
+    bias_ = plant.reactivity() - reactivity();
+}
+
 Reactivity Reactor::reactivity_components() const {
     return norman::reactivity_components(params_, y_, rod_, boron_, bias_);
 }

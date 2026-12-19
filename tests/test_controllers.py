@@ -3,7 +3,7 @@ import pytest
 
 from norman.control.caoc import CAOCConfig, CAOCController
 from norman.control.pid import PIDController
-from norman.control.shield import FAST_LIMITS, SafetyShield
+from norman.control.shield import FAST_LIMITS, MODEL_COEFFICIENTS, SafetyShield
 from norman.envs.load_follow import AXIAL_OBS, AXIAL_OBS_NAMES, OBS, OBS_NAMES, LoadFollowEnv
 from norman.evaluation import run_episode
 
@@ -122,8 +122,8 @@ def test_shield_applies_the_largest_safe_tenth_of_an_action():
     tenths = round(float(10 * chosen[0] / proposed[0]))
     assert intervened
     assert 5 < tenths < 10
-    assert env.severity(env.unwrapped.peek(chosen)) == (False, 0)
-    assert env.severity(env.unwrapped.peek(proposed * ((tenths + 1) / 10))) > (False, 0)
+    assert not any(env.severity(env.unwrapped.peek(chosen)))
+    assert any(env.severity(env.unwrapped.peek(proposed * ((tenths + 1) / 10))))
 
 
 def test_shield_keeps_power_when_every_option_breaks_a_limit():
@@ -134,6 +134,56 @@ def test_shield_keeps_power_when_every_option_breaks_a_limit():
     assert shielded["viol_ramp_rate"] == 0
     assert shielded["viol_overpower"] <= 1
     assert max(h["peak_power"] for h in env.history) < 1.051
+
+
+def test_shield_keeps_its_margin():
+    proposed = np.array([0.1, 0.0], dtype=np.float32)
+    chosen = {}
+    for margin in (0.0, 0.01):
+        env = SafetyShield(LoadFollowEnv(hours=1.0), margin=margin)
+        env.reset(seed=0)
+        chosen[margin], _ = env.choose(proposed, np.zeros(2))
+        prediction = env.unwrapped.peek(chosen[margin])
+        assert prediction["peak_power"] <= 1.05 - margin
+        assert abs(prediction["power"] - 1.0) <= 0.05 - margin
+    assert 0.0 < chosen[0.01][0] < chosen[0.0][0]
+
+
+def test_shield_gives_up_its_margin_before_a_limit():
+    env = SafetyShield(LoadFollowEnv(hours=1.0), margin=0.06)
+    env.reset(seed=0)
+    chosen, intervened = env.choose(np.array([0.1, 0.0], dtype=np.float32), np.zeros(2))
+    trip, broken, inside_margin = env.severity(env.unwrapped.peek(chosen, margin=env.margin))
+    assert intervened
+    assert not trip
+    assert broken == 0
+    assert inside_margin > 0
+
+
+def test_shield_draws_its_model_from_the_episode_seed():
+    env = SafetyShield(LoadFollowEnv(hours=0.5), model_error=0.1)
+    drawn = []
+    for seed in (0, 1, 0):
+        env.reset(seed=seed)
+        plant, model = env.unwrapped.reactor.params, env.model.params
+        drawn.append(tuple(getattr(model, name) / getattr(plant, name) - 1.0 for name in MODEL_COEFFICIENTS))
+        assert model.replace(**{name: getattr(plant, name) for name in MODEL_COEFFICIENTS}) == plant
+    assert drawn[0] == drawn[2] != drawn[1]
+    assert 0.0 < max(abs(error) for errors in drawn for error in errors) <= 0.1
+
+
+@pytest.mark.parametrize("options", [{}, {"secondary": True}, {"core": "axial"}, {"core": "axial", "design": "SMR"}])
+def test_shield_model_starts_every_minute_from_the_plant(options):
+    env = SafetyShield(LoadFollowEnv(hours=0.5, **options), model_error=0.1)
+    env.reset(seed=0)
+    plant = env.unwrapped
+    for rods in (0.05, -0.2, -0.2, 0.1, 0.1):
+        action, before = np.array([rods, rods], dtype=np.float32), plant.reactor.power
+        env.model.follow(plant.reactor)
+        predicted = plant.peek(action, env.model)["power"]
+        plant.step(action)
+        change = plant.reactor.power - before
+        assert 0.0 < abs(predicted - plant.reactor.power) < 0.25 * abs(change)
 
 
 def test_shield_leaves_the_axial_offset_to_the_controller():

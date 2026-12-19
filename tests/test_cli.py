@@ -45,6 +45,19 @@ def test_caoc_asks_for_the_axial_core(command):
     assert "Traceback" not in proc.stderr
 
 
+def test_evaluate_records_the_model_error_and_margin_of_the_shield(tmp_path):
+    out = tmp_path / "result.json"
+    command = [sys.executable, "-m", "norman", "evaluate", "--scenarios", "fast_ramp", "--cycles", "MOC",
+               "--seeds", "0", "--hours", "0.5", "--shield-margin", "0.005", "--shield-model-error", "0.1"]
+    proc = subprocess.run([*command, "--shield", "--out", str(out)], capture_output=True, timeout=600)
+    assert proc.returncode == 0, proc.stderr.decode(errors="replace")
+    meta = json.loads(out.read_text())["meta"]
+    assert (meta["shield_margin"], meta["shield_model_error"]) == (0.005, 0.1)
+    proc = subprocess.run(command, capture_output=True, text=True)
+    assert proc.returncode == 1
+    assert "need --shield" in proc.stderr
+
+
 def test_version_command():
     proc = subprocess.run([sys.executable, "-m", "norman", "--version"], capture_output=True, text=True)
     assert proc.returncode == 0

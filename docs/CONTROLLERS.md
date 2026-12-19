@@ -98,13 +98,17 @@ loop moves the rods:
 - Outer loop: every 5 minutes, the MPC chooses boron rates for six blocks covering the
   next 4 hours (5, 10, 15, 30, 60 and 120 min). Each candidate plan is evaluated by
   simulating the closed loop, plant plus inner controller, on a copy of the plant
-  model with 2 s inner steps.
+  model with 2 s inner steps. The simulation runs in C++ (`cpp/src/planner.cpp`), so the
+  MPC needs the compiled extension.
 - Objective: a sum of squared residuals for power tracking (or $T_{avg}$ error and
   turbine output on the plant task), soft penalties for ramp rate, overpower, steam
   pressure and rods leaving the 8–50% band, and a small cost on boron use.
 - Solver: Gauss-Newton with finite-difference sensitivities and box constraints
   (`scipy.optimize.lsq_linear`), two iterations per plan with a backtracking line
-  search. A prediction that fails to converge counts as a very costly plan.
+  search. A prediction that fails to converge counts as a very costly plan. The six
+  sensitivities are simulated on parallel threads, at most one per block;
+  `MPCConfig(threads=1)` keeps it to one thread when many runs share the machine. The
+  plan does not depend on the number of threads.
 - Information: the demand is known only through the same 60-minute preview the other
   controllers see. Beyond it, the forecast holds the last previewed value.
 
@@ -256,9 +260,6 @@ option that is safe. If none is, it applies the option that breaks the fewest li
 with a trip worst of all, and between equals the one with the best predicted reward.
 Interventions are counted in the results.
 
-The prediction is exact, because it runs on the simulated plant itself. On a real plant
-every limit would need a margin for the error of the model.
-
 The shield leaves the ΔI band to the controller. ΔI follows boron and xenon over hours,
 so within one minute the only way to protect it is to hold the rods and give up power.
 With the band on the shield's list, power falls up to 40% behind demand on the axial
@@ -268,3 +269,53 @@ axial offset control, the NRC's standard technical specifications for Westinghou
 plants allow one hour outside it in any 24 hours, within wider limits, while power is
 between 50% and 90% (NUREG-1431, Vol. 1, Rev. 5, 2021, LCO 3.2.3A).
 `SafetyShield(env, protected=...)` takes another list of limits.
+
+### A shield with a wrong model
+
+By default the prediction is exact, because the shield simulates a copy of the plant
+itself. On a real plant it would have to work with a model that is slightly wrong. Two
+options show what that does:
+
+- `--shield-model-error 0.1` gives the shield its own model. For every episode the
+  Doppler, moderator, boron and rod bank coefficients of this model are drawn within
+  ±10% of the plant's values. The 10% is an assumption, not a published tolerance.
+  Every minute the model takes over the state of the plant and a constant reactivity
+  offset that makes its reactivity equal to the plant's, so only the effect of the next
+  minute is wrong. Errors in the measured state are not included.
+- `--shield-margin 0.005` keeps the predicted peak power half a point of full power
+  below the overpower limit, and the predicted ramp half a point per minute below the
+  ramp-rate limit. When no option keeps the margin, the shield gives up the margin
+  before it breaks a limit.
+
+Minutes per day above the ramp-rate limit on `fast_ramp`. The columns with a wrong
+model are means over 24 days, three cycle states with eight models each:
+
+| Task, controller | no shield | exact model | wrong, no margin | 0.25 points | 0.5 points | 1 point |
+|---|---|---|---|---|---|---|
+| Point, `pid` | 1.7 | 0.0 | 0.7 | 0.5 | 0.1 | 0.0 |
+| Axial, `caoc` | 4.3 | 0.0 | 3.1 | 1.3 | 0.1 | 0.0 |
+| Plant, `tavg` | 12.7 | 1.0 | 6.0 | 1.9 | 2.5 | 3.2 |
+| SMR point, `pid` | 2.0 | 0.0 | 0.9 | 0.3 | 0.0 | 0.0 |
+| SMR axial, `caoc` | 5.3 | 0.0 | 4.3 | 1.5 | 0.0 | 0.0 |
+
+Without a margin, a wrong model costs the shield about two fifths of its effect on the
+point core and three quarters on the axial core. On both cores half a point of margin
+restores almost all of it, and the RMSE rises by at most 0.02 points. A full point holds
+power back more than it helps: the mean worst error grows by up to 2.7 points.
+
+The plant task is different, because there the turbine itself ramps at 5%/min. A
+reactor held below that rate falls behind, the surplus heat raises the steam pressure,
+and after seven or eight minutes no action respects both limits. The shield looks one
+minute ahead and does not see this coming. A margin only brings the moment forward, so
+a quarter point is the best of the four values, and even with the exact model one
+minute a day breaks the limit. Without a margin the wrong model also leaves the
+steam-pressure limits for 0.7 minutes a day.
+
+Over all 480 days power goes above the overpower limit in one minute, and no day trips.
+
+The results are in `results/margin/`. One of them is reproduced by:
+
+```bash
+norman evaluate --controller pid --scenarios fast_ramp --seeds 0 1 2 3 4 5 6 7 \
+  --shield --shield-model-error 0.1 --shield-margin 0.005 --out results/margin/pid_0.005.json
+```

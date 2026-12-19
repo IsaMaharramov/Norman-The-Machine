@@ -12,19 +12,20 @@ try:
 except ImportError:
     _core = None
 
-PARAM_FIELDS = tuple(ReactorParams.__dataclass_fields__)
-
 
 def cpp_available() -> bool:
     return _core is not None
 
 
-def native_params(params: ReactorParams):
-    native = _core.Params()
-    for name in PARAM_FIELDS:
-        value = getattr(params, name)
+def to_native(native, source):
+    for name in source.__dataclass_fields__:
+        value = getattr(source, name)
         setattr(native, name, list(value) if isinstance(value, tuple) else value)
     return native
+
+
+def native_params(params: ReactorParams):
+    return to_native(_core.Params(), params)
 
 
 class CppReactor:
@@ -37,6 +38,12 @@ class CppReactor:
         self.params.validate()
         self._r = _core.Reactor(native_params(self.params))
 
+    @classmethod
+    def wrap(cls, native, params: ReactorParams) -> CppReactor:
+        reactor = object.__new__(cls)
+        reactor.params, reactor._r = params, native
+        return reactor
+
     def reset(self, power: float, rod: float, boron: float) -> None:
         self._r.reset(power, rod, boron)
 
@@ -48,6 +55,9 @@ class CppReactor:
 
     def set_state(self, y, rod: float, boron: float, bias: float, time: float = 0.0) -> None:
         self._r.set_state(list(map(float, y)), rod, boron, bias, time)
+
+    def follow(self, plant: CppReactor) -> None:
+        self._r.follow(plant._r)
 
     def advance(self, duration: float, rod_command: float, boron_command: float,
                 load: float | None = None) -> None:
@@ -82,10 +92,7 @@ class CppReactor:
         return np.asarray(self._r.derivatives(list(map(float, y)), rod, boron))
 
     def copy(self) -> CppReactor:
-        clone = object.__new__(CppReactor)
-        clone.params = self.params
-        clone._r = self._r.copy()
-        return clone
+        return self.wrap(self._r.copy(), self.params)
 
 
 def make_reactor(params: ReactorParams | None = None, backend: str = "auto"):

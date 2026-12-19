@@ -538,7 +538,7 @@ step is 0.25\,s, and a step whose Newton iteration fails is halved recursively. 
 boron positions are integrated exactly inside each step, including the instant they
 reach their limits. Local poisons in the axial core use exact exponentials for I and
 Pm and the trapezoidal rule for Xe and Sm. One simulated day at a one-minute control
-interval takes about one second on a laptop with the point core and about ten seconds
+interval takes about one second on a laptop with the point core and about three seconds
 with the axial core.
 
 \subsection{Independent reference}
@@ -869,8 +869,9 @@ breaks a limit that the next minute decides (overpower, ramp rate, fuel temperat
 steam pressure), it substitutes the least-modified safe alternative: the proposal scaled
 down in steps of a tenth, then the classical controller's action, then holding still. If
 none is safe, it takes the one that breaks the fewest limits and, between equals, the one
-with the best predicted reward. Interventions are counted. The prediction is exact here;
-on a real plant it would need a margin for model error. The $\Delta I$ band is left to the
+with the best predicted reward. Interventions are counted. The prediction is exact,
+except in \cref{tab:margin}, where the shield has a wrong model and keeps a margin to the
+power limits. The $\Delta I$ band is left to the
 controller, because $\Delta I$ follows boron and xenon over hours. Plants do not treat the
 band as a minute-by-minute limit either: under constant axial offset control, the
 standard technical specifications for Westinghouse plants allow one hour outside it in
@@ -1098,7 +1099,7 @@ $T_{avg}$ then strays up to 11\,K from its program.
   \end{tabular}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=\linewidth]{plant_fast_ramp.pdf}
   \caption{Plant task, fast ramp, MOC. Top: grid demand, reactor power and turbine
@@ -1136,7 +1137,7 @@ EOC day stays in band. CAOC, with the values chosen on the large PWR, leaves the
 in 0.3\% of all minutes, again only on the fast ramp, and dilutes 41\,ppm a day against
 34\,ppm with the PID.
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
   \centering
   \caption{Fast ramp on both designs: worst tracking error and boron diluted in each
   cycle state (mean over three seeds), and the mean RMSE of the nine days.}
@@ -1156,7 +1157,7 @@ in 0.3\% of all minutes, again only on the fast ramp, and dilutes 41\,ppm a day 
   \end{tabular}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=\linewidth]{smr.pdf}
   \caption{Small modular reactor against the large PWR. (a) Extra xenon worth after a
@@ -1165,7 +1166,7 @@ in 0.3\% of all minutes, again only on the fast ramp, and dilutes 41\,ppm a day 
   \label{fig:smr}
 \end{figure}
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
   \centering
   \caption{Axial task on both designs: minutes per day outside the $\Delta I$ band in
   each cycle state (mean over four scenarios and three seeds), and over all 36 days the
@@ -1183,6 +1184,44 @@ in 0.3\% of all minutes, again only on the fast ramp, and dilutes 41\,ppm a day 
      & SMR & 5.5 & 9.0 & 196.6 & 2.27 & 1.56 & 0.47 & 34 \\
     CAOC & PWR & 7.8 & 8.8 & 24.3 & 2.45 & 1.77 & 0.41 & 85 \\
      & SMR & 2.8 & 3.3 & 5.8 & 1.65 & 1.55 & 0.35 & 41 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{A shield with a wrong model.} So far the shield predicts with the plant itself.
+A real one would have a model with errors, so we give it one: for every episode its
+Doppler, moderator, boron and rod bank coefficients are drawn within $\pm10\%$ of the
+plant's, an assumed error. Every minute the model takes over the state of the plant and a
+constant reactivity offset that matches the plant's reactivity, so only the effect of the next
+minute is wrong. \Cref{tab:margin} gives the ramp-rate violations on the fast ramp.
+Without a margin, the wrong model costs the shield about two fifths of its effect on the
+point core and three quarters on the axial core. On both cores, keeping the predicted power
+and ramp half a point of full power inside their limits restores almost all of it, and the RMSE
+rises by at most 0.02 points. A full point holds power back more than it helps: the worst
+error grows by up to 2.7 points. The plant task is different, because there the
+turbine itself ramps at 5\%/min. A reactor held below that rate falls behind, steam pressure
+rises, and after seven or eight minutes no action respects both limits. The shield looks one
+minute ahead and does not see this coming, and a margin only brings the moment forward. No
+day trips on any task.
+
+\begin{table}[!htb]
+  \centering
+  \caption{Minutes per day above the ramp-rate limit on the fast ramp when the model of the
+  shield is wrong. Columns with a margin: means over three cycle states with eight models
+  each, with coefficient errors of up to 10\%. Margins in \% of full power.}
+  \label{tab:margin}
+  \small
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & & & \multicolumn{4}{c}{Wrong model, margin} \\
+    \cmidrule(l){4-7}
+    Task, controller & No shield & Exact model & 0 & 0.25 & 0.5 & 1 \\
+    \midrule
+    Point, PID & 1.7 & 0.0 & 0.7 & 0.5 & 0.1 & 0.0 \\
+    Axial, CAOC & 4.3 & 0.0 & 3.1 & 1.3 & 0.1 & 0.0 \\
+    Plant, temperature & 12.7 & 1.0 & 6.0 & 1.9 & 2.5 & 3.2 \\
+    SMR point, PID & 2.0 & 0.0 & 0.9 & 0.3 & 0.0 & 0.0 \\
+    SMR axial, CAOC & 5.3 & 0.0 & 4.3 & 1.5 & 0.0 & 0.0 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1226,7 +1265,7 @@ except 0.1 steps per day for Lagrangian PPO, but tracking improves little. Runti
 assurance can make a learned policy \emph{safe to evaluate}; it does not make the
 policy \emph{good}.
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
   \centering
   \caption{Learned controllers on the point task. Means over all 36 benchmark days
   (four scenarios, three cycle states, three evaluation seeds) for the seed-0
@@ -1256,7 +1295,7 @@ Lagrangian PPO & no & 10.58 & 84.0 & 8.5 & 6.9 & 0/36 & 10.58 (0) / 2.31 (0) / 2
   \end{tabular}
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[!htb]
   \centering
   \caption{Checkpoint selection on the same training runs: validation at middle of
   cycle only or in all three cycle states, both on seed 1000. RMSE over the 36
@@ -1275,7 +1314,7 @@ Lagrangian PPO & no & 10.58 & 84.0 & 8.5 & 6.9 & 0/36 & 10.58 (0) / 2.31 (0) / 2
   \end{tabular}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{figure}[!htb]
   \centering
   \includegraphics[width=\linewidth]{learning_curves.pdf}
   \caption{Validation during training, median and range over three seeds, against

@@ -37,6 +37,20 @@ jobs:
       - name: SMR smoke run
         run: norman evaluate --design SMR --controller pid --scenarios eur_daily --cycles MOC --seeds 0
 
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: >
+          cmake -S . -B build/native
+          -DNORMAN_BUILD_PYTHON=OFF -DNORMAN_BUILD_TESTS=ON
+          -DCMAKE_CXX_FLAGS="-g -fsanitize=address,undefined -fno-sanitize-recover=all"
+      - name: Build
+        run: cmake --build build/native --parallel
+      - name: Test
+        run: ctest --test-dir build/native --output-on-failure
+
   docker:
     runs-on: ubuntu-latest
     steps:

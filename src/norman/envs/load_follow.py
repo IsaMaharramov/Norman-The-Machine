@@ -20,7 +20,7 @@ from norman.physics.params import (
     design_params,
     sample_cycle,
 )
-from norman.physics.plant import AxialPlant
+from norman.physics.plant import make_axial_plant
 from norman.physics.water import saturation_pressure
 
 PREVIEW_MINUTES = (1, 15, 30, 60)
@@ -124,9 +124,17 @@ class LoadFollowEnv(gym.Env):
                 boron = CYCLE_INITIAL_BORON.get(self.cycle_name, 650.0)
         if self.secondary:
             params = params.replace(secondary=True)
+        return self._make_plant(params), boron
+
+    def _make_plant(self, params: ReactorParams):
         if self.core == "axial":
-            return AxialPlant(params, self.axial, self.backend, self.coupling_interval), boron
-        return make_reactor(params, self.backend), boron
+            return make_axial_plant(params, self.axial, self.backend, self.coupling_interval)
+        return make_reactor(params, self.backend)
+
+    def build_model(self, params: ReactorParams):
+        reactor = self._make_plant(params)
+        reactor.reset(self.reactor.power, self.reactor.rod, self.reactor.boron)
+        return reactor
 
     @property
     def observation_names(self) -> tuple:
@@ -149,13 +157,13 @@ class LoadFollowEnv(gym.Env):
             return None
         return float(reactor.delta_i - reactor.delta_i_target)
 
-    def _violations(self, reactor, previous_power: float) -> dict:
+    def _violations(self, reactor, previous_power: float, margin: float = 0.0) -> dict:
         y = reactor.state
         return safety.check(
             self.limits, peak_power=reactor.peak_power, power=float(y[model.N]),
             previous_power=previous_power, minutes=self.minutes_per_step,
             fuel_temperature=float(y[model.TF]), delta_i_error=self._delta_i_error(reactor),
-            steam_pressure=self._steam_pressure(reactor),
+            steam_pressure=self._steam_pressure(reactor), margin=margin,
         )
 
     def reset(self, *, seed: int | None = None, options: dict | None = None):
@@ -229,18 +237,17 @@ class LoadFollowEnv(gym.Env):
         boron_cmd = float(a[1]) if self.boron_control and a.size > 1 else 0.0
         return rod_cmd, boron_cmd
 
-    def peek(self, action) -> dict:
-        clone = self.reactor.copy()
+    def peek(self, action, reactor=None, margin: float = 0.0) -> dict:
+        clone = (self.reactor if reactor is None else reactor).copy()
         rod_cmd, boron_cmd = self._commands(action)
         clone.advance(self.control_interval, rod_cmd, boron_cmd, self._load(1))
-        y = clone.state
-        violations = self._violations(clone, self.reactor.power)
         return {
-            "power": float(y[model.N]),
+            "power": float(clone.power),
             "peak_power": float(clone.peak_power),
             "error": float(self._electric(clone) - self.target(1)),
             "reward": self._reward(clone, 1, rod_cmd, boron_cmd),
-            "violations": violations,
+            "violations": self._violations(clone, self.reactor.power),
+            "inside_margin": self._violations(clone, self.reactor.power, margin),
             "trip": safety.is_trip(self.limits, clone.peak_power),
         }
 

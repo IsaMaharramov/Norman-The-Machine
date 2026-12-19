@@ -64,7 +64,8 @@ def run_episode(env, controller, seed: int):
 def evaluate(controller_name: str, scenarios, cycles, seeds, shield: bool = False,
              checkpoint: str | None = None, backend: str = "auto", hours: float = 24.0,
              boron_control: bool = True, verbose: bool = True, core: str = "point",
-             secondary: bool = False, design: str = "PWR") -> list[dict]:
+             secondary: bool = False, design: str = "PWR", shield_margin: float = 0.0,
+             shield_model_error: float = 0.0) -> list[dict]:
     rows = []
     controller = make_controller(controller_name, checkpoint, boron_control)
     for scenario in scenarios:
@@ -73,7 +74,7 @@ def evaluate(controller_name: str, scenarios, cycles, seeds, shield: bool = Fals
                                 boron_control=boron_control, core=core, secondary=secondary,
                                 design=design)
             if shield:
-                env = SafetyShield(env)
+                env = SafetyShield(env, margin=shield_margin, model_error=shield_model_error)
             for seed in seeds:
                 start = time.perf_counter()
                 _, m = run_episode(env, controller, seed)

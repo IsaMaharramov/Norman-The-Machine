@@ -8,12 +8,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.linalg import eigh_tridiagonal, expm
 
+from norman.physics.backend import _core, native_params, to_native
 from norman.physics.params import ReactorParams
-
-try:
-    from norman import _core
-except ImportError:
-    _core = None
 
 
 @dataclass
@@ -253,16 +249,17 @@ class CppAxialCore:
     def __init__(self, params: ReactorParams | None = None, axial: AxialParams | None = None):
         if _core is None:
             raise ImportError("the compiled extension norman._core is not built")
-        from norman.physics.backend import native_params
-
         self.params = params or ReactorParams()
         self.axial = axial or AxialParams()
         self.params.validate()
         self.axial.validate()
-        native = _core.AxialParams()
-        for name in AxialParams.__dataclass_fields__:
-            setattr(native, name, getattr(self.axial, name))
-        self._c = _core.AxialCore(native_params(self.params), native)
+        self._c = _core.AxialCore(native_params(self.params), to_native(_core.AxialParams(), self.axial))
+
+    @classmethod
+    def wrap(cls, native, params: ReactorParams, axial: AxialParams) -> CppAxialCore:
+        core = object.__new__(cls)
+        core.params, core.axial, core._c = params, axial, native
+        return core
 
     def __getattr__(self, name):
         if name in CppAxialCore.ARRAYS:
@@ -298,9 +295,7 @@ class CppAxialCore:
         self._c.set_poisons(*(list(map(float, v)) for v in (iodine, xenon, promethium, samarium)))
 
     def copy(self) -> CppAxialCore:
-        clone = object.__new__(CppAxialCore)
-        clone.params, clone.axial, clone._c = self.params, self.axial, self._c.copy()
-        return clone
+        return self.wrap(self._c.copy(), self.params, self.axial)
 
 
 def make_axial_core(params: ReactorParams | None = None, axial: AxialParams | None = None,
