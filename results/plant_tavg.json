@@ -32,12 +32,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.410359798346067,
-      "tavg_rms_k": 0.44270016649941474,
-      "tavg_max_k": 0.9858164944558325,
+      "return": -2.410359798346143,
+      "tavg_rms_k": 0.44270016649942223,
+      "tavg_max_k": 0.9858164944558894,
       "steam_pressure_min": 6.914538863232667,
       "steam_pressure_max": 7.367908839040645,
-      "wall_s": 5.664728000003379
+      "wall_s": 1.410195600008592
     },
     {
       "scenario": "eur_daily",
@@ -62,12 +62,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.410359798346067,
-      "tavg_rms_k": 0.44270016649941474,
-      "tavg_max_k": 0.9858164944558325,
+      "return": -2.410359798346143,
+      "tavg_rms_k": 0.44270016649942223,
+      "tavg_max_k": 0.9858164944558894,
       "steam_pressure_min": 6.914538863232667,
       "steam_pressure_max": 7.367908839040645,
-      "wall_s": 5.564408000005642
+      "wall_s": 1.3656570999883115
     },
     {
       "scenario": "eur_daily",
@@ -92,12 +92,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.410359798346067,
-      "tavg_rms_k": 0.44270016649941474,
-      "tavg_max_k": 0.9858164944558325,
+      "return": -2.410359798346143,
+      "tavg_rms_k": 0.44270016649942223,
+      "tavg_max_k": 0.9858164944558894,
       "steam_pressure_min": 6.914538863232667,
       "steam_pressure_max": 7.367908839040645,
-      "wall_s": 5.412185299996054
+      "wall_s": 1.387361100059934
     },
     {
       "scenario": "eur_daily",
@@ -122,12 +122,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.7357204541490563,
-      "tavg_rms_k": 0.4768167241109091,
+      "return": -2.7357204541490376,
+      "tavg_rms_k": 0.4768167241109074,
       "tavg_max_k": 0.9404046141266349,
       "steam_pressure_min": 6.914538863232667,
       "steam_pressure_max": 7.367090233315537,
-      "wall_s": 5.428215300024021
+      "wall_s": 1.3701627999544144
     },
     {
       "scenario": "eur_daily",
@@ -152,12 +152,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.7357204541490563,
-      "tavg_rms_k": 0.4768167241109091,
+      "return": -2.7357204541490376,
+      "tavg_rms_k": 0.4768167241109074,
       "tavg_max_k": 0.9404046141266349,
       "steam_pressure_min": 6.914538863232667,
       "steam_pressure_max": 7.367090233315537,
-      "wall_s": 5.281359599990537
+      "wall_s": 1.3743054999504238
     },
     {
       "scenario": "eur_daily",
@@ -182,12 +182,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.7357204541490563,
-      "tavg_rms_k": 0.4768167241109091,
+      "return": -2.7357204541490376,
+      "tavg_rms_k": 0.4768167241109074,
       "tavg_max_k": 0.9404046141266349,
       "steam_pressure_min": 6.914538863232667,
       "steam_pressure_max": 7.367090233315537,
-      "wall_s": 5.423815000016475
+      "wall_s": 1.4095708000240847
     },
     {
       "scenario": "eur_daily",
@@ -212,12 +212,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.6436132604071605,
-      "tavg_rms_k": 0.4662620576217208,
+      "return": -2.6436132604071623,
+      "tavg_rms_k": 0.46626205762172096,
       "tavg_max_k": 0.9091567383435972,
       "steam_pressure_min": 6.914538863232667,
       "steam_pressure_max": 7.366795179200585,
-      "wall_s": 5.4566154000058305
+      "wall_s": 1.3830751999048516
     },
     {
       "scenario": "eur_daily",
@@ -242,12 +242,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.6436132604071605,
-      "tavg_rms_k": 0.4662620576217208,
+      "return": -2.6436132604071623,
+      "tavg_rms_k": 0.46626205762172096,
       "tavg_max_k": 0.9091567383435972,
       "steam_pressure_min": 6.914538863232667,
       "steam_pressure_max": 7.366795179200585,
-      "wall_s": 5.432207300007576
+      "wall_s": 1.3928215999621898
     },
     {
       "scenario": "eur_daily",
@@ -272,12 +272,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.6436132604071605,
-      "tavg_rms_k": 0.4662620576217208,
+      "return": -2.6436132604071623,
+      "tavg_rms_k": 0.46626205762172096,
       "tavg_max_k": 0.9091567383435972,
       "steam_pressure_min": 6.914538863232667,
       "steam_pressure_max": 7.366795179200585,
-      "wall_s": 5.512500800017733
+      "wall_s": 1.3922696000663564
     },
     {
       "scenario": "fast_ramp",
@@ -285,11 +285,11 @@
       "seed": 0,
       "core": "point",
       "secondary": true,
-      "rmse_pct": 0.15335097310806967,
-      "mae_pct": 0.0066652482583581885,
+      "rmse_pct": 0.15335097310806323,
+      "mae_pct": 0.0066652482583578875,
       "max_abs_error_pct": 4.481052005070629,
       "time_within_1pct": 0.9979166666666667,
-      "energy_deficit_mwh": 4.798978746017895,
+      "energy_deficit_mwh": 4.798978746017679,
       "rod_travel_strokes": 1.2187839563500429,
       "boron_dilution_ppm": 126.55694742570631,
       "boration_ppm": 145.44869276830286,
@@ -302,12 +302,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -7.527605539826367,
-      "tavg_rms_k": 0.7077122177421333,
+      "return": -7.527605539826159,
+      "tavg_rms_k": 0.7077122177421277,
       "tavg_max_k": 7.178543630693753,
       "steam_pressure_min": 6.290185505581325,
       "steam_pressure_max": 7.367141796787367,
-      "wall_s": 6.522618800023338
+      "wall_s": 1.5479643000289798
     },
     {
       "scenario": "fast_ramp",
@@ -315,11 +315,11 @@
       "seed": 1,
       "core": "point",
       "secondary": true,
-      "rmse_pct": 0.15335097310806967,
-      "mae_pct": 0.0066652482583581885,
+      "rmse_pct": 0.15335097310806323,
+      "mae_pct": 0.0066652482583578875,
       "max_abs_error_pct": 4.481052005070629,
       "time_within_1pct": 0.9979166666666667,
-      "energy_deficit_mwh": 4.798978746017895,
+      "energy_deficit_mwh": 4.798978746017679,
       "rod_travel_strokes": 1.2187839563500429,
       "boron_dilution_ppm": 126.55694742570631,
       "boration_ppm": 145.44869276830286,
@@ -332,12 +332,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -7.527605539826367,
-      "tavg_rms_k": 0.7077122177421333,
+      "return": -7.527605539826159,
+      "tavg_rms_k": 0.7077122177421277,
       "tavg_max_k": 7.178543630693753,
       "steam_pressure_min": 6.290185505581325,
       "steam_pressure_max": 7.367141796787367,
-      "wall_s": 6.497882099996787
+      "wall_s": 1.6048379000276327
     },
     {
       "scenario": "fast_ramp",
@@ -345,11 +345,11 @@
       "seed": 2,
       "core": "point",
       "secondary": true,
-      "rmse_pct": 0.15335097310806967,
-      "mae_pct": 0.0066652482583581885,
+      "rmse_pct": 0.15335097310806323,
+      "mae_pct": 0.0066652482583578875,
       "max_abs_error_pct": 4.481052005070629,
       "time_within_1pct": 0.9979166666666667,
-      "energy_deficit_mwh": 4.798978746017895,
+      "energy_deficit_mwh": 4.798978746017679,
       "rod_travel_strokes": 1.2187839563500429,
       "boron_dilution_ppm": 126.55694742570631,
       "boration_ppm": 145.44869276830286,
@@ -362,12 +362,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -7.527605539826367,
-      "tavg_rms_k": 0.7077122177421333,
+      "return": -7.527605539826159,
+      "tavg_rms_k": 0.7077122177421277,
       "tavg_max_k": 7.178543630693753,
       "steam_pressure_min": 6.290185505581325,
       "steam_pressure_max": 7.367141796787367,
-      "wall_s": 6.763634900009492
+      "wall_s": 1.5316595999756828
     },
     {
       "scenario": "fast_ramp",
@@ -392,12 +392,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -10.394865194205561,
-      "tavg_rms_k": 0.8129727569223547,
+      "return": -10.394865194205515,
+      "tavg_rms_k": 0.8129727569223524,
       "tavg_max_k": 7.911545956328553,
       "steam_pressure_min": 6.237238887750965,
       "steam_pressure_max": 7.366675041767228,
-      "wall_s": 6.588344600022538
+      "wall_s": 1.567929899902083
     },
     {
       "scenario": "fast_ramp",
@@ -422,12 +422,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -10.394865194205561,
-      "tavg_rms_k": 0.8129727569223547,
+      "return": -10.394865194205515,
+      "tavg_rms_k": 0.8129727569223524,
       "tavg_max_k": 7.911545956328553,
       "steam_pressure_min": 6.237238887750965,
       "steam_pressure_max": 7.366675041767228,
-      "wall_s": 6.339915899996413
+      "wall_s": 1.5685228999936953
     },
     {
       "scenario": "fast_ramp",
@@ -452,12 +452,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -10.394865194205561,
-      "tavg_rms_k": 0.8129727569223547,
+      "return": -10.394865194205515,
+      "tavg_rms_k": 0.8129727569223524,
       "tavg_max_k": 7.911545956328553,
       "steam_pressure_min": 6.237238887750965,
       "steam_pressure_max": 7.366675041767228,
-      "wall_s": 6.3248594000178855
+      "wall_s": 1.5602094000205398
     },
     {
       "scenario": "fast_ramp",
@@ -482,12 +482,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -14.825807100169548,
-      "tavg_rms_k": 0.9489072655215152,
+      "return": -14.825807100169602,
+      "tavg_rms_k": 0.9489072655215175,
       "tavg_max_k": 8.29409116374876,
       "steam_pressure_min": 6.213038899079297,
       "steam_pressure_max": 7.427100862703609,
-      "wall_s": 5.91598009999143
+      "wall_s": 1.5727728001074865
     },
     {
       "scenario": "fast_ramp",
@@ -512,12 +512,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -14.825807100169548,
-      "tavg_rms_k": 0.9489072655215152,
+      "return": -14.825807100169602,
+      "tavg_rms_k": 0.9489072655215175,
       "tavg_max_k": 8.29409116374876,
       "steam_pressure_min": 6.213038899079297,
       "steam_pressure_max": 7.427100862703609,
-      "wall_s": 6.0017328999820165
+      "wall_s": 1.5775421999860555
     },
     {
       "scenario": "fast_ramp",
@@ -542,12 +542,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -14.825807100169548,
-      "tavg_rms_k": 0.9489072655215152,
+      "return": -14.825807100169602,
+      "tavg_rms_k": 0.9489072655215175,
       "tavg_max_k": 8.29409116374876,
       "steam_pressure_min": 6.213038899079297,
       "steam_pressure_max": 7.427100862703609,
-      "wall_s": 6.135215699992841
+      "wall_s": 1.571969100041315
     },
     {
       "scenario": "duck_curve",
@@ -572,12 +572,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.1987450020110275,
-      "tavg_rms_k": 0.5089086761268717,
+      "return": -3.1987450020109467,
+      "tavg_rms_k": 0.5089086761268649,
       "tavg_max_k": 0.9424115478987005,
       "steam_pressure_min": 6.831803553217279,
       "steam_pressure_max": 7.3277358085614175,
-      "wall_s": 7.902891900012037
+      "wall_s": 1.8472534000175074
     },
     {
       "scenario": "duck_curve",
@@ -602,12 +602,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.4167579934835612,
-      "tavg_rms_k": 0.525493428838932,
+      "return": -3.4167579934834054,
+      "tavg_rms_k": 0.5254934288389191,
       "tavg_max_k": 0.9757063012397111,
-      "steam_pressure_min": 6.832185850436937,
+      "steam_pressure_min": 6.832185850436966,
       "steam_pressure_max": 7.346247871420088,
-      "wall_s": 7.914328000013484
+      "wall_s": 1.8648108000634238
     },
     {
       "scenario": "duck_curve",
@@ -632,12 +632,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.01856799869775,
-      "tavg_rms_k": 0.4961836527129872,
+      "return": -3.0185679986978924,
+      "tavg_rms_k": 0.4961836527129997,
       "tavg_max_k": 0.9497335601225245,
       "steam_pressure_min": 6.8332195157064985,
       "steam_pressure_max": 7.289881758900322,
-      "wall_s": 8.040979400015203
+      "wall_s": 1.9329393000807613
     },
     {
       "scenario": "duck_curve",
@@ -662,12 +662,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.219446559987629,
-      "tavg_rms_k": 0.5142380622872184,
-      "tavg_max_k": 0.8784991502025719,
+      "return": -3.2194465599874604,
+      "tavg_rms_k": 0.5142380622872041,
+      "tavg_max_k": 0.878499150202515,
       "steam_pressure_min": 6.8317137796175595,
       "steam_pressure_max": 7.3364079162747355,
-      "wall_s": 7.869341699988581
+      "wall_s": 1.8741767999017611
     },
     {
       "scenario": "duck_curve",
@@ -692,12 +692,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.5664203197056734,
-      "tavg_rms_k": 0.5403796176324858,
-      "tavg_max_k": 0.9210784453873657,
+      "return": -3.5664203197057236,
+      "tavg_rms_k": 0.5403796176324898,
+      "tavg_max_k": 0.9210784453874226,
       "steam_pressure_min": 6.832780734104112,
-      "steam_pressure_max": 7.330196144264032,
-      "wall_s": 7.711236700008158
+      "steam_pressure_max": 7.330196144264043,
+      "wall_s": 1.9038545999210328
     },
     {
       "scenario": "duck_curve",
@@ -722,12 +722,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.0994480159789224,
-      "tavg_rms_k": 0.5057744643567414,
+      "return": -3.0994480159789113,
+      "tavg_rms_k": 0.5057744643567404,
       "tavg_max_k": 0.8951857625515345,
       "steam_pressure_min": 6.851703381374119,
       "steam_pressure_max": 7.290076854226974,
-      "wall_s": 7.792012699996121
+      "wall_s": 1.9487639999715611
     },
     {
       "scenario": "duck_curve",
@@ -752,12 +752,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.5543642672663367,
-      "tavg_rms_k": 0.5421625678923656,
+      "return": -3.554364267266347,
+      "tavg_rms_k": 0.5421625678923664,
       "tavg_max_k": 0.8842699645870766,
       "steam_pressure_min": 6.832930946861934,
       "steam_pressure_max": 7.336436638490505,
-      "wall_s": 7.687534199998481
+      "wall_s": 1.8434373999480158
     },
     {
       "scenario": "duck_curve",
@@ -782,12 +782,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.653971791149565,
-      "tavg_rms_k": 0.547788570112849,
+      "return": -3.6539717911495533,
+      "tavg_rms_k": 0.547788570112848,
       "tavg_max_k": 0.9607625860314215,
       "steam_pressure_min": 6.832863457836871,
       "steam_pressure_max": 7.294490956060768,
-      "wall_s": 7.162809000001289
+      "wall_s": 1.8994225000496954
     },
     {
       "scenario": "duck_curve",
@@ -812,12 +812,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.2818292670885456,
-      "tavg_rms_k": 0.5203920415897513,
+      "return": -3.2818292670885016,
+      "tavg_rms_k": 0.5203920415897476,
       "tavg_max_k": 0.8647621306130304,
       "steam_pressure_min": 6.85467638439151,
       "steam_pressure_max": 7.255988808710142,
-      "wall_s": 7.284257000021171
+      "wall_s": 1.9468198999529704
     },
     {
       "scenario": "frequency_response",
@@ -842,12 +842,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.131621382464655,
-      "tavg_rms_k": 0.4285304411101545,
+      "return": -2.1316213824646626,
+      "tavg_rms_k": 0.42853044111015515,
       "tavg_max_k": 0.8209463958817196,
       "steam_pressure_min": 6.856165860185957,
       "steam_pressure_max": 7.0605721350405,
-      "wall_s": 7.2790779000206385
+      "wall_s": 1.6840826000552624
     },
     {
       "scenario": "frequency_response",
@@ -872,12 +872,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.3204446308082685,
-      "tavg_rms_k": 0.447308432572763,
+      "return": -2.3204446308082787,
+      "tavg_rms_k": 0.447308432572764,
       "tavg_max_k": 0.8236016342434596,
       "steam_pressure_min": 6.87618479753871,
       "steam_pressure_max": 7.072237542039711,
-      "wall_s": 7.292756900016684
+      "wall_s": 1.7287736000726
     },
     {
       "scenario": "frequency_response",
@@ -902,12 +902,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1.9583059809187167,
-      "tavg_rms_k": 0.4104265976689449,
-      "tavg_max_k": 0.8270711836981377,
+      "return": -1.9583059809187273,
+      "tavg_rms_k": 0.41042659766894607,
+      "tavg_max_k": 0.8270711836980809,
       "steam_pressure_min": 6.874029233110398,
-      "steam_pressure_max": 7.070918551863585,
-      "wall_s": 7.228188699984457
+      "steam_pressure_max": 7.070918551863562,
+      "wall_s": 1.687089700018987
     },
     {
       "scenario": "frequency_response",
@@ -932,12 +932,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1.8393877456510668,
-      "tavg_rms_k": 0.3977544516858415,
+      "return": -1.8393877456511007,
+      "tavg_rms_k": 0.3977544516858452,
       "tavg_max_k": 0.8108755660757652,
       "steam_pressure_min": 6.859193126014104,
       "steam_pressure_max": 7.076927764112456,
-      "wall_s": 6.864045000023907
+      "wall_s": 1.722152200061828
     },
     {
       "scenario": "frequency_response",
@@ -962,12 +962,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.010475807879059,
-      "tavg_rms_k": 0.4158712705103783,
+      "return": -2.0104758078790734,
+      "tavg_rms_k": 0.4158712705103798,
       "tavg_max_k": 0.816029438662099,
       "steam_pressure_min": 6.869214155722156,
       "steam_pressure_max": 7.0758688057526795,
-      "wall_s": 6.834892699989723
+      "wall_s": 1.700446900096722
     },
     {
       "scenario": "frequency_response",
@@ -992,12 +992,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1.9539812177990827,
-      "tavg_rms_k": 0.40978077104857774,
-      "tavg_max_k": 0.8122759128797838,
+      "return": -1.9539812177991178,
+      "tavg_rms_k": 0.40978077104858146,
+      "tavg_max_k": 0.812275912879727,
       "steam_pressure_min": 6.868295145720819,
       "steam_pressure_max": 7.086895967199405,
-      "wall_s": 6.991673600015929
+      "wall_s": 1.7271620000246912
     },
     {
       "scenario": "frequency_response",
@@ -1027,7 +1027,7 @@
       "tavg_max_k": 0.8210694454492682,
       "steam_pressure_min": 6.845467252495224,
       "steam_pressure_max": 7.0735786077005685,
-      "wall_s": 6.975662000011653
+      "wall_s": 1.7211924999719486
     },
     {
       "scenario": "frequency_response",
@@ -1052,12 +1052,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.210449805241168,
-      "tavg_rms_k": 0.4355316584634812,
+      "return": -2.210449805241167,
+      "tavg_rms_k": 0.43553165846348113,
       "tavg_max_k": 0.8288196807177997,
       "steam_pressure_min": 6.864152773960371,
-      "steam_pressure_max": 7.086121880460364,
-      "wall_s": 6.4924373000103515
+      "steam_pressure_max": 7.086121880460398,
+      "wall_s": 1.6933261000085622
     },
     {
       "scenario": "frequency_response",
@@ -1082,12 +1082,12 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1.8854700950529804,
-      "tavg_rms_k": 0.4015658612668934,
+      "return": -1.8854700950529713,
+      "tavg_rms_k": 0.4015658612668925,
       "tavg_max_k": 0.8157195409565361,
       "steam_pressure_min": 6.865451592957379,
       "steam_pressure_max": 7.0924315266279,
-      "wall_s": 6.528129299986176
+      "wall_s": 1.7774174000369385
     }
   ]
 }

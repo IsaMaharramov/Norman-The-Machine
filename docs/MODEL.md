@@ -437,11 +437,14 @@ turbine settles at 98.8%. That shortfall is why plants need $T_{avg}$ control.
 The system is stiff: prompt-neutron time constants are milliseconds, while xenon
 evolves over tens of hours. The C++ core (`cpp/src/reactor.cpp`) integrates it with the
 two-stage, L-stable, second-order SDIRK method of Alexander (1977), using full Newton
-iterations and the analytic Jacobian. The default inner step is 0.25 s, and a step
-whose Newton iteration does not converge is halved automatically. Rod and boron
-positions are integrated exactly inside each step, including the moment they hit
-their limits. One simulated day at a 1-minute control interval runs in about one
-second on a laptop.
+iterations and the analytic Jacobian. The precursors and the iodine–xenon and
+promethium–samarium chains are coupled to the other equations only through power, so
+each Newton system is solved by eliminating them first and then solving the remaining
+3 equations (7 with the steam generators) by Gaussian elimination. The default inner
+step is 0.25 s, and a step whose Newton iteration does not converge is halved
+automatically. Rod and boron positions are integrated exactly inside each step,
+including the moment they hit their limits. One simulated day at a 1-minute control
+interval runs in about a quarter of a second on a laptop.
 
 The pure-Python backend (`src/norman/physics/reference.py`) solves the same equations
 with SciPy's Radau IIA (5th order, adaptive, rtol 1e-8). It shares no numerical code
@@ -488,10 +491,11 @@ with the C++ core, so the agreement between the two is a real check.
 | Plant: load rejection without control lifts steam pressure above 8 MPa | Physical behavior |
 
 The C++ core also has native tests in `cpp/tests`, which need no Python: the Jacobian
-against central differences, the second-order convergence of the integrator, the inhour
-equation, the closed-form eigenvalues of a tridiagonal matrix, the heat balance of every
-axial node, steady equilibrium of the coupled plant, and the planner of the MPC. CI builds
-them with the address and undefined-behavior sanitizers. CONTRIBUTING.md has the commands.
+against central differences and its sparsity pattern, the residual of the Newton solve,
+the second-order convergence of the integrator, the inhour equation, the closed-form
+eigenvalues of a tridiagonal matrix, the heat balance of every axial node, steady
+equilibrium of the coupled plant, and the planner of the MPC. CI builds them with the
+address and undefined-behavior sanitizers. CONTRIBUTING.md has the commands.
 
 ## Known limitations
 

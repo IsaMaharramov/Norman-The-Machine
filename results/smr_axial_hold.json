@@ -37,7 +37,7 @@
       "delta_i_rms_pct": 4.65455874191876e-07,
       "max_peaking": 1.4995539372201396,
       "xenon_ao_swing": 9.64244980042328e-09,
-      "wall_s": 2.3359229000052437
+      "wall_s": 1.622740100021474
     },
     {
       "scenario": "eur_daily",
@@ -66,7 +66,7 @@
       "delta_i_rms_pct": 4.65455874191876e-07,
       "max_peaking": 1.4995539372201396,
       "xenon_ao_swing": 9.64244980042328e-09,
-      "wall_s": 2.1909655000199564
+      "wall_s": 1.58454310009256
     },
     {
       "scenario": "eur_daily",
@@ -95,7 +95,7 @@
       "delta_i_rms_pct": 4.65455874191876e-07,
       "max_peaking": 1.4995539372201396,
       "xenon_ao_swing": 9.64244980042328e-09,
-      "wall_s": 2.3991538000118453
+      "wall_s": 1.557471300009638
     },
     {
       "scenario": "eur_daily",
@@ -124,7 +124,7 @@
       "delta_i_rms_pct": 3.464956698704049e-08,
       "max_peaking": 1.496754808795588,
       "xenon_ao_swing": 4.825739616937108e-10,
-      "wall_s": 2.3748038000194356
+      "wall_s": 1.675687599927187
     },
     {
       "scenario": "eur_daily",
@@ -153,7 +153,7 @@
       "delta_i_rms_pct": 3.464956698704049e-08,
       "max_peaking": 1.496754808795588,
       "xenon_ao_swing": 4.825739616937108e-10,
-      "wall_s": 2.3726142000232358
+      "wall_s": 1.550529999891296
     },
     {
       "scenario": "eur_daily",
@@ -182,7 +182,7 @@
       "delta_i_rms_pct": 3.464956698704049e-08,
       "max_peaking": 1.496754808795588,
       "xenon_ao_swing": 4.825739616937108e-10,
-      "wall_s": 2.271058099984657
+      "wall_s": 1.575504899956286
     },
     {
       "scenario": "eur_daily",
@@ -211,7 +211,7 @@
       "delta_i_rms_pct": 9.484307064461691e-09,
       "max_peaking": 1.492992765511844,
       "xenon_ao_swing": 1.2791911627174635e-10,
-      "wall_s": 2.119872600014787
+      "wall_s": 1.5452032999601215
     },
     {
       "scenario": "eur_daily",
@@ -240,7 +240,7 @@
       "delta_i_rms_pct": 9.484307064461691e-09,
       "max_peaking": 1.492992765511844,
       "xenon_ao_swing": 1.2791911627174635e-10,
-      "wall_s": 2.3365530999726616
+      "wall_s": 1.5995537999551743
     },
     {
       "scenario": "eur_daily",
@@ -269,7 +269,7 @@
       "delta_i_rms_pct": 9.484307064461691e-09,
       "max_peaking": 1.492992765511844,
       "xenon_ao_swing": 1.2791911627174635e-10,
-      "wall_s": 2.2503094999992754
+      "wall_s": 1.7101937999250367
     },
     {
       "scenario": "fast_ramp",
@@ -298,7 +298,7 @@
       "delta_i_rms_pct": 4.65455874191876e-07,
       "max_peaking": 1.4995539372201396,
       "xenon_ao_swing": 9.64244980042328e-09,
-      "wall_s": 2.3460940000077244
+      "wall_s": 1.517199800000526
     },
     {
       "scenario": "fast_ramp",
@@ -327,7 +327,7 @@
       "delta_i_rms_pct": 4.65455874191876e-07,
       "max_peaking": 1.4995539372201396,
       "xenon_ao_swing": 9.64244980042328e-09,
-      "wall_s": 2.488432499987539
+      "wall_s": 1.607359500019811
     },
     {
       "scenario": "fast_ramp",
@@ -356,7 +356,7 @@
       "delta_i_rms_pct": 4.65455874191876e-07,
       "max_peaking": 1.4995539372201396,
       "xenon_ao_swing": 9.64244980042328e-09,
-      "wall_s": 2.2865427999931853
+      "wall_s": 1.5995379000669345
     },
     {
       "scenario": "fast_ramp",
@@ -385,7 +385,7 @@
       "delta_i_rms_pct": 3.464956698704049e-08,
       "max_peaking": 1.496754808795588,
       "xenon_ao_swing": 4.825739616937108e-10,
-      "wall_s": 2.3229397000104655
+      "wall_s": 1.6197486000601202
     },
     {
       "scenario": "fast_ramp",
@@ -414,7 +414,7 @@
       "delta_i_rms_pct": 3.464956698704049e-08,
       "max_peaking": 1.496754808795588,
       "xenon_ao_swing": 4.825739616937108e-10,
-      "wall_s": 2.3096657999849413
+      "wall_s": 1.5615398000227287
     },
     {
       "scenario": "fast_ramp",
@@ -443,7 +443,7 @@
       "delta_i_rms_pct": 3.464956698704049e-08,
       "max_peaking": 1.496754808795588,
       "xenon_ao_swing": 4.825739616937108e-10,
-      "wall_s": 2.4599257000081707
+      "wall_s": 1.720382699975744
     },
     {
       "scenario": "fast_ramp",
@@ -472,7 +472,7 @@
       "delta_i_rms_pct": 9.484307064461691e-09,
       "max_peaking": 1.492992765511844,
       "xenon_ao_swing": 1.2791911627174635e-10,
-      "wall_s": 2.3103315999906044
+      "wall_s": 1.589146799989976
     },
     {
       "scenario": "fast_ramp",
@@ -501,7 +501,7 @@
       "delta_i_rms_pct": 9.484307064461691e-09,
       "max_peaking": 1.492992765511844,
       "xenon_ao_swing": 1.2791911627174635e-10,
-      "wall_s": 2.1130876000097487
+      "wall_s": 1.6267705000936985
     },
     {
       "scenario": "fast_ramp",
@@ -530,7 +530,7 @@
       "delta_i_rms_pct": 9.484307064461691e-09,
       "max_peaking": 1.492992765511844,
       "xenon_ao_swing": 1.2791911627174635e-10,
-      "wall_s": 2.0548218000039924
+      "wall_s": 1.6450013000285253
     },
     {
       "scenario": "duck_curve",
@@ -559,7 +559,7 @@
       "delta_i_rms_pct": 4.65455874191876e-07,
       "max_peaking": 1.4995539372201396,
       "xenon_ao_swing": 9.64244980042328e-09,
-      "wall_s": 2.323144300025888
+      "wall_s": 1.8627917999401689
     },
     {
       "scenario": "duck_curve",
@@ -588,7 +588,7 @@
       "delta_i_rms_pct": 4.65455874191876e-07,
       "max_peaking": 1.4995539372201396,
       "xenon_ao_swing": 9.64244980042328e-09,
-      "wall_s": 2.4356990000233054
+      "wall_s": 1.5406703999033198
     },
     {
       "scenario": "duck_curve",
@@ -617,7 +617,7 @@
       "delta_i_rms_pct": 4.65455874191876e-07,
       "max_peaking": 1.4995539372201396,
       "xenon_ao_swing": 9.64244980042328e-09,
-      "wall_s": 2.423555299988948
+      "wall_s": 1.7907111999811605
     },
     {
       "scenario": "duck_curve",
@@ -646,7 +646,7 @@
       "delta_i_rms_pct": 3.464956698704049e-08,
       "max_peaking": 1.496754808795588,
       "xenon_ao_swing": 4.825739616937108e-10,
-      "wall_s": 2.2681813999952283
+      "wall_s": 1.6819889000616968
     },
     {
       "scenario": "duck_curve",
@@ -675,7 +675,7 @@
       "delta_i_rms_pct": 3.464956698704049e-08,
       "max_peaking": 1.496754808795588,
       "xenon_ao_swing": 4.825739616937108e-10,
-      "wall_s": 2.2571046999946702
+      "wall_s": 1.5207679000450298
     },
     {
       "scenario": "duck_curve",
@@ -704,7 +704,7 @@
       "delta_i_rms_pct": 3.464956698704049e-08,
       "max_peaking": 1.496754808795588,
       "xenon_ao_swing": 4.825739616937108e-10,
-      "wall_s": 2.286166300007608
+      "wall_s": 1.547036600066349
     },
     {
       "scenario": "duck_curve",
@@ -733,7 +733,7 @@
       "delta_i_rms_pct": 9.484307064461691e-09,
       "max_peaking": 1.492992765511844,
       "xenon_ao_swing": 1.2791911627174635e-10,
-      "wall_s": 2.323372200015001
+      "wall_s": 1.7526360000483692
     },
     {
       "scenario": "duck_curve",
@@ -762,7 +762,7 @@
       "delta_i_rms_pct": 9.484307064461691e-09,
       "max_peaking": 1.492992765511844,
       "xenon_ao_swing": 1.2791911627174635e-10,
-      "wall_s": 2.332357500010403
+      "wall_s": 1.7252819000277668
     },
     {
       "scenario": "duck_curve",
@@ -791,7 +791,7 @@
       "delta_i_rms_pct": 9.484307064461691e-09,
       "max_peaking": 1.492992765511844,
       "xenon_ao_swing": 1.2791911627174635e-10,
-      "wall_s": 2.3302227999956813
+      "wall_s": 1.7949370000278577
     },
     {
       "scenario": "frequency_response",
@@ -820,7 +820,7 @@
       "delta_i_rms_pct": 0.14496142359627487,
       "max_peaking": 1.5000061310977384,
       "xenon_ao_swing": 9.376832256838274e-09,
-      "wall_s": 2.507621199998539
+      "wall_s": 1.7194296000525355
     },
     {
       "scenario": "frequency_response",
@@ -849,7 +849,7 @@
       "delta_i_rms_pct": 0.18168781213041757,
       "max_peaking": 1.5002081410642771,
       "xenon_ao_swing": 9.29005480876377e-09,
-      "wall_s": 2.4723975000088103
+      "wall_s": 1.6408239000011235
     },
     {
       "scenario": "frequency_response",
@@ -878,7 +878,7 @@
       "delta_i_rms_pct": 0.25982030707196274,
       "max_peaking": 1.5006506683760787,
       "xenon_ao_swing": 9.084122161093222e-09,
-      "wall_s": 2.3972753999987617
+      "wall_s": 1.5785955999745056
     },
     {
       "scenario": "frequency_response",
@@ -907,7 +907,7 @@
       "delta_i_rms_pct": 0.27726352949694283,
       "max_peaking": 1.4973920906861282,
       "xenon_ao_swing": 5.107215605287818e-10,
-      "wall_s": 2.3400168999796733
+      "wall_s": 1.6624374999664724
     },
     {
       "scenario": "frequency_response",
@@ -936,7 +936,7 @@
       "delta_i_rms_pct": 0.34756572967032967,
       "max_peaking": 1.4977289907267373,
       "xenon_ao_swing": 5.180197087256699e-10,
-      "wall_s": 2.4463982000015676
+      "wall_s": 1.6937077000038698
     },
     {
       "scenario": "frequency_response",
@@ -965,7 +965,7 @@
       "delta_i_rms_pct": 0.49721432817604416,
       "max_peaking": 1.498469570900481,
       "xenon_ao_swing": 5.331198035113394e-10,
-      "wall_s": 2.390188399993349
+      "wall_s": 1.6899593999842182
     },
     {
       "scenario": "frequency_response",
@@ -994,7 +994,7 @@
       "delta_i_rms_pct": 0.47511593407534986,
       "max_peaking": 1.493963350629196,
       "xenon_ao_swing": 1.3357854405926517e-10,
-      "wall_s": 2.3932328000082634
+      "wall_s": 1.6726209000917152
     },
     {
       "scenario": "frequency_response",
@@ -1023,7 +1023,7 @@
       "delta_i_rms_pct": 0.5956915328801884,
       "max_peaking": 1.4944876399183247,
       "xenon_ao_swing": 1.3507291986292191e-10,
-      "wall_s": 2.4621903999941424
+      "wall_s": 1.7881842999486253
     },
     {
       "scenario": "frequency_response",
@@ -1052,7 +1052,7 @@
       "delta_i_rms_pct": 0.8525112827781789,
       "max_peaking": 1.4956871184884841,
       "xenon_ao_swing": 1.3833766077109289e-10,
-      "wall_s": 2.598412199993618
+      "wall_s": 1.792850499972701
     }
   ]
 }

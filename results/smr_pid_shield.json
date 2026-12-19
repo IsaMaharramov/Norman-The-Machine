@@ -34,7 +34,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3.0215560959496193,
-      "wall_s": 6.9379878999998255
+      "wall_s": 1.774054400040768
     },
     {
       "scenario": "eur_daily",
@@ -60,7 +60,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3.0215560959496193,
-      "wall_s": 6.173850700000003
+      "wall_s": 1.7540948999812827
     },
     {
       "scenario": "eur_daily",
@@ -86,7 +86,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3.0215560959496193,
-      "wall_s": 6.1237842999998975
+      "wall_s": 1.744651300017722
     },
     {
       "scenario": "eur_daily",
@@ -95,10 +95,10 @@
       "core": "point",
       "secondary": false,
       "rmse_pct": 0.22253501918023164,
-      "mae_pct": 0.1336847264715513,
+      "mae_pct": 0.13368472647155133,
       "max_abs_error_pct": 0.5064207678559085,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 2.2441221286888724,
+      "energy_deficit_mwh": 2.244122128688874,
       "rod_travel_strokes": 0.17130700221982437,
       "boron_dilution_ppm": 23.021664411993697,
       "boration_ppm": 17.215203201631084,
@@ -111,8 +111,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.9220887333210577,
-      "wall_s": 6.936605099999724
+      "return": -2.922088733321058,
+      "wall_s": 1.7962099999422207
     },
     {
       "scenario": "eur_daily",
@@ -121,10 +121,10 @@
       "core": "point",
       "secondary": false,
       "rmse_pct": 0.22253501918023164,
-      "mae_pct": 0.1336847264715513,
+      "mae_pct": 0.13368472647155133,
       "max_abs_error_pct": 0.5064207678559085,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 2.2441221286888724,
+      "energy_deficit_mwh": 2.244122128688874,
       "rod_travel_strokes": 0.17130700221982437,
       "boron_dilution_ppm": 23.021664411993697,
       "boration_ppm": 17.215203201631084,
@@ -137,8 +137,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.9220887333210577,
-      "wall_s": 6.029129900000044
+      "return": -2.922088733321058,
+      "wall_s": 1.794056999962777
     },
     {
       "scenario": "eur_daily",
@@ -147,10 +147,10 @@
       "core": "point",
       "secondary": false,
       "rmse_pct": 0.22253501918023164,
-      "mae_pct": 0.1336847264715513,
+      "mae_pct": 0.13368472647155133,
       "max_abs_error_pct": 0.5064207678559085,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 2.2441221286888724,
+      "energy_deficit_mwh": 2.244122128688874,
       "rod_travel_strokes": 0.17130700221982437,
       "boron_dilution_ppm": 23.021664411993697,
       "boration_ppm": 17.215203201631084,
@@ -163,8 +163,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.9220887333210577,
-      "wall_s": 6.227939499999593
+      "return": -2.922088733321058,
+      "wall_s": 1.7891165999462828
     },
     {
       "scenario": "eur_daily",
@@ -190,7 +190,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3.0387390792024718,
-      "wall_s": 6.867733199999748
+      "wall_s": 1.8467548000626266
     },
     {
       "scenario": "eur_daily",
@@ -216,7 +216,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3.0387390792024718,
-      "wall_s": 6.338707299999442
+      "wall_s": 1.830901199951768
     },
     {
       "scenario": "eur_daily",
@@ -242,7 +242,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3.0387390792024718,
-      "wall_s": 6.296919700000217
+      "wall_s": 1.8086920001078397
     },
     {
       "scenario": "fast_ramp",
@@ -268,7 +268,7 @@
       "steps_completed": 1440,
       "shield_interventions": 16,
       "return": -31.70657439679821,
-      "wall_s": 7.76692279999952
+      "wall_s": 2.1476275000022724
     },
     {
       "scenario": "fast_ramp",
@@ -294,7 +294,7 @@
       "steps_completed": 1440,
       "shield_interventions": 16,
       "return": -31.70657439679821,
-      "wall_s": 7.665739600000052
+      "wall_s": 2.1381010999903083
     },
     {
       "scenario": "fast_ramp",
@@ -320,7 +320,7 @@
       "steps_completed": 1440,
       "shield_interventions": 16,
       "return": -31.70657439679821,
-      "wall_s": 7.8183483000002525
+      "wall_s": 2.1759446000214666
     },
     {
       "scenario": "fast_ramp",
@@ -329,7 +329,7 @@
       "core": "point",
       "secondary": false,
       "rmse_pct": 0.8170059991071926,
-      "mae_pct": 0.2597318874439651,
+      "mae_pct": 0.25973188744396514,
       "max_abs_error_pct": 10.002581629281105,
       "time_within_1pct": 0.9583333333333334,
       "energy_deficit_mwh": 5.724223829133201,
@@ -346,7 +346,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -35.95285721709977,
-      "wall_s": 7.5770228000001225
+      "wall_s": 2.123870800016448
     },
     {
       "scenario": "fast_ramp",
@@ -355,7 +355,7 @@
       "core": "point",
       "secondary": false,
       "rmse_pct": 0.8170059991071926,
-      "mae_pct": 0.2597318874439651,
+      "mae_pct": 0.25973188744396514,
       "max_abs_error_pct": 10.002581629281105,
       "time_within_1pct": 0.9583333333333334,
       "energy_deficit_mwh": 5.724223829133201,
@@ -372,7 +372,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -35.95285721709977,
-      "wall_s": 7.450816300000042
+      "wall_s": 2.147698000073433
     },
     {
       "scenario": "fast_ramp",
@@ -381,7 +381,7 @@
       "core": "point",
       "secondary": false,
       "rmse_pct": 0.8170059991071926,
-      "mae_pct": 0.2597318874439651,
+      "mae_pct": 0.25973188744396514,
       "max_abs_error_pct": 10.002581629281105,
       "time_within_1pct": 0.9583333333333334,
       "energy_deficit_mwh": 5.724223829133201,
@@ -398,7 +398,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -35.95285721709977,
-      "wall_s": 7.774180900000829
+      "wall_s": 2.1452638000482693
     },
     {
       "scenario": "fast_ramp",
@@ -424,7 +424,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -58.32113308655268,
-      "wall_s": 7.337848799999847
+      "wall_s": 2.1450858999742195
     },
     {
       "scenario": "fast_ramp",
@@ -450,7 +450,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -58.32113308655268,
-      "wall_s": 7.31361299999935
+      "wall_s": 2.1251731000375003
     },
     {
       "scenario": "fast_ramp",
@@ -476,7 +476,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -58.32113308655268,
-      "wall_s": 7.848694399999658
+      "wall_s": 2.177254799986258
     },
     {
       "scenario": "duck_curve",
@@ -502,7 +502,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -1.5256892864488263,
-      "wall_s": 8.998227099999895
+      "wall_s": 2.491718399920501
     },
     {
       "scenario": "duck_curve",
@@ -510,11 +510,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.15726514798206973,
-      "mae_pct": 0.12237967334822819,
+      "rmse_pct": 0.1572651479820696,
+      "mae_pct": 0.12237967334822794,
       "max_abs_error_pct": 0.6530646542982965,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 2.382726493609954,
+      "energy_deficit_mwh": 2.382726493609944,
       "rod_travel_strokes": 1.1245181900531716,
       "boron_dilution_ppm": 17.677140190942737,
       "boration_ppm": 37.35282411798835,
@@ -527,8 +527,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1.5331664019741131,
-      "wall_s": 9.730695000000196
+      "return": -1.5331664019741105,
+      "wall_s": 2.545136100030504
     },
     {
       "scenario": "duck_curve",
@@ -536,11 +536,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.15407994107520528,
-      "mae_pct": 0.12457278096737968,
-      "max_abs_error_pct": 0.571658133239461,
+      "rmse_pct": 0.1540799410753506,
+      "mae_pct": 0.12457278096741514,
+      "max_abs_error_pct": 0.5716581332391057,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 2.6704440163855003,
+      "energy_deficit_mwh": 2.6704440164225236,
       "rod_travel_strokes": 1.302937801699499,
       "boron_dilution_ppm": 12.26808241987601,
       "boration_ppm": 28.580663755725254,
@@ -553,8 +553,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1.455085497375646,
-      "wall_s": 8.586561700000857
+      "return": -1.4550854973782252,
+      "wall_s": 2.607634700019844
     },
     {
       "scenario": "duck_curve",
@@ -580,7 +580,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -1.7776172885504204,
-      "wall_s": 9.022679900000185
+      "wall_s": 2.5440541999414563
     },
     {
       "scenario": "duck_curve",
@@ -606,7 +606,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -1.8110774425288416,
-      "wall_s": 9.523060700000315
+      "wall_s": 2.48163219995331
     },
     {
       "scenario": "duck_curve",
@@ -614,11 +614,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.16172865362736719,
-      "mae_pct": 0.12765318226619138,
+      "rmse_pct": 0.1617286536273673,
+      "mae_pct": 0.12765318226619146,
       "max_abs_error_pct": 0.6055904869113338,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 2.7272752153131803,
+      "energy_deficit_mwh": 2.7272752153131825,
       "rod_travel_strokes": 1.2988775335112064,
       "boron_dilution_ppm": 9.165119830984622,
       "boration_ppm": 26.5166324525635,
@@ -631,8 +631,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1.5855474166192798,
-      "wall_s": 8.515075300000717
+      "return": -1.5855474166192816,
+      "wall_s": 2.626922099967487
     },
     {
       "scenario": "duck_curve",
@@ -640,11 +640,11 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.235790480209893,
-      "mae_pct": 0.18301521471516868,
+      "rmse_pct": 0.23579048020989293,
+      "mae_pct": 0.18301521471516866,
       "max_abs_error_pct": 1.0749335574726682,
       "time_within_1pct": 0.9993055555555556,
-      "energy_deficit_mwh": 3.589847908242043,
+      "energy_deficit_mwh": 3.5898479082420423,
       "rod_travel_strokes": 1.240691596167381,
       "boron_dilution_ppm": 25.836312963394448,
       "boration_ppm": 41.03879531216808,
@@ -657,8 +657,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.3324647598535617,
-      "wall_s": 9.08289909999985
+      "return": -3.3324647598535604,
+      "wall_s": 2.5633004000410438
     },
     {
       "scenario": "duck_curve",
@@ -666,11 +666,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.23651084917491755,
-      "mae_pct": 0.17898774196787426,
+      "rmse_pct": 0.23651084917491802,
+      "mae_pct": 0.17898774196787448,
       "max_abs_error_pct": 1.205581293433644,
       "time_within_1pct": 0.9993055555555556,
-      "energy_deficit_mwh": 3.4839356582032286,
+      "energy_deficit_mwh": 3.48393565820324,
       "rod_travel_strokes": 1.271750130678962,
       "boron_dilution_ppm": 30.74034858145751,
       "boration_ppm": 46.09689773269929,
@@ -683,8 +683,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -3.3691315195310243,
-      "wall_s": 9.799329899999975
+      "return": -3.3691315195310376,
+      "wall_s": 2.527127500041388
     },
     {
       "scenario": "duck_curve",
@@ -696,7 +696,7 @@
       "mae_pct": 0.18934694014893613,
       "max_abs_error_pct": 0.8635464940225712,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 3.9395885538065962,
+      "energy_deficit_mwh": 3.9395885538065967,
       "rod_travel_strokes": 1.4700990493809059,
       "boron_dilution_ppm": 20.051389989210293,
       "boration_ppm": 39.63674818002619,
@@ -710,7 +710,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3.383310704308624,
-      "wall_s": 8.236650099999679
+      "wall_s": 2.625047800014727
     },
     {
       "scenario": "frequency_response",
@@ -718,11 +718,11 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.21103169726654983,
-      "mae_pct": 0.17442563221120425,
-      "max_abs_error_pct": 0.6962030367582472,
+      "rmse_pct": 0.21103169726654677,
+      "mae_pct": 0.17442563221119903,
+      "max_abs_error_pct": 0.6962030367583805,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 3.2162868026080647,
+      "energy_deficit_mwh": 3.216286802612286,
       "rod_travel_strokes": 0.9315591186245531,
       "boron_dilution_ppm": -0.0,
       "boration_ppm": 0.0,
@@ -735,8 +735,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.5791535164485304,
-      "wall_s": 8.46497509999972
+      "return": -2.5791535164484563,
+      "wall_s": 2.3280408999416977
     },
     {
       "scenario": "frequency_response",
@@ -745,10 +745,10 @@
       "core": "point",
       "secondary": false,
       "rmse_pct": 0.18591031108287953,
-      "mae_pct": 0.15061244227896392,
+      "mae_pct": 0.15061244227896373,
       "max_abs_error_pct": 0.7837293517407806,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 3.2688612343245307,
+      "energy_deficit_mwh": 3.2688612343245245,
       "rod_travel_strokes": 0.8121775288502509,
       "boron_dilution_ppm": -0.0,
       "boration_ppm": 0.0,
@@ -761,8 +761,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.0029909439080966,
-      "wall_s": 8.740460099999837
+      "return": -2.002990943908097,
+      "wall_s": 2.292099100071937
     },
     {
       "scenario": "frequency_response",
@@ -770,11 +770,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.20309613727752762,
+      "rmse_pct": 0.20309613727752746,
       "mae_pct": 0.1670854639465371,
       "max_abs_error_pct": 0.6628910856283476,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 3.2924140547782077,
+      "energy_deficit_mwh": 3.2924140547782104,
       "rod_travel_strokes": 1.0411481201870552,
       "boron_dilution_ppm": -0.0,
       "boration_ppm": 0.0,
@@ -787,8 +787,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.391504382081021,
-      "wall_s": 7.4456411999999546
+      "return": -2.3915043820810173,
+      "wall_s": 2.4142547000665218
     },
     {
       "scenario": "frequency_response",
@@ -796,11 +796,11 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.18698292982424952,
-      "mae_pct": 0.14936259502066365,
+      "rmse_pct": 0.18698292982424858,
+      "mae_pct": 0.1493625950206632,
       "max_abs_error_pct": 0.5846539043671606,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 2.8408667227537707,
+      "energy_deficit_mwh": 2.8408667227537556,
       "rod_travel_strokes": 1.1499321503368942,
       "boron_dilution_ppm": -0.0,
       "boration_ppm": 0.0,
@@ -813,8 +813,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.0310956664850823,
-      "wall_s": 8.468558700000358
+      "return": -2.031095666485062,
+      "wall_s": 2.3613973000319675
     },
     {
       "scenario": "frequency_response",
@@ -822,11 +822,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.1693889304932588,
-      "mae_pct": 0.13866969768293136,
+      "rmse_pct": 0.16938893049325837,
+      "mae_pct": 0.1386696976829312,
       "max_abs_error_pct": 0.567220528363721,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 3.056551895722455,
+      "energy_deficit_mwh": 3.056551895722458,
       "rod_travel_strokes": 0.9802267126363706,
       "boron_dilution_ppm": -0.0,
       "boration_ppm": 0.0,
@@ -839,8 +839,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1.6673977236517887,
-      "wall_s": 8.806623100000252
+      "return": -1.6673977236517812,
+      "wall_s": 2.3250058999983594
     },
     {
       "scenario": "frequency_response",
@@ -848,11 +848,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.18576337749018232,
-      "mae_pct": 0.15228920953864244,
+      "rmse_pct": 0.18576337749017985,
+      "mae_pct": 0.15228920953863992,
       "max_abs_error_pct": 0.6051249438925099,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 3.0017320272845405,
+      "energy_deficit_mwh": 3.0017320272843167,
       "rod_travel_strokes": 1.311782854595208,
       "boron_dilution_ppm": -0.0,
       "boration_ppm": 0.0,
@@ -865,8 +865,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2.0073394100127824,
-      "wall_s": 7.496783499999765
+      "return": -2.00733941001273,
+      "wall_s": 2.3915275000035763
     },
     {
       "scenario": "frequency_response",
@@ -875,10 +875,10 @@
       "core": "point",
       "secondary": false,
       "rmse_pct": 0.2767506635037991,
-      "mae_pct": 0.21897951005491323,
+      "mae_pct": 0.2189795100549132,
       "max_abs_error_pct": 0.9712307024936417,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 4.192192896529124,
+      "energy_deficit_mwh": 4.192192896529122,
       "rod_travel_strokes": 1.6106372500877721,
       "boron_dilution_ppm": 0.7412726806942374,
       "boration_ppm": 2.5410450850613415,
@@ -891,8 +891,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -4.44126764194899,
-      "wall_s": 8.956069300000308
+      "return": -4.441267641948989,
+      "wall_s": 2.420194999896921
     },
     {
       "scenario": "frequency_response",
@@ -918,7 +918,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3.723877026432442,
-      "wall_s": 9.110355400000117
+      "wall_s": 2.375893000047654
     },
     {
       "scenario": "frequency_response",
@@ -926,11 +926,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 0.29397944333747245,
+      "rmse_pct": 0.29397944333747283,
       "mae_pct": 0.22750006693753522,
       "max_abs_error_pct": 0.9530447443940715,
       "time_within_1pct": 1.0,
-      "energy_deficit_mwh": 4.390005572745829,
+      "energy_deficit_mwh": 4.390005572745838,
       "rod_travel_strokes": 1.8221876943033706,
       "boron_dilution_ppm": 1.65536870341748,
       "boration_ppm": 0.00789579397678608,
@@ -943,8 +943,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -5.008122317758794,
-      "wall_s": 7.780184899999767
+      "return": -5.008122317758807,
+      "wall_s": 2.4296703999862075
     }
   ]
 }

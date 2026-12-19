@@ -123,6 +123,7 @@ double rod_worth(const Params& p, double rod);
 Reactivity reactivity_components(const Params& p, const Vec& y, double rod, double boron, double bias);
 Vec derivatives(const Params& p, const Vec& y, double rod, double boron, double bias, double load = 1.0);
 Mat jacobian(const Params& p, const Vec& y, double rod, double boron, double bias, double load = 1.0);
+bool solve_newton_system(const Mat& jacobian, double hg, bool secondary, Vec& b);
 Vec equilibrium_state(const Params& p, double power);
 
 class Reactor {

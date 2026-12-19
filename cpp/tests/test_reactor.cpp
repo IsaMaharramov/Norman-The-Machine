@@ -83,6 +83,70 @@ TEST_CASE(jacobian_matches_central_differences) {
     }
 }
 
+TEST_CASE(jacobian_keeps_the_pattern_of_the_newton_solve) {
+    const auto inside = [](int k, const std::vector<int>& set) {
+        return std::find(set.begin(), set.end(), k) != set.end();
+    };
+    for (const Params& p : variants()) {
+        std::vector<int> core{kPower, kFuelTemp, kCoolantTemp};
+        if (p.secondary) core.insert(core.end(), {kHotLeg, kSgPrimary, kColdLeg, kSaturation});
+        std::vector<int> power_row = core;
+        for (int i = 0; i < kGroups; ++i) power_row.push_back(kPrecursor + i);
+        power_row.insert(power_row.end(), {kXenon, kSamarium});
+        Vec y = equilibrium_state(p, 0.7);
+        y[kFuelTemp] += 6.0;
+        y[kXenon] *= 1.3;
+        y[kSamarium] *= 0.9;
+        const Mat j = jacobian(p, y, 0.4, 700.0, 0.01, 0.8);
+        for (int r = 0; r < kStateSize; ++r) {
+            for (int c = 0; c < kStateSize; ++c) {
+                bool allowed = false;
+                if (r == kPower) {
+                    allowed = inside(c, power_row);
+                } else if (inside(r, core)) {
+                    allowed = inside(c, core);
+                } else if (r == kXenon) {
+                    allowed = c == kXenon || c == kPower || c == kIodine;
+                } else if (r == kSamarium) {
+                    allowed = c == kSamarium || c == kPower || c == kPromethium;
+                } else if (r < kHotLeg) {
+                    allowed = c == r || c == kPower;
+                }
+                CHECK(allowed || j[r][c] == 0.0);
+            }
+        }
+    }
+}
+
+TEST_CASE(newton_system_is_solved_to_rounding) {
+    for (const Params& p : variants()) {
+        Reactor r(p);
+        r.reset(0.9, 0.3, 650.0);
+        double worst = 0.0;
+        for (int minute = 0; minute < 30; ++minute) {
+            r.advance(60.0, minute % 3 == 0 ? 0.6 : -0.4, minute % 2 == 0 ? 0.5 : -0.5, 0.6 + 0.01 * minute);
+            for (double h : {0.25, 2.0}) {
+                const double hg = (1.0 - std::sqrt(2.0) / 2.0) * h;
+                const Mat j = jacobian(p, r.state(), r.rod(), r.boron(), r.bias(), r.load());
+                Vec b{};
+                for (int k = 0; k < kStateSize; ++k) b[k] = std::sin(1.0 + 7.0 * k + minute);
+                Vec x = b;
+                CHECK(solve_newton_system(j, hg, p.secondary, x));
+                for (int row = 0; row < kStateSize; ++row) {
+                    double residual = b[row], size = std::fabs(b[row]);
+                    for (int c = 0; c < kStateSize; ++c) {
+                        const double a = (row == c ? 1.0 : 0.0) - hg * j[row][c];
+                        residual -= a * x[c];
+                        size += std::fabs(a * x[c]);
+                    }
+                    worst = std::max(worst, std::fabs(residual) / size);
+                }
+            }
+        }
+        CHECK(worst < 1e-14);
+    }
+}
+
 TEST_CASE(stable_period_follows_the_inhour_equation) {
     const Params p = without_feedback();
     for (double rho : {20e-5, 100e-5}) {

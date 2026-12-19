@@ -124,6 +124,18 @@ within seconds and saturate at their limits, so finite-difference gradients over
 planning is usually organized in practice: the rods handle the fast response, and
 anticipation is a boron-scheduling problem.
 
+The closed loop is still sensitive to rounding. When the state handed to the planner
+changes by one part in 10^14, the plans agree for a while (about an hour on
+`fast_ramp`), then drift apart, and the rest of the day follows a different path.
+Across the published run and two runs with the planner's state scaled by 1 ± 10^-14,
+the `fast_ramp` day at beginning of cycle on the point task diluted 290 to 410 ppm
+before the return to full power and its worst error ranged from 2.8% to 3.5%, while the
+worst errors at middle and end of cycle moved by less than 0.01 points and the mean
+RMSE over the 36 days stayed between 0.38% and 0.39%. On the plant task the worst
+`duck_curve` day strayed 7 to 9 K from the T_avg program. Changes in the last digits
+from another compiler or library have the same effect, so other builds reproduce the
+MPC results only to within this spread.
+
 ## Learned controllers
 
 Four model-free agents are trained with `norman train --algo <name>` and evaluated

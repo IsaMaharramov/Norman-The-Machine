@@ -19,7 +19,7 @@
       "mae_pct": 11.410588012977398,
       "max_abs_error_pct": 56.70416446377082,
       "time_within_1pct": 0.016666666666666666,
-      "energy_deficit_mwh": 2349.995732502888,
+      "energy_deficit_mwh": 2349.995732502887,
       "rod_travel_strokes": 5.1927169157813,
       "boron_dilution_ppm": 89.55138535014703,
       "boration_ppm": 145.59137073051534,
@@ -33,7 +33,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3114.404891523137,
-      "wall_s": 8.047016699973028
+      "wall_s": 1.1367353999521583
     },
     {
       "scenario": "eur_daily",
@@ -45,7 +45,7 @@
       "mae_pct": 11.410588012977398,
       "max_abs_error_pct": 56.70416446377082,
       "time_within_1pct": 0.016666666666666666,
-      "energy_deficit_mwh": 2349.995732502888,
+      "energy_deficit_mwh": 2349.995732502887,
       "rod_travel_strokes": 5.1927169157813,
       "boron_dilution_ppm": 89.55138535014703,
       "boration_ppm": 145.59137073051534,
@@ -59,7 +59,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3114.404891523137,
-      "wall_s": 7.949019599996973
+      "wall_s": 1.1646121999947354
     },
     {
       "scenario": "eur_daily",
@@ -71,7 +71,7 @@
       "mae_pct": 11.410588012977398,
       "max_abs_error_pct": 56.70416446377082,
       "time_within_1pct": 0.016666666666666666,
-      "energy_deficit_mwh": 2349.995732502888,
+      "energy_deficit_mwh": 2349.995732502887,
       "rod_travel_strokes": 5.1927169157813,
       "boron_dilution_ppm": 89.55138535014703,
       "boration_ppm": 145.59137073051534,
@@ -85,7 +85,7 @@
       "steps_completed": 1440,
       "shield_interventions": 0,
       "return": -3114.404891523137,
-      "wall_s": 7.887823599972762
+      "wall_s": 1.1391401999862865
     },
     {
       "scenario": "eur_daily",
@@ -93,11 +93,11 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 15.209809715537862,
-      "mae_pct": 11.274357140763641,
-      "max_abs_error_pct": 31.713217096385605,
+      "rmse_pct": 15.20980971553836,
+      "mae_pct": 11.27435714076398,
+      "max_abs_error_pct": 31.71321709638698,
       "time_within_1pct": 0.022916666666666665,
-      "energy_deficit_mwh": 1439.117998262612,
+      "energy_deficit_mwh": 1439.1179982625968,
       "rod_travel_strokes": 10.294680638005959,
       "boron_dilution_ppm": 76.4320675455092,
       "boration_ppm": 122.42271323010209,
@@ -110,8 +110,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2777.666879944983,
-      "wall_s": 7.806445299996994
+      "return": -2777.666879945037,
+      "wall_s": 1.1639278999064118
     },
     {
       "scenario": "eur_daily",
@@ -119,11 +119,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 15.209809715537862,
-      "mae_pct": 11.274357140763641,
-      "max_abs_error_pct": 31.713217096385605,
+      "rmse_pct": 15.20980971553836,
+      "mae_pct": 11.27435714076398,
+      "max_abs_error_pct": 31.71321709638698,
       "time_within_1pct": 0.022916666666666665,
-      "energy_deficit_mwh": 1439.117998262612,
+      "energy_deficit_mwh": 1439.1179982625968,
       "rod_travel_strokes": 10.294680638005959,
       "boron_dilution_ppm": 76.4320675455092,
       "boration_ppm": 122.42271323010209,
@@ -136,8 +136,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2777.666879944983,
-      "wall_s": 7.852962700009812
+      "return": -2777.666879945037,
+      "wall_s": 1.1584860000293702
     },
     {
       "scenario": "eur_daily",
@@ -145,11 +145,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 15.209809715537862,
-      "mae_pct": 11.274357140763641,
-      "max_abs_error_pct": 31.713217096385605,
+      "rmse_pct": 15.20980971553836,
+      "mae_pct": 11.27435714076398,
+      "max_abs_error_pct": 31.71321709638698,
       "time_within_1pct": 0.022916666666666665,
-      "energy_deficit_mwh": 1439.117998262612,
+      "energy_deficit_mwh": 1439.1179982625968,
       "rod_travel_strokes": 10.294680638005959,
       "boron_dilution_ppm": 76.4320675455092,
       "boration_ppm": 122.42271323010209,
@@ -162,8 +162,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2777.666879944983,
-      "wall_s": 7.812712699989788
+      "return": -2777.666879945037,
+      "wall_s": 1.1731628000270575
     },
     {
       "scenario": "eur_daily",
@@ -171,11 +171,11 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 10.343036757805853,
-      "mae_pct": 7.591515008236219,
-      "max_abs_error_pct": 35.57543478196935,
+      "rmse_pct": 10.343036757805855,
+      "mae_pct": 7.591515008236216,
+      "max_abs_error_pct": 35.575434781969626,
       "time_within_1pct": 0.16944444444444445,
-      "energy_deficit_mwh": 2222.8542271676615,
+      "energy_deficit_mwh": 2222.854227167659,
       "rod_travel_strokes": 152.50738913131258,
       "boron_dilution_ppm": 443.0269720876822,
       "boration_ppm": 489.2821375494241,
@@ -188,8 +188,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2185.711813027649,
-      "wall_s": 8.830696299963165
+      "return": -2185.7118130276467,
+      "wall_s": 1.265079899923876
     },
     {
       "scenario": "eur_daily",
@@ -197,11 +197,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 10.343036757805853,
-      "mae_pct": 7.591515008236219,
-      "max_abs_error_pct": 35.57543478196935,
+      "rmse_pct": 10.343036757805855,
+      "mae_pct": 7.591515008236216,
+      "max_abs_error_pct": 35.575434781969626,
       "time_within_1pct": 0.16944444444444445,
-      "energy_deficit_mwh": 2222.8542271676615,
+      "energy_deficit_mwh": 2222.854227167659,
       "rod_travel_strokes": 152.50738913131258,
       "boron_dilution_ppm": 443.0269720876822,
       "boration_ppm": 489.2821375494241,
@@ -214,8 +214,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2185.711813027649,
-      "wall_s": 8.841337999969255
+      "return": -2185.7118130276467,
+      "wall_s": 1.2968547000782564
     },
     {
       "scenario": "eur_daily",
@@ -223,11 +223,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 10.343036757805853,
-      "mae_pct": 7.591515008236219,
-      "max_abs_error_pct": 35.57543478196935,
+      "rmse_pct": 10.343036757805855,
+      "mae_pct": 7.591515008236216,
+      "max_abs_error_pct": 35.575434781969626,
       "time_within_1pct": 0.16944444444444445,
-      "energy_deficit_mwh": 2222.8542271676615,
+      "energy_deficit_mwh": 2222.854227167659,
       "rod_travel_strokes": 152.50738913131258,
       "boron_dilution_ppm": 443.0269720876822,
       "boration_ppm": 489.2821375494241,
@@ -240,8 +240,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2185.711813027649,
-      "wall_s": 9.021861899993382
+      "return": -2185.7118130276467,
+      "wall_s": 1.3329393999883905
     },
     {
       "scenario": "fast_ramp",
@@ -249,11 +249,11 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 10.107387364066465,
-      "mae_pct": 7.4547929579623835,
+      "rmse_pct": 10.107387364066675,
+      "mae_pct": 7.4547929579627965,
       "max_abs_error_pct": 56.70416446377082,
       "time_within_1pct": 0.001388888888888889,
-      "energy_deficit_mwh": 2912.907510014394,
+      "energy_deficit_mwh": 2912.907510014692,
       "rod_travel_strokes": 1.7598774650444586,
       "boron_dilution_ppm": 105.81823626783444,
       "boration_ppm": 149.1011304987478,
@@ -266,8 +266,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1972.6734739701421,
-      "wall_s": 7.740314299997408
+      "return": -1972.6734739703754,
+      "wall_s": 1.156020599999465
     },
     {
       "scenario": "fast_ramp",
@@ -275,11 +275,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 10.107387364066465,
-      "mae_pct": 7.4547929579623835,
+      "rmse_pct": 10.107387364066675,
+      "mae_pct": 7.4547929579627965,
       "max_abs_error_pct": 56.70416446377082,
       "time_within_1pct": 0.001388888888888889,
-      "energy_deficit_mwh": 2912.907510014394,
+      "energy_deficit_mwh": 2912.907510014692,
       "rod_travel_strokes": 1.7598774650444586,
       "boron_dilution_ppm": 105.81823626783444,
       "boration_ppm": 149.1011304987478,
@@ -292,8 +292,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1972.6734739701421,
-      "wall_s": 7.743686100002378
+      "return": -1972.6734739703754,
+      "wall_s": 1.140165299992077
     },
     {
       "scenario": "fast_ramp",
@@ -301,11 +301,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 10.107387364066465,
-      "mae_pct": 7.4547929579623835,
+      "rmse_pct": 10.107387364066675,
+      "mae_pct": 7.4547929579627965,
       "max_abs_error_pct": 56.70416446377082,
       "time_within_1pct": 0.001388888888888889,
-      "energy_deficit_mwh": 2912.907510014394,
+      "energy_deficit_mwh": 2912.907510014692,
       "rod_travel_strokes": 1.7598774650444586,
       "boron_dilution_ppm": 105.81823626783444,
       "boration_ppm": 149.1011304987478,
@@ -318,8 +318,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1972.6734739701421,
-      "wall_s": 7.713861600030214
+      "return": -1972.6734739703754,
+      "wall_s": 1.131330500007607
     },
     {
       "scenario": "fast_ramp",
@@ -344,8 +344,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1501.572150155379,
-      "wall_s": 7.862165300000925
+      "return": -1501.5721501553792,
+      "wall_s": 1.1567921000532806
     },
     {
       "scenario": "fast_ramp",
@@ -370,8 +370,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1501.572150155379,
-      "wall_s": 7.864669499977026
+      "return": -1501.5721501553792,
+      "wall_s": 1.1452608000254259
     },
     {
       "scenario": "fast_ramp",
@@ -396,8 +396,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1501.572150155379,
-      "wall_s": 7.785500400001183
+      "return": -1501.5721501553792,
+      "wall_s": 1.152944300090894
     },
     {
       "scenario": "fast_ramp",
@@ -405,11 +405,11 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 9.699109188543927,
-      "mae_pct": 5.759639387294277,
-      "max_abs_error_pct": 36.5660215308136,
+      "rmse_pct": 9.699109188543925,
+      "mae_pct": 5.759639387294272,
+      "max_abs_error_pct": 36.56602153081357,
       "time_within_1pct": 0.24861111111111112,
-      "energy_deficit_mwh": 1356.1039014039059,
+      "energy_deficit_mwh": 1356.1039014039054,
       "rod_travel_strokes": 6.185471596817175,
       "boron_dilution_ppm": 124.96306481544161,
       "boration_ppm": 158.57955944171408,
@@ -422,8 +422,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1376.4404349852855,
-      "wall_s": 7.934389200003352
+      "return": -1376.4404349852844,
+      "wall_s": 1.1741072000004351
     },
     {
       "scenario": "fast_ramp",
@@ -431,11 +431,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 9.699109188543927,
-      "mae_pct": 5.759639387294277,
-      "max_abs_error_pct": 36.5660215308136,
+      "rmse_pct": 9.699109188543925,
+      "mae_pct": 5.759639387294272,
+      "max_abs_error_pct": 36.56602153081357,
       "time_within_1pct": 0.24861111111111112,
-      "energy_deficit_mwh": 1356.1039014039059,
+      "energy_deficit_mwh": 1356.1039014039054,
       "rod_travel_strokes": 6.185471596817175,
       "boron_dilution_ppm": 124.96306481544161,
       "boration_ppm": 158.57955944171408,
@@ -448,8 +448,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1376.4404349852855,
-      "wall_s": 8.038711700006388
+      "return": -1376.4404349852844,
+      "wall_s": 1.1697567000519484
     },
     {
       "scenario": "fast_ramp",
@@ -457,11 +457,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 9.699109188543927,
-      "mae_pct": 5.759639387294277,
-      "max_abs_error_pct": 36.5660215308136,
+      "rmse_pct": 9.699109188543925,
+      "mae_pct": 5.759639387294272,
+      "max_abs_error_pct": 36.56602153081357,
       "time_within_1pct": 0.24861111111111112,
-      "energy_deficit_mwh": 1356.1039014039059,
+      "energy_deficit_mwh": 1356.1039014039054,
       "rod_travel_strokes": 6.185471596817175,
       "boron_dilution_ppm": 124.96306481544161,
       "boration_ppm": 158.57955944171408,
@@ -474,8 +474,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1376.4404349852855,
-      "wall_s": 7.928995999973267
+      "return": -1376.4404349852844,
+      "wall_s": 1.1622137000085786
     },
     {
       "scenario": "duck_curve",
@@ -483,14 +483,14 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 10.103522848524788,
-      "mae_pct": 8.210125884201133,
-      "max_abs_error_pct": 76.07606500411552,
+      "rmse_pct": 10.103522847055935,
+      "mae_pct": 8.210125880091304,
+      "max_abs_error_pct": 76.07606500411553,
       "time_within_1pct": 0.025694444444444443,
-      "energy_deficit_mwh": 2551.993940590775,
+      "energy_deficit_mwh": 2551.993937750636,
       "rod_travel_strokes": 3.006875728567441,
-      "boron_dilution_ppm": 81.83895330844098,
-      "boration_ppm": 142.16420045637642,
+      "boron_dilution_ppm": 81.83895205534645,
+      "boration_ppm": 142.16419956230675,
       "cost_steps": 18,
       "viol_overpower": 7,
       "viol_ramp_rate": 17,
@@ -500,8 +500,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -2456.500883627534,
-      "wall_s": 7.9711880999966525
+      "return": -2456.5008820560824,
+      "wall_s": 1.1590412999503314
     },
     {
       "scenario": "duck_curve",
@@ -527,7 +527,7 @@
       "steps_completed": 5,
       "shield_interventions": 0,
       "return": -705.6259816823076,
-      "wall_s": 0.06744509999407455
+      "wall_s": 0.020694000064395368
     },
     {
       "scenario": "duck_curve",
@@ -553,7 +553,7 @@
       "steps_completed": 5,
       "shield_interventions": 0,
       "return": -707.4982134953591,
-      "wall_s": 0.06485889997566119
+      "wall_s": 0.026226300047710538
     },
     {
       "scenario": "duck_curve",
@@ -579,7 +579,7 @@
       "steps_completed": 2,
       "shield_interventions": 0,
       "return": -697.7024477409688,
-      "wall_s": 0.04220319999149069
+      "wall_s": 0.016451400006189942
     },
     {
       "scenario": "duck_curve",
@@ -587,11 +587,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 10.210017550893753,
-      "mae_pct": 7.154133736116012,
-      "max_abs_error_pct": 56.56232425764751,
+      "rmse_pct": 10.210017550894188,
+      "mae_pct": 7.154133736116103,
+      "max_abs_error_pct": 56.56232425764753,
       "time_within_1pct": 0.05763888888888889,
-      "energy_deficit_mwh": 1313.859836009225,
+      "energy_deficit_mwh": 1313.859836008996,
       "rod_travel_strokes": 1.8424642675866685,
       "boron_dilution_ppm": 117.46505402363255,
       "boration_ppm": 168.54009812150616,
@@ -604,8 +604,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1845.918844058334,
-      "wall_s": 8.223385500023142
+      "return": -1845.9188440583412,
+      "wall_s": 1.168315300019458
     },
     {
       "scenario": "duck_curve",
@@ -613,11 +613,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 8.808780493914076,
-      "mae_pct": 6.502614142484063,
-      "max_abs_error_pct": 55.44715866331691,
+      "rmse_pct": 8.808780493914524,
+      "mae_pct": 6.502614142484234,
+      "max_abs_error_pct": 55.447158663316884,
       "time_within_1pct": 0.06944444444444445,
-      "energy_deficit_mwh": 1197.0498319743413,
+      "energy_deficit_mwh": 1197.0498319741032,
       "rod_travel_strokes": 1.1578299527366958,
       "boron_dilution_ppm": 154.64533567690523,
       "boration_ppm": 202.67018279989134,
@@ -630,8 +630,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1785.4032928734775,
-      "wall_s": 8.296611900033895
+      "return": -1785.4032928735112,
+      "wall_s": 1.1776321000652388
     },
     {
       "scenario": "duck_curve",
@@ -640,10 +640,10 @@
       "core": "point",
       "secondary": false,
       "rmse_pct": 9.372964818433703,
-      "mae_pct": 7.015462785894439,
+      "mae_pct": 7.015462785894427,
       "max_abs_error_pct": 24.489570838037366,
       "time_within_1pct": 0.07222222222222222,
-      "energy_deficit_mwh": 1847.1606860505792,
+      "energy_deficit_mwh": 1847.16068605057,
       "rod_travel_strokes": 87.21547907348335,
       "boron_dilution_ppm": 396.8726407850627,
       "boration_ppm": 445.8475044420047,
@@ -656,8 +656,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1968.867872483963,
-      "wall_s": 8.509784099995159
+      "return": -1968.867872483961,
+      "wall_s": 1.1774784999433905
     },
     {
       "scenario": "duck_curve",
@@ -665,11 +665,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 9.191613262777706,
-      "mae_pct": 6.520267788893023,
+      "rmse_pct": 9.191613262777722,
+      "mae_pct": 6.520267788893003,
       "max_abs_error_pct": 23.98466403568148,
       "time_within_1pct": 0.125,
-      "energy_deficit_mwh": 1503.8874711475073,
+      "energy_deficit_mwh": 1503.8874711474657,
       "rod_travel_strokes": 68.80134520408076,
       "boron_dilution_ppm": 324.5767978228396,
       "boration_ppm": 372.92503729078453,
@@ -682,8 +682,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1772.1290155284685,
-      "wall_s": 8.58216559997527
+      "return": -1772.1290155284662,
+      "wall_s": 1.1948345000855625
     },
     {
       "scenario": "duck_curve",
@@ -691,11 +691,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 8.800683960737004,
+      "rmse_pct": 8.800683960737011,
       "mae_pct": 6.739119340475407,
-      "max_abs_error_pct": 21.02683614710308,
+      "max_abs_error_pct": 21.02683614710329,
       "time_within_1pct": 0.07083333333333333,
-      "energy_deficit_mwh": 1464.2653824996657,
+      "energy_deficit_mwh": 1464.2653824996619,
       "rod_travel_strokes": 63.149487719871104,
       "boron_dilution_ppm": 335.5153546111251,
       "boration_ppm": 379.7655526259914,
@@ -708,8 +708,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1914.0729943415677,
-      "wall_s": 8.592277399962768
+      "return": -1914.0729943415681,
+      "wall_s": 1.202152399928309
     },
     {
       "scenario": "frequency_response",
@@ -717,11 +717,11 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 5.152052269835287,
-      "mae_pct": 3.61907677391698,
+      "rmse_pct": 5.152052269835186,
+      "mae_pct": 3.6190767739168765,
       "max_abs_error_pct": 73.72182650551197,
       "time_within_1pct": 0.15,
-      "energy_deficit_mwh": 2069.8971562610645,
+      "energy_deficit_mwh": 2069.8971562608513,
       "rod_travel_strokes": 2.362486782173316,
       "boron_dilution_ppm": 118.53099190877401,
       "boration_ppm": 153.12757050589425,
@@ -734,8 +734,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -891.1083646590888,
-      "wall_s": 8.336366900010034
+      "return": -891.1083646590305,
+      "wall_s": 1.173813100089319
     },
     {
       "scenario": "frequency_response",
@@ -743,11 +743,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 4.152498781145187,
-      "mae_pct": 3.1203904285394346,
-      "max_abs_error_pct": 67.68887639045256,
+      "rmse_pct": 4.152498781145425,
+      "mae_pct": 3.120390428539896,
+      "max_abs_error_pct": 67.68887639045255,
       "time_within_1pct": 0.175,
-      "energy_deficit_mwh": 1528.2255049396488,
+      "energy_deficit_mwh": 1528.2255049393543,
       "rod_travel_strokes": 1.5094008098045983,
       "boron_dilution_ppm": 93.25187331653433,
       "boration_ppm": 130.3121027147281,
@@ -760,8 +760,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -736.3505333004709,
-      "wall_s": 8.157925000006799
+      "return": -736.3505333005847,
+      "wall_s": 1.1736073999200016
     },
     {
       "scenario": "frequency_response",
@@ -769,11 +769,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 4.415188501834246,
-      "mae_pct": 3.0543198005343353,
+      "rmse_pct": 4.415188501834218,
+      "mae_pct": 3.054319800534302,
       "max_abs_error_pct": 70.20820548877109,
       "time_within_1pct": 0.17847222222222223,
-      "energy_deficit_mwh": 1411.6957751729294,
+      "energy_deficit_mwh": 1411.6957751729578,
       "rod_travel_strokes": 2.2136167883872986,
       "boron_dilution_ppm": 110.25605539663229,
       "boration_ppm": 142.96133420668775,
@@ -786,8 +786,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -692.0890990130671,
-      "wall_s": 8.255732799996622
+      "return": -692.089099013053,
+      "wall_s": 1.1947003999957815
     },
     {
       "scenario": "frequency_response",
@@ -795,11 +795,11 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 3.483474302277678,
-      "mae_pct": 2.8497817461579364,
-      "max_abs_error_pct": 9.816001204652459,
+      "rmse_pct": 3.4834743022778656,
+      "mae_pct": 2.84978174615811,
+      "max_abs_error_pct": 9.81600120465248,
       "time_within_1pct": 0.2,
-      "energy_deficit_mwh": 973.542801518894,
+      "energy_deficit_mwh": 973.5428015189715,
       "rod_travel_strokes": 0.4499727462728818,
       "boron_dilution_ppm": 94.84887166312546,
       "boration_ppm": 122.41743042919552,
@@ -812,8 +812,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -655.607173985657,
-      "wall_s": 8.458177699998487
+      "return": -655.6071739857128,
+      "wall_s": 1.1768133000005037
     },
     {
       "scenario": "frequency_response",
@@ -821,11 +821,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 3.913221316690771,
-      "mae_pct": 3.3383384185407134,
+      "rmse_pct": 3.913221316690644,
+      "mae_pct": 3.338338418540617,
       "max_abs_error_pct": 11.510698544893893,
       "time_within_1pct": 0.1326388888888889,
-      "energy_deficit_mwh": 666.5795452427734,
+      "energy_deficit_mwh": 666.5795452427813,
       "rod_travel_strokes": 0.25664037838578224,
       "boron_dilution_ppm": 84.36310955666704,
       "boration_ppm": 111.40447308844887,
@@ -838,8 +838,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -829.8574155975414,
-      "wall_s": 8.139896200038493
+      "return": -829.8574155974944,
+      "wall_s": 1.1702560000121593
     },
     {
       "scenario": "frequency_response",
@@ -847,11 +847,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 3.9007997681152915,
-      "mae_pct": 3.137870870333998,
-      "max_abs_error_pct": 14.873414324680878,
+      "rmse_pct": 3.900799768115326,
+      "mae_pct": 3.137870870334024,
+      "max_abs_error_pct": 14.87341432468099,
       "time_within_1pct": 0.18541666666666667,
-      "energy_deficit_mwh": 499.16089147976464,
+      "energy_deficit_mwh": 499.1608914797523,
       "rod_travel_strokes": 0.43284815549850464,
       "boron_dilution_ppm": 94.09382000786718,
       "boration_ppm": 117.24106107311673,
@@ -864,8 +864,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -769.7854371728413,
-      "wall_s": 8.289340200019069
+      "return": -769.7854371728498,
+      "wall_s": 1.2322393000358716
     },
     {
       "scenario": "frequency_response",
@@ -873,11 +873,11 @@
       "seed": 0,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 3.088769575829157,
-      "mae_pct": 2.3149311631807916,
-      "max_abs_error_pct": 9.528262371426733,
+      "rmse_pct": 3.0887695758291636,
+      "mae_pct": 2.3149311631807943,
+      "max_abs_error_pct": 9.528262371426688,
       "time_within_1pct": 0.33402777777777776,
-      "energy_deficit_mwh": 623.5478608115767,
+      "energy_deficit_mwh": 623.5478608115731,
       "rod_travel_strokes": 0.25,
       "boron_dilution_ppm": 89.55437080515549,
       "boration_ppm": 114.61480140665662,
@@ -890,8 +890,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -502.80511213121633,
-      "wall_s": 8.333570199960377
+      "return": -502.80511213121713,
+      "wall_s": 1.1809468999272212
     },
     {
       "scenario": "frequency_response",
@@ -899,11 +899,11 @@
       "seed": 1,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 5.342504726547114,
-      "mae_pct": 4.006864640215775,
+      "rmse_pct": 5.342504726547119,
+      "mae_pct": 4.006864640215782,
       "max_abs_error_pct": 15.084837711573318,
       "time_within_1pct": 0.1673611111111111,
-      "energy_deficit_mwh": 430.13261703422097,
+      "energy_deficit_mwh": 430.1326170342203,
       "rod_travel_strokes": 0.27935824791590375,
       "boron_dilution_ppm": 94.63621370354667,
       "boration_ppm": 112.5298508311389,
@@ -916,8 +916,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -1058.8043426278077,
-      "wall_s": 8.217643000010867
+      "return": -1058.8043426278118,
+      "wall_s": 1.2255937999580055
     },
     {
       "scenario": "frequency_response",
@@ -925,11 +925,11 @@
       "seed": 2,
       "core": "point",
       "secondary": false,
-      "rmse_pct": 4.801121786024842,
-      "mae_pct": 3.4284528131067846,
-      "max_abs_error_pct": 16.19685936374079,
+      "rmse_pct": 4.801121786024878,
+      "mae_pct": 3.428452813106787,
+      "max_abs_error_pct": 16.196859363740813,
       "time_within_1pct": 0.23958333333333334,
-      "energy_deficit_mwh": 223.07743697514155,
+      "energy_deficit_mwh": 223.07743697513993,
       "rod_travel_strokes": 0.25,
       "boron_dilution_ppm": 97.70476002208306,
       "boration_ppm": 108.89429052709602,
@@ -942,8 +942,8 @@
       "trip": false,
       "steps_completed": 1440,
       "shield_interventions": 0,
-      "return": -896.6518113598395,
-      "wall_s": 8.281174400006421
+      "return": -896.651811359838,
+      "wall_s": 1.2011543998960406
     }
   ]
 }

@@ -177,10 +177,10 @@ Mean over 3 cycle states × 3 seeds per scenario. Lower is better except "within
 | | fast_ramp | 1.34 | 17.30 | 94.8% | 1.7 | 0/9 |
 | | duck_curve | 0.23 | 0.97 | 99.9% | 0.0 | 0/9 |
 | | frequency_response | 0.29 | 1.00 | 99.2% | 0.0 | 0/9 |
-| MPC (boron planning) | eur_daily | 0.19 | 0.86 | 99.9% | 0.0 | 0/9 |
-| | fast_ramp | 0.84 | 7.64 | 96.3% | 1.0 | 0/9 |
-| | duck_curve | 0.24 | 0.93 | 100.0% | 0.0 | 0/9 |
-| | frequency_response | 0.29 | 1.01 | 99.2% | 0.0 | 0/9 |
+| MPC (boron planning) | eur_daily | 0.19 | 0.84 | 100.0% | 0.0 | 0/9 |
+| | fast_ramp | 0.82 | 7.76 | 96.5% | 1.0 | 0/9 |
+| | duck_curve | 0.24 | 0.94 | 100.0% | 0.0 | 0/9 |
+| | frequency_response | 0.28 | 0.98 | 99.3% | 0.0 | 0/9 |
 | PID + safety shield | eur_daily | 0.22 | 0.61 | 100.0% | 0.0 | 0/9 |
 | | fast_ramp | 1.31 | 16.03 | 94.9% | 0.0 | 0/9 |
 | | duck_curve | 0.23 | 0.97 | 99.9% | 0.0 | 0/9 |
@@ -273,10 +273,10 @@ over the 9 days of each scenario.
 | | fast_ramp | 0.21 | 0.82 | 8.3 | 6.21–7.43 | 12.7 | 0/9 |
 | | duck_curve | 0.00 | 0.52 | 1.0 | 6.83–7.35 | 0.0 | 0/9 |
 | | frequency_response | 0.00 | 0.42 | 0.8 | 6.85–7.09 | 0.0 | 0/9 |
-| MPC (boron planning) | eur_daily | 0.00 | 0.35 | 1.2 | 6.83–7.40 | 0.0 | 0/9 |
-| | fast_ramp | 0.05 | 0.51 | 5.4 | 6.43–7.45 | 13.0 | 0/9 |
-| | duck_curve | 0.00 | 0.51 | 6.4 | 6.46–7.39 | 0.2 | 0/9 |
-| | frequency_response | 0.00 | 0.53 | 1.8 | 6.76–7.14 | 0.0 | 0/9 |
+| MPC (boron planning) | eur_daily | 0.00 | 0.34 | 2.7 | 6.76–7.44 | 0.0 | 0/9 |
+| | fast_ramp | 0.05 | 0.45 | 5.4 | 6.43–7.45 | 12.7 | 0/9 |
+| | duck_curve | 0.11 | 0.66 | 9.2 | 6.16–7.42 | 0.0 | 0/9 |
+| | frequency_response | 0.00 | 0.50 | 1.6 | 6.81–7.13 | 0.0 | 0/9 |
 | T_avg + shield | eur_daily | 0.00 | 0.46 | 1.0 | 6.91–7.37 | 0.0 | 0/9 |
 | | fast_ramp | 0.38 | 1.04 | 10.8 | 5.98–7.92 | 1.0 | 0/9 |
 | | duck_curve | 0.00 | 0.52 | 1.0 | 6.83–7.35 | 0.0 | 0/9 |
@@ -319,9 +319,9 @@ unchanged.
 | | fast_ramp | 1.01 | 13.05 | 95.7% | 2.0 | 0/9 |
 | | duck_curve | 0.19 | 0.80 | 100.0% | 0.0 | 0/9 |
 | | frequency_response | 0.22 | 0.75 | 100.0% | 0.0 | 0/9 |
-| MPC (boron planning) | eur_daily | 0.18 | 0.75 | 100.0% | 0.0 | 0/9 |
-| | fast_ramp | 0.47 | 3.78 | 97.5% | 1.3 | 0/9 |
-| | duck_curve | 0.21 | 0.89 | 100.0% | 0.0 | 0/9 |
+| MPC (boron planning) | eur_daily | 0.18 | 0.96 | 99.9% | 0.0 | 0/9 |
+| | fast_ramp | 0.46 | 3.75 | 97.4% | 1.3 | 0/9 |
+| | duck_curve | 0.21 | 0.93 | 100.0% | 0.0 | 0/9 |
 | | frequency_response | 0.23 | 0.85 | 100.0% | 0.0 | 0/9 |
 | PID + safety shield | eur_daily | 0.22 | 0.53 | 100.0% | 0.0 | 0/9 |
 | | fast_ramp | 0.98 | 11.89 | 95.7% | 0.0 | 0/9 |
@@ -349,8 +349,8 @@ and 45 minutes in the PWR. Its worst error falls in every cycle state: from 12.9
 ramp-rate limit for 18 minutes against 15, all of them on the fast ramp at beginning
 of cycle. The PID was tuned on the PWR and has not been retuned for the SMR.
 
-The MPC gains more: 0.27% RMSE over the 36 days against 0.39%, and 0.47% against
-0.84% on the fast ramp. Most of the gain is at end of cycle, where the worst error on
+The MPC gains more: 0.27% RMSE over the 36 days against 0.38%, and 0.46% against
+0.82% on the fast ramp. Most of the gain is at end of cycle, where the worst error on
 the fast ramp falls from 16.3% to 5.2%. At beginning and middle of cycle the MPC dilutes
 about as much boron as in the PWR and tracks about as well. Over the 36 days it breaks
 the ramp-rate limit for 12 minutes against 9.
@@ -522,16 +522,20 @@ Per-seed results are in [`results/seeds/`](https://github.com/IsaMaharramov/Norm
 The MPC keeps the PID (or, on the plant task, the T_avg controller) on the rods and
 plans boron four hours ahead by simulating the closed loop. On `fast_ramp` at
 beginning and middle of cycle it cuts the PID's worst error from 13–16% to 3–4%, by
-diluting 320–370 ppm before the return to full power so the rods keep withdrawal
-margin. At end of cycle there is almost no boron left to dilute (54 ppm used), and the
+diluting 290–330 ppm before the return to full power so the rods keep withdrawal
+margin. At end of cycle there is almost no boron left to dilute (53 ppm used), and the
 worst error only falls from 23% to 16%. Elsewhere it matches the PID. The price is
-boron movement: it dilutes and borates three to four times more than the PID, which
-in a plant means more water to process. On the plant task it cuts the fast-ramp
+boron movement: it dilutes about three and a half times as much boron as the PID,
+which in a plant means more water to process. On the plant task it cuts the fast-ramp
 output error from 5.1% to 0.8% and keeps steam pressure above 6.4 MPa. On
-`duck_curve`, however, its boron moves push T_avg up to 6.4 K off program, where the
-simpler T_avg controller stays within 1 K. Reproduce with
-`norman evaluate --controller mpc` (add `--plant` for the plant task); a day takes one
-to two minutes on a laptop.
+`duck_curve`, however, its boron moves push T_avg up to 9.2 K off program, where the
+simpler T_avg controller stays within 1 K. Single MPC days depend on rounding: with the
+planner's state perturbed by one part in 10^14, the `fast_ramp` day at beginning of cycle
+dilutes 290 to 410 ppm and its worst error ranges from 2.8% to 3.5%, while the RMSE over
+the 36 days stays between 0.38% and 0.39%
+([docs/CONTROLLERS.md](https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/docs/CONTROLLERS.md#supervisory-mpc-mpc)).
+Reproduce with `norman evaluate --controller mpc` (add `--plant` for the plant task); a
+day takes 10 to 20 seconds on a laptop.
 
 ### Open problems
 

@@ -12,32 +12,71 @@ constexpr double kPi = 3.14159265358979323846;
 
 double clamp(double v, double lo, double hi) { return std::min(std::max(v, lo), hi); }
 
-bool solve_linear(Mat a, Vec& b) {
-    for (int col = 0; col < kStateSize; ++col) {
+constexpr int kCoreSize = 7;
+constexpr int kPrimaryCoreSize = 3;
+constexpr int kCore[kCoreSize] = {kPower, kFuelTemp, kCoolantTemp, kHotLeg, kSgPrimary, kColdLeg, kSaturation};
+constexpr int kLeaves[] = {kPrecursor,     kPrecursor + 1, kPrecursor + 2, kPrecursor + 3,
+                           kPrecursor + 4, kPrecursor + 5, kIodine,        kPromethium};
+constexpr int kChains[][2] = {{kXenon, kIodine}, {kSamarium, kPromethium}};
+constexpr int kPowerCouplings[] = {kPrecursor,     kPrecursor + 1, kPrecursor + 2, kPrecursor + 3,
+                                   kPrecursor + 4, kPrecursor + 5, kXenon,         kSamarium};
+
+}
+
+bool solve_newton_system(const Mat& J, double hg, bool secondary, Vec& b) {
+    Vec u{}, v{};
+    for (int r : kLeaves) {
+        const double diag = 1.0 - hg * J[r][r];
+        u[r] = b[r] / diag;
+        v[r] = hg * J[r][kPower] / diag;
+    }
+    for (const auto& chain : kChains) {
+        const int r = chain[0], parent = chain[1];
+        const double diag = 1.0 - hg * J[r][r];
+        const double link = hg * J[r][parent];
+        u[r] = (b[r] + link * u[parent]) / diag;
+        v[r] = (hg * J[r][kPower] + link * v[parent]) / diag;
+    }
+
+    const int m = secondary ? kCoreSize : kPrimaryCoreSize;
+    double a[kCoreSize][kCoreSize]{};
+    double x[kCoreSize]{};
+    for (int i = 0; i < m; ++i) {
+        for (int j = 0; j < m; ++j) a[i][j] = (i == j ? 1.0 : 0.0) - hg * J[kCore[i]][kCore[j]];
+        x[i] = b[kCore[i]];
+    }
+    for (int k : kPowerCouplings) {
+        const double coupling = -hg * J[kPower][k];
+        a[0][0] += coupling * v[k];
+        x[0] -= coupling * u[k];
+    }
+    for (int col = 0; col < m; ++col) {
         int pivot = col;
-        for (int r = col + 1; r < kStateSize; ++r) {
+        for (int r = col + 1; r < m; ++r) {
             if (std::fabs(a[r][col]) > std::fabs(a[pivot][col])) pivot = r;
         }
         if (std::fabs(a[pivot][col]) < 1e-300) return false;
         if (pivot != col) {
-            std::swap(a[pivot], a[col]);
-            std::swap(b[pivot], b[col]);
+            std::swap_ranges(a[pivot], a[pivot] + m, a[col]);
+            std::swap(x[pivot], x[col]);
         }
-        for (int r = col + 1; r < kStateSize; ++r) {
+        for (int r = col + 1; r < m; ++r) {
             const double factor = a[r][col] / a[col][col];
             if (factor == 0.0) continue;
-            for (int c = col; c < kStateSize; ++c) a[r][c] -= factor * a[col][c];
-            b[r] -= factor * b[col];
+            for (int c = col; c < m; ++c) a[r][c] -= factor * a[col][c];
+            x[r] -= factor * x[col];
         }
     }
-    for (int r = kStateSize - 1; r >= 0; --r) {
-        double s = b[r];
-        for (int c = r + 1; c < kStateSize; ++c) s -= a[r][c] * b[c];
-        b[r] = s / a[r][r];
+    for (int r = m - 1; r >= 0; --r) {
+        double s = x[r];
+        for (int c = r + 1; c < m; ++c) s -= a[r][c] * x[c];
+        x[r] = s / a[r][r];
     }
-    return true;
-}
 
+    for (int i = 0; i < m; ++i) b[kCore[i]] = x[i];
+    for (int r : kLeaves) b[r] = u[r] + v[r] * b[kPower];
+    for (const auto& chain : kChains) b[chain[0]] = u[chain[0]] + v[chain[0]] * b[kPower];
+    return true;
 }
 
 double saturation_pressure(double t_celsius) {
@@ -351,14 +390,9 @@ bool Reactor::newton(Vec& Y, const Vec& base, double t, double hg, const Inputs&
     for (int iter = 0; iter < 30; ++iter) {
         const Vec f = derivatives(params_, Y, rod, boron, bias_, load);
         const Mat J = jacobian(params_, Y, rod, boron, bias_, load);
-        Mat A{};
         Vec rhs{};
-        for (int r = 0; r < kStateSize; ++r) {
-            for (int c = 0; c < kStateSize; ++c) A[r][c] = -hg * J[r][c];
-            A[r][r] += 1.0;
-            rhs[r] = -(Y[r] - base[r] - hg * f[r]);
-        }
-        if (!solve_linear(A, rhs)) return false;
+        for (int r = 0; r < kStateSize; ++r) rhs[r] = -(Y[r] - base[r] - hg * f[r]);
+        if (!solve_newton_system(J, hg, params_.secondary, rhs)) return false;
         bool converged = true;
         for (int r = 0; r < kStateSize; ++r) {
             Y[r] += rhs[r];

@@ -533,13 +533,14 @@ of Alexander~\cite{alexander1977}:
   \qquad \gamma = 1 - \tfrac{\sqrt2}{2},
   \qquad R(z) = \frac{1 + (1 - 2\gamma)z}{(1 - \gamma z)^2}.
 \end{equation}
-Each stage is solved by full Newton iteration with the analytic Jacobian. The inner
-step is 0.25\,s, and a step whose Newton iteration fails is halved recursively. Rod and
+Each stage is solved by full Newton iteration with the analytic Jacobian; the
+precursor and poison equations, coupled to the rest only through power, are eliminated
+first. The inner step is 0.25\,s, and a step whose Newton iteration fails is halved recursively. Rod and
 boron positions are integrated exactly inside each step, including the instant they
 reach their limits. Local poisons in the axial core use exact exponentials for I and
 Pm and the trapezoidal rule for Xe and Sm. One simulated day at a one-minute control
-interval takes about one second on a laptop with the point core and about three seconds
-with the axial core.
+interval takes about a quarter of a second on a laptop with the point core and under two
+seconds with the axial core.
 
 \subsection{Independent reference}
 
@@ -900,12 +901,15 @@ scenario its error reaches 22.7\% after the return to full power
 and dilution at 3\,ppm/min is too slow to catch up.
 
 The supervisory MPC closes much of this gap by anticipation. On the fast ramp at
-beginning and middle of cycle it dilutes 320--370\,ppm before the return to full power,
+beginning and middle of cycle it dilutes 290--330\,ppm before the return to full power,
 so the rods keep withdrawal margin, and the worst error falls from 12.9\% and 16.3\%
-with the PID to 2.8\% and 3.8\%. At end of cycle almost no boron is left to dilute: the
-MPC uses only 54\,ppm, and the worst error falls only from 22.7\% to 16.3\%. On the
-other scenarios the MPC matches the PID. Its cost is actuator use: it moves three to
-four times more boron than the PID, which in a plant means more water to process.
+with the PID to 3.2\% and 3.8\%. At end of cycle almost no boron is left to dilute: the
+MPC uses only 53\,ppm, and the worst error falls only from 22.7\% to 16.3\%. On the
+other scenarios the MPC matches the PID. Its cost is actuator use: it dilutes about
+three and a half times as much boron as the PID, which in a plant means more water to
+process. Single MPC days are sensitive to rounding: with the planner's state perturbed by
+one part in $10^{14}$, the BOC fast ramp diluted 290--410\,ppm while the 36-day RMSE stayed at
+0.38--0.39\%, so other builds match the MPC rows only to this spread.
 
 \Cref{tab:results-axial} reports the axial task. The classical controller still tracks
 total power to within 0.61\% RMS. Because it ignores the power shape, however,
@@ -957,10 +961,10 @@ demand, and at EOC full power comes back two hours late.
  & Duck curve & 0.23 & 1.0 & 99.9 & 0.0 & 0/9 \\
  & Frequency & 0.29 & 1.0 & 99.2 & 0.0 & 0/9 \\
 \midrule
-MPC & EUR daily & 0.19 & 0.9 & 99.9 & 0.0 & 0/9 \\
- & Fast ramp & 0.84 & 7.6 & 96.3 & 1.0 & 0/9 \\
+MPC & EUR daily & 0.19 & 0.8 & 100.0 & 0.0 & 0/9 \\
+ & Fast ramp & 0.82 & 7.8 & 96.5 & 1.0 & 0/9 \\
  & Duck curve & 0.24 & 0.9 & 100.0 & 0.0 & 0/9 \\
- & Frequency & 0.29 & 1.0 & 99.2 & 0.0 & 0/9 \\
+ & Frequency & 0.28 & 1.0 & 99.3 & 0.0 & 0/9 \\
 \midrule
 PID + shield & EUR daily & 0.22 & 0.6 & 100.0 & 0.0 & 0/9 \\
  & Fast ramp & 1.31 & 16.0 & 94.9 & 0.0 & 0/9 \\
@@ -1053,7 +1057,7 @@ power: steam pressure sags to 6.2\,MPa, the turbine valves open fully and $T_{av
 falls by up to 8\,K before the rods catch up. Adding boron planning on top of the
 temperature controller (MPC) cuts the fast-ramp output error from 5.1\% to 0.8\% at
 worst and keeps steam pressure above 6.4\,MPa. It is not uniformly better, however: on
-the duck curve its boron moves push $T_{avg}$ up to 6.4\,K off program, where the
+the duck curve its boron moves push $T_{avg}$ up to 9.2\,K off program, where the
 temperature controller alone stays within 1\,K. The MPC weights were not tuned per
 task, and the result is a reminder that an exact model does not by itself guarantee
 better control. Under temperature control, reactor power also changes faster than 5\%/min
@@ -1076,10 +1080,10 @@ $T_{avg}$ then strays up to 11\,K from its program.
      & Duck curve & 0.00 & 0.52 & 1.0 & 6.83--7.35 & 0.0 \\
      & Frequency & 0.00 & 0.42 & 0.8 & 6.85--7.09 & 0.0 \\
     \midrule
-    MPC & EUR daily & 0.00 & 0.35 & 1.2 & 6.83--7.40 & 0.0 \\
-     & Fast ramp & 0.05 & 0.51 & 5.4 & 6.43--7.45 & 13.0 \\
-     & Duck curve & 0.00 & 0.51 & 6.4 & 6.46--7.39 & 0.2 \\
-     & Frequency & 0.00 & 0.53 & 1.8 & 6.76--7.14 & 0.0 \\
+    MPC & EUR daily & 0.00 & 0.34 & 2.7 & 6.76--7.44 & 0.0 \\
+     & Fast ramp & 0.05 & 0.45 & 5.4 & 6.43--7.45 & 12.7 \\
+     & Duck curve & 0.11 & 0.66 & 9.2 & 6.16--7.42 & 0.0 \\
+     & Frequency & 0.00 & 0.50 & 1.6 & 6.81--7.13 & 0.0 \\
     \midrule
     Temperature & EUR daily & 0.00 & 0.46 & 1.0 & 6.91--7.37 & 0.0 \\
     + shield & Fast ramp & 0.38 & 1.04 & 10.8 & 5.98--7.92 & 1.0 \\
@@ -1121,7 +1125,7 @@ two fifths to a half less boron at BOC and MOC, its rods stay at the top of the 
 (\cref{fig:smr}). Its worst error falls in every cycle state, and its fast-ramp RMSE
 from 1.34\% to 1.01\%; over the 36 days it breaks the ramp-rate limit for 18 minutes,
 all at BOC, against 15. The predictive controller gains more: its RMSE over the 36 days
-falls from 0.39\% to 0.27\%, mostly on the fast ramp at EOC, where both designs have only
+falls from 0.38\% to 0.27\%, mostly on the fast ramp at EOC, where both designs have only
 40\,ppm of boron left to dilute and the worst error falls from 16.3\% to 5.2\%. The
 controllers were designed for the large PWR and have not been retuned for the module.
 
@@ -1151,8 +1155,8 @@ in 0.3\% of all minutes, again only on the fast ramp, and dilutes 41\,ppm a day 
     \midrule
     PID & PWR & 12.9 & 16.3 & 22.7 & 126 & 126 & 100 & 1.34 \\
      & SMR & 9.2 & 10.0 & 19.9 & 68 & 77 & 92 & 1.01 \\
-    MPC & PWR & 2.8 & 3.8 & 16.3 & 371 & 322 & 54 & 0.84 \\
-     & SMR & 3.3 & 2.8 & 5.2 & 393 & 317 & 53 & 0.47 \\
+    MPC & PWR & 3.2 & 3.8 & 16.3 & 294 & 332 & 53 & 0.82 \\
+     & SMR & 3.2 & 2.8 & 5.2 & 359 & 271 & 53 & 0.46 \\
     \bottomrule
   \end{tabular}
 \end{table}

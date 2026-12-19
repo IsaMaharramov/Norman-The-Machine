@@ -170,6 +170,14 @@
   plans more than twice as fast, and it now needs the compiled extension.
   `make_axial_plant` creates the axial plant, and `PythonAxialPlant` is the reference
   version of the loop.
+- The C++ core solves each Newton system in two parts: the precursors and the I-Xe and
+  Pm-Sm chains, which are coupled to the rest only through power, are eliminated first,
+  and the remaining 3 equations (7 with steam generators) are solved directly. One
+  simulated minute runs about six times faster on the point core and three and a half
+  times faster with steam generators. A day with the PID takes 0.24 s instead of 1.2 s,
+  and with the MPC 10 s instead of 58 s. The classical and learned results change only
+  in the last digits. The MPC's plans depend on rounding, so its results moved within
+  their spread, which `docs/CONTROLLERS.md` now reports. All results were regenerated.
 - Learned agents use two hidden layers of 128 units (was 256).
 - `norman train` defaults to the training protocol of the baselines: 250 episodes for
   the SAC agents and 750 for PPO (was 300 for all).
