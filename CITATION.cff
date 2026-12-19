@@ -4,8 +4,8 @@ title: "Norman The Machine: a physics-grounded benchmark for AI control of nucle
 authors:
   - family-names: Maharramov
     given-names: Isa
-version: 1.0.0
-date-released: 2026-11-11
+version: 2.0.0
+date-released: 2026-12-19
 license: MIT
 repository-code: "https://github.com/IsaMaharramov/Norman-The-Machine"
 keywords:

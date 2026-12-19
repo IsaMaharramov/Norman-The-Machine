@@ -586,7 +586,7 @@ reactor.
   analytic feedback balance to 1e-4 K.
 - The analytic Jacobian matches finite differences, and C++/Python right-hand sides agree to round-off.
 - The coupling loop of the axial plant and the rod controllers inside the MPC's planner
-  agree between C++ and Python. The C++ core also has 23 native tests, which CI runs with
+  agree between C++ and Python. The C++ core also has 25 native tests, which CI runs with
   the address and undefined-behavior sanitizers.
 - The environment passes Gymnasium's checker, is seed-deterministic, and trips and
   terminates correctly; the shield applies the largest safe tenth of an action, prevents
@@ -653,7 +653,9 @@ environment. Xenon had no reactivity effect, power followed the rods instantly, 
 xenon limit could never be reached, and the reward made inaction the cheapest
 option. Version 1 rebuilds the plant around real feedback physics and separates
 reward from safety cost, so a policy only scores well by actually controlling the
-reactor. The original code is kept in [`legacy/v0/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/legacy/v0). The lesson behind the rebuild is that a learned controller is only as
+reactor. Version 2 adds the axial core, the steam generators and turbine, the small
+modular reactor, the MPC, the constrained-RL baselines and the shield's margin study,
+and moves the coupled plant and the MPC's predictions to C++. The original code is kept in [`legacy/v0/`](https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/legacy/v0). The lesson behind the rebuild is that a learned controller is only as
 trustworthy as the plant model and the objective it was trained on.
 
 ## Project layout

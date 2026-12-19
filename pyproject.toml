@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "norman-reactor"
-version = "1.0.0"
+version = "2.0.0"
 description = "Physics-grounded benchmark for AI control of nuclear reactor load-following"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -20,6 +20,11 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Programming Language :: C++",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Physics",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
@@ -37,6 +42,9 @@ dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.urls]
 Repository = "https://github.com/IsaMaharramov/Norman-The-Machine"
+Documentation = "https://github.com/IsaMaharramov/Norman-The-Machine/tree/main/docs"
+Changelog = "https://github.com/IsaMaharramov/Norman-The-Machine/blob/main/CHANGELOG.md"
+Issues = "https://github.com/IsaMaharramov/Norman-The-Machine/issues"
 
 [project.scripts]
 norman = "norman.__main__:main"

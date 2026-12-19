@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased (2.0 in progress)
+## 2.0.0 (2026-12-19)
+
+Axial core, steam generators and turbine, a small modular reactor preset, model
+predictive control, constant axial offset control, constrained reinforcement learning
+and a margin for the safety shield, with the coupled plant and the MPC's predictions
+in C++.
 
 ### Added
 - 1-D axial core (`core="axial"`, `Norman/AxialLoadFollow-v1`): 40 nodes with local
