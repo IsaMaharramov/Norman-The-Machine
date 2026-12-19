@@ -270,7 +270,11 @@ temperature, steam pressure), the shield scales the action down in steps of a te
 then tries the fallback controller's action and holding still, and applies the first
 option that is safe. If none is, it applies the option that breaks the fewest limits,
 with a trip worst of all, and between equals the one with the best predicted reward.
-Interventions are counted in the results.
+Interventions are counted in the results. When the plant then takes an action the
+shield simulated, the environment keeps that simulation as the next state instead of
+running the minute again, so a shielded day takes little longer than one without the
+shield. With `--shield-model-error` the prediction comes from the shield's own model,
+and the plant still runs the minute itself.
 
 The shield leaves the ΔI band to the controller. ΔI follows boron and xenon over hours,
 so within one minute the only way to protect it is to hold the rods and give up power.

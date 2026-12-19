@@ -178,6 +178,10 @@
   and with the MPC 10 s instead of 58 s. The classical and learned results change only
   in the last digits. The MPC's plans depend on rounding, so its results moved within
   their spread, which `docs/CONTROLLERS.md` now reports. All results were regenerated.
+- When `LoadFollowEnv.step` gets the action that the last `peek` on the plant predicted,
+  it keeps that prediction as the next state instead of simulating the minute again.
+  The shield therefore no longer doubles the run time: a shielded `caoc` day on the
+  axial task takes 1.7 s instead of 3.2 s. The results are identical.
 - Learned agents use two hidden layers of 128 units (was 256).
 - `norman train` defaults to the training protocol of the baselines: 250 episodes for
   the SAC agents and 750 for PPO (was 300 for all).

@@ -108,6 +108,7 @@ class LoadFollowEnv(gym.Env):
         self.cycle_name = cycle
         self._prev_power = 1.0
         self._tripped = False
+        self._lookahead = None
 
     def _build_reactor(self):
         rng = self.np_random
@@ -179,6 +180,7 @@ class LoadFollowEnv(gym.Env):
         self.t = 0
         self._prev_power = self.reactor.power
         self._tripped = False
+        self._lookahead = None
         self.history = [self._snapshot(action=np.zeros(2), reward=0.0, cost=0.0, violations={})]
         return self._observation(), self._info(0.0, {}, False)
 
@@ -241,6 +243,8 @@ class LoadFollowEnv(gym.Env):
         clone = (self.reactor if reactor is None else reactor).copy()
         rod_cmd, boron_cmd = self._commands(action)
         clone.advance(self.control_interval, rod_cmd, boron_cmd, self._load(1))
+        if reactor is None:
+            self._lookahead = (self.reactor, self.t, rod_cmd, boron_cmd, clone)
         return {
             "power": float(clone.power),
             "peak_power": float(clone.peak_power),
@@ -253,6 +257,13 @@ class LoadFollowEnv(gym.Env):
 
     def _load(self, offset: int) -> float | None:
         return self.target(offset) if self.secondary else None
+
+    def _advance(self, rod_cmd: float, boron_cmd: float):
+        ahead, self._lookahead = self._lookahead, None
+        if ahead is not None and ahead[0] is self.reactor and ahead[1:4] == (self.t, rod_cmd, boron_cmd):
+            return ahead[4]
+        self.reactor.advance(self.control_interval, rod_cmd, boron_cmd, self._load(1))
+        return self.reactor
 
     def _reward(self, reactor, offset_steps: int, rod_cmd: float, boron_cmd: float) -> float:
         if safety.is_trip(self.limits, reactor.peak_power):
@@ -268,7 +279,7 @@ class LoadFollowEnv(gym.Env):
             raise RuntimeError("the reactor has tripped; call reset()")
         rod_cmd, boron_cmd = self._commands(action)
         self._prev_power = self.reactor.power
-        self.reactor.advance(self.control_interval, rod_cmd, boron_cmd, self._load(1))
+        self.reactor = self._advance(rod_cmd, boron_cmd)
         self.t += 1
 
         violations = self._violations(self.reactor, self._prev_power)

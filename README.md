@@ -566,7 +566,7 @@ reactor.
 
 ## Verification
 
-`pytest` runs 218 checks in a few minutes, including:
+`pytest` runs 221 checks in a few minutes, including:
 
 - Equilibrium holds for an hour at 50% and 100% power, on both backends.
 - The C++ SDIRK2 core matches SciPy Radau over a 30-minute rod and boron transient (to < 1e-4).

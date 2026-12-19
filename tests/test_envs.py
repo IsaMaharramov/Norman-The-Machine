@@ -59,6 +59,25 @@ def test_peek_does_not_change_the_plant():
     assert prediction["reward"] == reward
 
 
+@pytest.mark.parametrize("options", [{}, {"core": "axial"}, {"secondary": True}])
+def test_step_after_peek_reuses_the_prediction(options):
+    plain, peeking = (LoadFollowEnv(scenario="fast_ramp", hours=3.0, **options) for _ in range(2))
+    plain.reset(seed=0)
+    peeking.reset(seed=0)
+    for k in range(130):
+        action = np.array([-0.02, 0.5]) if k >= 120 else np.zeros(2)
+        peeking.peek(action)
+        if k % 10 == 0:
+            peeking.peek(np.array([0.3, -0.3]))
+        before = peeking.reactor
+        plain.step(action)
+        peeking.step(action)
+        assert (peeking.reactor is before) == (k % 10 == 0)
+        assert np.array_equal(peeking.reactor.state, plain.reactor.state)
+        assert (peeking.reactor.rod, peeking.reactor.boron, peeking.reactor.peak_power) == (
+            plain.reactor.rod, plain.reactor.boron, plain.reactor.peak_power)
+
+
 def test_runaway_withdrawal_trips_and_ends_episode():
     env = LoadFollowEnv(hours=2.0)
     env.reset(seed=0)
